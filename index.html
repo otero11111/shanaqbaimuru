@@ -18,8 +18,9 @@
 
   /* Tela de título (usa o fundo padrão do Ren'Py do projeto) */
   .screen { position: absolute; inset: 0; z-index: 5; }
-  #title { background: url(gui/main_menu.png) center / cover; }
-  #title h1 { position: absolute; right: 120px; bottom: 380px; margin: 0; font-size: 75px; font-weight: 400; color: #cc0066; }
+  #title { background: #000; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  #title p { margin: 0; font-size: 44px; color: #ccc; letter-spacing: 2px; animation: pulse 2.4s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: .35; } }
   .menu { position: absolute; left: 60px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 14px; }
   .menu button { background: none; border: 0; color: #888; font: inherit; cursor: pointer; text-align: left; padding: 4px 0; }
   .menu button { font-size: 36px; }
@@ -69,20 +70,13 @@
   </div>
 
   <div id="title" class="screen" hidden>
-    <div class="menu">
-      <button id="t-continue" hidden>Continuar</button>
-      <button id="t-start">Começar</button>
-      <button id="t-load">Carregar</button>
-      <button id="t-prefs">Preferências</button>
-    </div>
-    <h1>Writing Gilgamesh</h1>
+    <p>Clique para iniciar</p>
   </div>
 
   <div id="end" class="screen" hidden>
     <p>Fim.</p>
     <div class="menu">
       <button id="e-again">Contar de novo</button>
-      <button id="e-title">Menu principal</button>
     </div>
   </div>
 

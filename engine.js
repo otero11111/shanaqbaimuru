@@ -431,6 +431,7 @@
       if (e.target.tagName === "INPUT") return;
       if (e.key === "Escape") { if (!$("overlay").hidden) closeOverlay(); return; }
       if (!$("overlay").hidden) return;
+      if (!$("title").hidden && (e.key === " " || e.key === "Enter")) { e.preventDefault(); startAt(0, 0); return; }
       if ($("game").hidden) return;
       if (e.key === " " || e.key === "Enter" || e.key === "ArrowRight") { e.preventDefault(); advance(); }
       else if (e.key === "ArrowLeft" || e.key === "PageUp") rollback();
@@ -442,16 +443,8 @@
 
     $("overlay-close").onclick = closeOverlay;
 
-    $("t-start").onclick = function () { startAt(0, 0); };
-    $("t-continue").onclick = function () {
-      let s = null;
-      try { s = JSON.parse(localStorage.getItem(SAVE_KEY + "-auto")); } catch (e) {}
-      if (s) startAt(Math.min(s.pos, story.steps.length - 1), s.part);
-    };
-    $("t-load").onclick = quickLoad;
-    $("t-prefs").onclick = showPrefs;
+    $("title").addEventListener("click", function (ev) { ev.stopPropagation(); startAt(0, 0); });
     $("e-again").onclick = function () { startAt(0, 0); };
-    $("e-title").onclick = showTitle;
     window.addEventListener("resize", fitStage);
   }
 
@@ -463,9 +456,6 @@
   function showTitle() {
     $("end").hidden = true;
     $("title").hidden = false;
-    let has = false;
-    try { has = !!localStorage.getItem(SAVE_KEY + "-auto"); } catch (e) {}
-    $("t-continue").hidden = !has;
   }
 
   function showErrors(errs) {

@@ -21,9 +21,9 @@
   #title { background: url(gui/main_menu.png) center / cover; }
   #title h1 { position: absolute; right: 120px; bottom: 380px; margin: 0; font-size: 75px; font-weight: 400; color: #cc0066; }
   .menu { position: absolute; left: 60px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 14px; }
-  .menu button, #quick button { background: none; border: 0; color: #888; font: inherit; cursor: pointer; text-align: left; padding: 4px 0; }
+  .menu button { background: none; border: 0; color: #888; font: inherit; cursor: pointer; text-align: left; padding: 4px 0; }
   .menu button { font-size: 36px; }
-  .menu button:hover, #quick button:hover, #quick button.on { color: #e066a3; }
+  .menu button:hover { color: #e066a3; }
   #end { background: rgba(0,0,0,.92); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 30px; }
   #end p { font-size: 48px; font-style: italic; }
   #end .menu { position: static; transform: none; align-items: center; }
@@ -37,7 +37,6 @@
   #ctc { display: inline-block; margin-left: 10px; opacity: .7; animation: blink 1s infinite; }
   @keyframes blink { 50% { opacity: 0; } }
 
-  #quick { position: absolute; bottom: 0; left: 0; right: 0; display: flex; justify-content: center; gap: 22px; padding: 6px; font-size: 21px; }
   #notes { position: absolute; top: 24px; left: 24px; max-width: 1100px; background: rgba(255, 210, 0, .12); border: 2px dashed #ffd200; color: #ffe680; font-size: 26px; padding: 14px 20px; border-radius: 8px; z-index: 3; }
   #notes div + div { margin-top: 8px; }
 
@@ -66,15 +65,6 @@
       <div id="namebox" hidden><span id="name"></span></div>
       <div id="what"></div>
       <span id="ctc" hidden></span>
-      <div id="quick">
-        <button id="btn-back">Voltar</button>
-        <button id="btn-log">Histórico</button>
-        <button id="btn-auto">Auto</button>
-        <button id="btn-save">Salvar</button>
-        <button id="btn-load">Carregar</button>
-        <button id="btn-prefs">Preferências</button>
-        <button id="btn-menu">Menu</button>
-      </div>
     </div>
   </div>
 

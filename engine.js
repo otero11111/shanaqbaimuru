@@ -358,13 +358,13 @@
 
   function endGame() {
     stopTyping();
-    auto = false; updateAutoBtn();
+    auto = false;
     $("game").hidden = true;
     $("end").hidden = false;
     try { localStorage.removeItem(SAVE_KEY + "-auto"); } catch (e) {}
   }
 
-  function updateAutoBtn() { $("btn-auto").classList.toggle("on", auto); }
+  function updateAutoBtn() { toast(auto ? "Auto ligado" : "Auto desligado"); }
 
   function toast(msg) {
     const t = $("toast");
@@ -440,13 +440,6 @@
       else if (e.key === "f" || e.key === "F") toggleFS();
     });
 
-    $("btn-back").onclick = rollback;
-    $("btn-log").onclick = showLog;
-    $("btn-auto").onclick = function () { auto = !auto; updateAutoBtn(); scheduleAuto(); };
-    $("btn-save").onclick = quickSave;
-    $("btn-load").onclick = quickLoad;
-    $("btn-prefs").onclick = showPrefs;
-    $("btn-menu").onclick = function () { stopTyping(); auto = false; updateAutoBtn(); $("game").hidden = true; showTitle(); };
     $("overlay-close").onclick = closeOverlay;
 
     $("t-start").onclick = function () { startAt(0, 0); };

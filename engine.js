@@ -190,8 +190,13 @@
 
   function savePrefs() { try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {} }
 
+  const isTouch = ("ontouchstart" in window) || (navigator.maxTouchPoints > 0) ||
+    (window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
+
   function fitStage() {
-    const s = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+    const vw = window.visualViewport ? window.visualViewport.width : window.innerWidth;
+    const vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+    const s = Math.min(vw / 1920, vh / 1080);
     $("stage").style.transform = "translate(-50%, -50%) scale(" + s + ")";
   }
 
@@ -346,6 +351,7 @@
   }
 
   function startAt(p, pt) {
+    document.body.classList.add("playing");
     $("title").hidden = true;
     $("end").hidden = true;
     $("game").hidden = false;
@@ -443,9 +449,33 @@
 
     $("overlay-close").onclick = closeOverlay;
 
-    $("title").addEventListener("click", function (ev) { ev.stopPropagation(); startAt(0, 0); });
-    $("e-again").onclick = function () { startAt(0, 0); };
+    $("title").addEventListener("click", function (ev) { ev.stopPropagation(); goFullscreenLandscape(); startAt(0, 0); });
+    $("e-again").onclick = function () { goFullscreenLandscape(); startAt(0, 0); };
     window.addEventListener("resize", fitStage);
+    window.addEventListener("orientationchange", function () { setTimeout(fitStage, 200); });
+    if (window.visualViewport) window.visualViewport.addEventListener("resize", fitStage);
+    document.addEventListener("fullscreenchange", fitStage);
+    document.addEventListener("webkitfullscreenchange", fitStage);
+  }
+
+  // Tela cheia + paisagem. Precisa ser chamado dentro do toque do jogador.
+  // Android/Chrome: entra em tela cheia e trava na horizontal.
+  // iPhone: o Safari não deixa sites fazerem nenhum dos dois; aí vale o aviso para girar.
+  function goFullscreenLandscape() {
+    if (!isTouch) return; // no computador, só no celular
+    const el = document.documentElement;
+    const req = el.requestFullscreen || el.webkitRequestFullscreen;
+    if (!req || document.fullscreenElement || document.webkitFullscreenElement) { lockLandscape(); return; }
+    try {
+      const p = req.call(el, { navigationUI: "hide" });
+      if (p && p.then) p.then(lockLandscape, function () {}); else lockLandscape();
+    } catch (e) {}
+  }
+  function lockLandscape() {
+    try {
+      if (screen.orientation && screen.orientation.lock) screen.orientation.lock("landscape").catch(function () {});
+    } catch (e) {}
+    setTimeout(fitStage, 300);
   }
 
   function toggleFS() {
@@ -479,6 +509,10 @@
   }
 
   async function boot() {
+    if (isTouch) {
+      document.body.classList.add("touch");
+      $("start-text").textContent = "Toque para iniciar";
+    }
     fitStage();
     wireUI();
     try {

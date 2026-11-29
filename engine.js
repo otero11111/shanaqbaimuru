@@ -196,8 +196,15 @@
   function fitStage() {
     const vw = window.visualViewport ? window.visualViewport.width : window.innerWidth;
     const vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
-    const s = Math.min(vw / 1920, vh / 1080);
-    $("stage").style.transform = "translate(-50%, -50%) scale(" + s + ")";
+    // No celular em pé (ex.: iPhone, que não deixa travar a orientação),
+    // o próprio jogo é girado 90° para ficar sempre na horizontal.
+    if (isTouch && vh > vw) {
+      const s = Math.min(vh / 1920, vw / 1080);
+      $("stage").style.transform = "translate(-50%, -50%) rotate(90deg) scale(" + s + ")";
+    } else {
+      const s = Math.min(vw / 1920, vh / 1080);
+      $("stage").style.transform = "translate(-50%, -50%) scale(" + s + ")";
+    }
   }
 
   function showNotes(notes) {

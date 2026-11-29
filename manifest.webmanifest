@@ -1,0 +1,11 @@
+{
+  "name": "Writing Gilgamesh",
+  "short_name": "Gilgamesh",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "icons": [{ "src": "gui/window_icon.png", "sizes": "250x250", "type": "image/png" }]
+}

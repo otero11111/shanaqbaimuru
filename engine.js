@@ -85,7 +85,7 @@
         const who = m[1] || null;
         if (who === "extend") ops.push({ type: "extend", text: s.value, notes: notes, line: lineNo });
         else {
-          if (who && !characters[who]) errors.push("Linha " + lineNo + ": personagem '" + who + "' não definido.");
+          if (who && who !== "centered" && !characters[who]) errors.push("Linha " + lineNo + ": personagem '" + who + "' não definido.");
           ops.push({ type: "say", who: who, text: s.value, notes: notes, line: lineNo });
         }
         return;
@@ -220,7 +220,8 @@
   }
 
   function charOf(step) {
-    return step.who ? (story.characters[step.who] || { name: step.who }) : null;
+    if (!step.who || step.who === "centered") return null; // "centered" é o narrador centralizado do Ren'Py
+    return story.characters[step.who] || { name: step.who };
   }
 
   // Executa passos sem fala (scene etc.) até chegar numa fala
@@ -250,6 +251,7 @@
   function display(extraNotes) {
     if (pos >= story.steps.length) { endGame(); return; }
     const st = story.steps[pos];
+    $("game").classList.toggle("centered", st.who === "centered");
     const ch = charOf(st);
     const nb = $("namebox");
     if (ch) {
@@ -344,6 +346,7 @@
     $("bg").className = "scene-" + sceneAt(pos);
     // mostra o texto já completo, como o Ren'Py faz ao voltar
     const st = story.steps[pos];
+    $("game").classList.toggle("centered", st.who === "centered");
     const ch = charOf(st);
     $("namebox").hidden = !ch;
     if (ch) { $("name").textContent = ch.name; $("name").style.color = ch.color || ""; }

@@ -68,6 +68,11 @@
   body.touch #notes { font-size: 36px; }
   body.touch #title p { font-size: 64px; }
 
+  /* Texto centralizado na tela preta, sem caixa (centered "..." no script, como no Ren'Py) */
+  #game.centered #textbox { top: 0; height: 1080px; background: none; }
+  #game.centered #namebox { display: none; }
+  #game.centered #what { left: 260px; width: 1400px; top: 50%; transform: translateY(-50%); text-align: center; white-space: pre-line; font-size: 40px; }
+  body.touch #game.centered #what { left: 160px; width: 1600px; font-size: 52px; }
   #toast { position: absolute; top: 30px; right: 30px; z-index: 20; background: #222; border-left: 6px solid #cc0066; padding: 14px 24px; font-size: 26px; }
   #errors { position: absolute; z-index: 30; left: 30px; right: 30px; top: 30px; background: #400; border: 2px solid #f55; padding: 20px; font: 24px/1.4 monospace; }
 </style>

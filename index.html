@@ -9,6 +9,8 @@
 <meta name="theme-color" content="#000000">
 <title>Writing Gilgamesh</title>
 <link rel="icon" href="gui/window_icon.png">
+<link rel="apple-touch-icon" href="gui/window_icon.png">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,700;1,400&family=Noto+Sans+Cuneiform&display=swap" rel="stylesheet">
@@ -65,11 +67,6 @@
   body.touch #notes { font-size: 36px; }
   body.touch #title p { font-size: 64px; }
 
-  /* Aviso para girar o aparelho (fora do palco, cobre a tela toda) */
-  #rotate { position: fixed; inset: 0; z-index: 100; background: #000; color: #ccc; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 18px; font: 20px "Noto Sans", sans-serif; text-align: center; padding: 24px; }
-  #rotate .phone { width: 46px; height: 80px; border: 3px solid #ccc; border-radius: 9px; animation: turn 2s ease-in-out infinite; }
-  @keyframes turn { 0%, 30% { transform: rotate(0); } 60%, 100% { transform: rotate(-90deg); } }
-  @media (orientation: portrait) { body.touch.playing #rotate { display: flex; } }
   #toast { position: absolute; top: 30px; right: 30px; z-index: 20; background: #222; border-left: 6px solid #cc0066; padding: 14px 24px; font-size: 26px; }
   #errors { position: absolute; z-index: 30; left: 30px; right: 30px; top: 30px; background: #400; border: 2px solid #f55; padding: 20px; font: 24px/1.4 monospace; }
 </style>
@@ -105,7 +102,6 @@
   <div id="toast" hidden></div>
   <div id="errors" hidden></div>
 </div>
-<div id="rotate"><div class="phone"></div><div>Gire o celular para jogar na horizontal</div></div>
 
 <!-- Cópia do game/script.rpy, usada só quando o index.html é aberto direto do disco.
      No GitHub Pages o jogo lê o game/script.rpy de verdade. Para atualizar esta cópia: python build.py -->

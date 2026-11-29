@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Writing Gilgamesh</title>
+<link rel="icon" href="gui/window_icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,700;1,400&family=Noto+Sans+Cuneiform&display=swap" rel="stylesheet">
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  body { font-family: "Noto Sans", "DejaVu Sans", sans-serif; color: #fff; }
+  [hidden] { display: none !important; }
+  #stage { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform-origin: 50% 50%; overflow: hidden; background: #000; user-select: none; cursor: default; }
+  #bg { position: absolute; inset: 0; background: #000; transition: background .6s; }
+  .scene-black { background: #000; }
+
+  /* Tela de título (usa o fundo padrão do Ren'Py do projeto) */
+  .screen { position: absolute; inset: 0; z-index: 5; }
+  #title { background: url(gui/main_menu.png) center / cover; }
+  #title h1 { position: absolute; right: 120px; bottom: 380px; margin: 0; font-size: 75px; font-weight: 400; color: #cc0066; }
+  .menu { position: absolute; left: 60px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 14px; }
+  .menu button, #quick button { background: none; border: 0; color: #888; font: inherit; cursor: pointer; text-align: left; padding: 4px 0; }
+  .menu button { font-size: 36px; }
+  .menu button:hover, #quick button:hover, #quick button.on { color: #e066a3; }
+  #end { background: rgba(0,0,0,.92); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 30px; }
+  #end p { font-size: 48px; font-style: italic; }
+  #end .menu { position: static; transform: none; align-items: center; }
+
+  /* Caixa de diálogo, posições do gui.rpy padrão */
+  #textbox { position: absolute; left: 0; bottom: 0; width: 1920px; height: 278px; background: url(gui/textbox.png) bottom / 100% 100% no-repeat; }
+  #namebox { position: absolute; left: 360px; top: 0; padding: 5px 20px; min-width: 120px; background: url(gui/namebox.png) center / 100% 100%; }
+  #name { font-size: 45px; color: #cc0066; line-height: 1.1; }
+  #name.cuneiform { font-family: "Noto Sans Cuneiform", "Segoe UI Historic", "Noto Sans", sans-serif; }
+  #what { position: absolute; left: 402px; top: 75px; width: 1116px; font-size: 33px; line-height: 1.35; white-space: pre-wrap; text-shadow: 0 0 4px #000; }
+  #ctc { display: inline-block; margin-left: 10px; opacity: .7; animation: blink 1s infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  #quick { position: absolute; bottom: 0; left: 0; right: 0; display: flex; justify-content: center; gap: 22px; padding: 6px; font-size: 21px; }
+  #notes { position: absolute; top: 24px; left: 24px; max-width: 1100px; background: rgba(255, 210, 0, .12); border: 2px dashed #ffd200; color: #ffe680; font-size: 26px; padding: 14px 20px; border-radius: 8px; z-index: 3; }
+  #notes div + div { margin-top: 8px; }
+
+  #overlay { position: absolute; inset: 0; z-index: 10; background: rgba(0,0,0,.85); }
+  #overlay-body { position: absolute; left: 240px; right: 240px; top: 80px; bottom: 120px; overflow-y: auto; font-size: 30px; }
+  #overlay-body h2 { color: #cc0066; font-weight: 400; font-size: 50px; margin-top: 0; }
+  #overlay-body label { display: block; margin: 24px 0; }
+  #overlay-body input[type=range] { width: 500px; vertical-align: middle; }
+  #overlay-body input[type=checkbox] { transform: scale(1.8); margin-right: 16px; }
+  .log-item { display: flex; gap: 30px; margin-bottom: 20px; }
+  .log-who { width: 220px; flex: none; color: #cc0066; text-align: right; }
+  #overlay-close { position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%); font-size: 34px; background: none; border: 0; color: #888; cursor: pointer; font-family: inherit; }
+  #overlay-close:hover { color: #e066a3; }
+
+  #toast { position: absolute; top: 30px; right: 30px; z-index: 20; background: #222; border-left: 6px solid #cc0066; padding: 14px 24px; font-size: 26px; }
+  #errors { position: absolute; z-index: 30; left: 30px; right: 30px; top: 30px; background: #400; border: 2px solid #f55; padding: 20px; font: 24px/1.4 monospace; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="bg" class="scene-black"></div>
+
+  <div id="game" hidden>
+    <div id="notes" hidden></div>
+    <div id="textbox">
+      <div id="namebox" hidden><span id="name"></span></div>
+      <div id="what"></div>
+      <span id="ctc" hidden></span>
+      <div id="quick">
+        <button id="btn-back">Voltar</button>
+        <button id="btn-log">Histórico</button>
+        <button id="btn-auto">Auto</button>
+        <button id="btn-save">Salvar</button>
+        <button id="btn-load">Carregar</button>
+        <button id="btn-prefs">Preferências</button>
+        <button id="btn-menu">Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="title" class="screen" hidden>
+    <div class="menu">
+      <button id="t-continue" hidden>Continuar</button>
+      <button id="t-start">Começar</button>
+      <button id="t-load">Carregar</button>
+      <button id="t-prefs">Preferências</button>
+    </div>
+    <h1>Writing Gilgamesh</h1>
+  </div>
+
+  <div id="end" class="screen" hidden>
+    <p>Fim.</p>
+    <div class="menu">
+      <button id="e-again">Contar de novo</button>
+      <button id="e-title">Menu principal</button>
+    </div>
+  </div>
+
+  <div id="overlay" hidden>
+    <div id="overlay-body"></div>
+    <button id="overlay-close">Fechar</button>
+  </div>
+  <div id="toast" hidden></div>
+  <div id="errors" hidden></div>
+</div>
+
+<!-- Cópia do game/script.rpy, usada só quando o index.html é aberto direto do disco.
+     No GitHub Pages o jogo lê o game/script.rpy de verdade. Para atualizar esta cópia: python build.py -->
+<script type="text/plain" id="embedded-script">
+%%SCRIPT%%
+</script>
+<script src="engine.js"></script>
+</body>
+</html>

@@ -1,1 +1,57 @@
-aa
+# Writing Gilgamesh — versão web
+
+Esta pasta é uma versão jogável no navegador da visual novel. Ela lê o
+próprio `game/script.rpy`, então o roteiro continua sendo escrito no formato do Ren'Py.
+
+## O que tem aqui
+
+| Arquivo | Para que serve |
+|---|---|
+| `index.html` | A página do jogo. Abra com dois cliques para testar. |
+| `engine.js` | O leitor de script (entende `define Character`, falas, narração, `extend`, `{i}`, `{b}`, `scene black`, `label start:` e `return`). |
+| `game/script.rpy` | O script corrigido (ver abaixo). |
+| `gui/` | Imagens copiadas da interface padrão do seu projeto Ren'Py. |
+| `template.html` + `build.py` | Regeneram o `index.html` depois que você editar o script (só importa para abrir pelo disco). |
+| `.nojekyll` | Faz o GitHub Pages servir os arquivos sem processar. |
+
+## Correções no script.rpy
+
+1. `define ? = Character("???")` virou `define q = Character("???")`. `?` não é um nome
+   válido em Ren'Py. Para usar o personagem misterioso, escreva `q "fala"`.
+2. Faltava `label start:` antes do `scene black`. Sem ele, o Ren'Py dá o erro
+   "Line is indented, but the preceding say statement does not expect a block"
+   (o que aparece no `errors.txt`). O `return` final também foi indentado para ficar dentro do label.
+3. Alguns `extend` começavam sem espaço e grudavam na frase anterior
+   (ex.: "...um tirano.Todos os homens..."). Coloquei um espaço no começo deles.
+   Os `extend` de reticências ("..........") ficaram como estavam.
+
+O seu script original em `projeto Ren'Py` não foi alterado.
+
+## Controles
+
+Clique, Espaço ou Enter avançam. A roda do mouse para cima ou a seta ← voltam (como o rollback do Ren'Py).
+A liga o modo automático, H abre o histórico, F põe em tela cheia.
+
+**Modo diretor (tecla D ou `?dev=1` no endereço):** mostra os comentários `#` do script
+(as notas de direção de arte, como "Tela tremendo e interface meio torta aparece")
+numa caixa amarela no momento em que eles acontecem. Bom para revisar o ritmo antes de ter as artes.
+
+## Como publicar no GitHub Pages
+
+1. Crie um repositório no GitHub (este é o `shanaqbaimuru`).
+2. Envie o conteúdo desta pasta para a raiz do repositório.
+3. No repositório: **Settings → Pages → Branch: main / (root) → Save**.
+4. Em um ou dois minutos o jogo fica em `https://otero11111.github.io/shanaqbaimuru/`.
+
+Quando você editar o `game/script.rpy` e enviar de novo, o site já usa a versão nova.
+
+## E quando entrarem as imagens, músicas e efeitos?
+
+Este leitor só cobre texto. Para a versão final, com sprites, CGs, transições e a
+interface que se monta e cai, o melhor caminho é a exportação web do próprio Ren'Py:
+no Ren'Py Launcher, **Build Distributions → Web** (ele baixa o módulo web na primeira vez).
+Ele gera uma pasta com `index.html` que vai para o GitHub Pages do mesmo jeito.
+
+## Outros
+
+O contador de toques que estava na raiz foi movido para `tap-counter/` (abre em `https://otero11111.github.io/shanaqbaimuru/tap-counter/`).

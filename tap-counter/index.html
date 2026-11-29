@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#000000">
+<title>Tap Counter</title>
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background: #000;
+    color: #fff;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+  body {
+    position: fixed;
+    inset: 0;
+    height: 100vh;   /* fallback */
+    height: 100dvh;
+    box-sizing: border-box;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right)
+             env(safe-area-inset-bottom) env(safe-area-inset-left);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+                 "Helvetica Neue", Arial, sans-serif;
+    touch-action: none;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    cursor: pointer;
+  }
+  #stage {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+  #count {
+    font-weight: 700;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    font-size: min(75vh, 150vw); /* JS refines this to fit the digit count */
+  }
+  #start {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(22px, 7vw, 48px);
+    font-weight: 500;
+    color: #fff;
+    background: #000;
+  }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="count" aria-live="polite"></div>
+  <div id="start">Tap to start</div>
+</div>
+<script>
+(function () {
+  'use strict';
+
+  var root = document.documentElement;
+  var stage = document.getElementById('stage');
+  var countEl = document.getElementById('count');
+  var startEl = document.getElementById('start');
+
+  var started = false;     // start screen dismissed
+  var count = 0;
+  var fsBroken = false;    // a request failed: stop trying, just count
+  var fsOnRelease = false; // a fullscreen request is waiting for the finger to lift
+  var failTimer = 0;
+
+  // ---- Fullscreen helpers (standard + webkit-prefixed) ----
+  var reqFn = root.requestFullscreen || root.webkitRequestFullscreen || null;
+  var enabledFlag = document.fullscreenEnabled;
+  if (enabledFlag === undefined) enabledFlag = document.webkitFullscreenEnabled;
+
+  function fsElement() {
+    return document.fullscreenElement || document.webkitFullscreenElement || null;
+  }
+  function fsAvailable() {
+    // iPhone Safari reports fullscreenEnabled/webkitFullscreenEnabled === false.
+    return !fsBroken && !!reqFn && enabledFlag !== false;
+  }
+  function needsFullscreen() {
+    return fsAvailable() && !fsElement();
+  }
+  function onFsFail() {
+    clearTimeout(failTimer);
+    fsBroken = true; // never get stuck: from now on every tap just counts
+  }
+  function requestFs() {
+    if (!fsAvailable() || fsElement()) return;
+    clearTimeout(failTimer);
+    try {
+      var p = root.requestFullscreen
+        ? root.requestFullscreen({ navigationUI: 'hide' })
+        : root.webkitRequestFullscreen();
+      if (p && typeof p.then === 'function') p.then(null, onFsFail);
+      // Safety net for implementations that neither resolve nor fire events.
+      failTimer = setTimeout(function () { if (!fsElement()) onFsFail(); }, 3000);
+    } catch (err) {
+      onFsFail();
+    }
+  }
+  function onFsChange() { clearTimeout(failTimer); }
+  document.addEventListener('fullscreenchange', onFsChange);
+  document.addEventListener('webkitfullscreenchange', onFsChange);
+  document.addEventListener('fullscreenerror', onFsFail);
+  document.addEventListener('webkitfullscreenerror', onFsFail);
+
+  // ---- Number sizing: fit digits inside the safe area ----
+  function fit() {
+    var w = stage.clientWidth || window.innerWidth;
+    var h = stage.clientHeight || window.innerHeight;
+    var digits = Math.max(1, String(count || 0).length);
+    // Bold tabular digits are ~0.6em wide.
+    var size = Math.min(h * 0.8, (w * 0.92) / (digits * 0.6));
+    countEl.style.fontSize = Math.floor(size) + 'px';
+  }
+  window.addEventListener('resize', fit);
+  window.addEventListener('orientationchange', fit);
+
+  // ---- Tap logic ----
+  // Touch taps grant user activation on release (pointerup/touchend), not on
+  // press, so fullscreen requests from touch wait for the release. Counting
+  // happens on press so it feels instant.
+  function fullscreenTap(immediate) {
+    if (immediate) requestFs(); else fsOnRelease = true;
+  }
+
+  function onPress(immediate) {
+    if (!started) {
+      started = true;
+      startEl.classList.add('hidden');
+      if (fsAvailable()) fullscreenTap(immediate);
+      return; // the first tap never counts
+    }
+    if (needsFullscreen()) {
+      fullscreenTap(immediate); // re-enter; counter unchanged
+      return;
+    }
+    count += 1;
+    countEl.textContent = String(count);
+    fit();
+  }
+
+  function onRelease() {
+    if (fsOnRelease) {
+      fsOnRelease = false;
+      requestFs();
+    }
+  }
+
+  if (window.PointerEvent) {
+    document.addEventListener('pointerdown', function (e) {
+      if (!e.isPrimary) return; // ignore extra fingers
+      onPress(e.pointerType === 'mouse');
+    });
+    document.addEventListener('pointerup', function (e) {
+      if (!e.isPrimary) return;
+      onRelease();
+    });
+    document.addEventListener('pointercancel', function () { fsOnRelease = false; });
+  } else {
+    // Fallback for browsers without Pointer Events.
+    var lastTouch = 0;
+    document.addEventListener('touchstart', function (e) {
+      e.preventDefault(); // also suppresses the emulated click
+      lastTouch = Date.now();
+      if (e.touches.length > 1) return;
+      onPress(false);
+    }, { passive: false });
+    document.addEventListener('touchend', function (e) {
+      e.preventDefault();
+      lastTouch = Date.now();
+      onRelease();
+    }, { passive: false });
+    document.addEventListener('click', function () {
+      if (Date.now() - lastTouch < 800) return; // already handled as touch
+      onPress(true);
+    });
+  }
+
+  // ---- Block zoom, scroll, selection, long-press menu ----
+  function block(e) { e.preventDefault(); }
+  document.addEventListener('contextmenu', block);
+  document.addEventListener('selectstart', block);
+  document.addEventListener('dblclick', block);
+  document.addEventListener('gesturestart', block); // iOS pinch
+  document.addEventListener('touchmove', block, { passive: false });
+
+  fit();
+})();
+</script>
+</body>
+</html>

@@ -13,11 +13,12 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,700;1,400&family=Noto+Sans+Cuneiform&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Spectral:ital,wght@0,400;0,600;1,400;1,600&family=Noto+Sans+Cuneiform&display=swap" rel="stylesheet">
 <style>
   html, body { margin: 0; height: 100%; background: #000; overflow: hidden; overscroll-behavior: none; }
   body { position: fixed; inset: 0; touch-action: manipulation; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; -webkit-user-select: none; }
-  body { font-family: "Noto Sans", "DejaVu Sans", sans-serif; color: #fff; }
+  body { font-family: "Spectral", Georgia, serif; color: #fff; }
+  #name, #title p, #end p, .menu button, #overlay-body h2, .log-who, #overlay-close { font-family: "Cinzel", "Spectral", serif; }
   [hidden] { display: none !important; }
   #stage { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform-origin: 50% 50%; overflow: hidden; background: #000; user-select: none; cursor: default; }
   #bg { position: absolute; inset: 0; background: #000; transition: background .6s; }
@@ -29,18 +30,18 @@
   #title p { margin: 0; font-size: 44px; color: #ccc; letter-spacing: 2px; animation: pulse 2.4s ease-in-out infinite; }
   @keyframes pulse { 50% { opacity: .35; } }
   .menu { position: absolute; left: 60px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 14px; }
-  .menu button { background: none; border: 0; color: #888; font: inherit; cursor: pointer; text-align: left; padding: 4px 0; }
+  .menu button { background: none; border: 0; color: #888; font-family: "Cinzel", serif; cursor: pointer; text-align: left; padding: 4px 0; }
   .menu button { font-size: 36px; }
   .menu button:hover { color: #e066a3; }
   #end { background: rgba(0,0,0,.92); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 30px; }
-  #end p { font-size: 48px; font-style: italic; }
+  #end p { font-size: 56px; }
   #end .menu { position: static; transform: none; align-items: center; }
 
   /* Caixa de diálogo, posições do gui.rpy padrão */
   #textbox { position: absolute; left: 0; bottom: 0; width: 1920px; height: 278px; background: url(gui/textbox.png) bottom / 100% 100% no-repeat; }
   #namebox { position: absolute; left: 360px; top: 0; padding: 5px 20px; min-width: 120px; background: url(gui/namebox.png) center / 100% 100%; }
   #name { font-size: 45px; color: #cc0066; line-height: 1.1; }
-  #name.cuneiform { font-family: "Noto Sans Cuneiform", "Segoe UI Historic", "Noto Sans", sans-serif; }
+  #name.cuneiform { font-family: "Noto Sans Cuneiform", "Segoe UI Historic", sans-serif; }
   #what { position: absolute; left: 402px; top: 75px; width: 1116px; font-size: 33px; line-height: 1.35; white-space: pre-wrap; text-shadow: 0 0 4px #000; }
   #ctc { display: inline-block; margin-left: 10px; opacity: .7; animation: blink 1s infinite; }
   @keyframes blink { 50% { opacity: 0; } }
@@ -56,7 +57,7 @@
   #overlay-body input[type=checkbox] { transform: scale(1.8); margin-right: 16px; }
   .log-item { display: flex; gap: 30px; margin-bottom: 20px; }
   .log-who { width: 220px; flex: none; color: #cc0066; text-align: right; }
-  #overlay-close { position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%); font-size: 34px; background: none; border: 0; color: #888; cursor: pointer; font-family: inherit; }
+  #overlay-close { position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%); font-size: 34px; background: none; border: 0; color: #888; cursor: pointer; font-family: "Cinzel", serif; }
   #overlay-close:hover { color: #e066a3; }
 
   /* Celular: texto maior e caixa de diálogo mais larga (o palco é reduzido na tela pequena) */

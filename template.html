@@ -69,16 +69,17 @@
   body.touch #notes { font-size: 36px; }
   body.touch #title p { font-size: 64px; }
 
-  /* Interface nova (show screen interface). Medidas do layout de 2000x1125 convertidas para 1920x1080. */
-  #ui-window { display: none; position: absolute; left: 225.6px; top: 137.3px; width: 1468.8px; height: 606.7px; background: url(game/gui/scene_window.png) 0 0 / 100% 100% no-repeat; pointer-events: none; }
+  /* Interface nova (show screen interface). Layout de 2000x1125 convertido para 1920x1080,
+     depois alargado para 1840px (o máximo que cabe) e subido 36px para mostrar a borda de baixo da caixa de diálogo. */
+  #ui-window { display: none; position: absolute; left: 40px; top: 101.3px; width: 1840px; height: 606.7px; background: url(game/gui/scene_window.png) 0 0 / 100% 100% no-repeat; pointer-events: none; }
   #stage.ui #ui-window { display: block; }
-  #stage.ui #bg, #stage.ui #fg { left: 232.3px; top: 144px; width: 1455.4px; height: 593.3px; right: auto; bottom: auto; overflow: hidden; }
-  #stage.ui #textbox { left: 225.6px; top: 775.7px; bottom: auto; width: 1468.8px; height: 304.3px; background: url(game/gui/dialogue_box.png) 0 0 / 100% 100% no-repeat; }
-  #stage.ui #namebox { left: 74.9px; top: -62.4px; width: 274.6px; height: 96px; min-width: 0; padding: 0; box-sizing: border-box; display: flex; align-items: center; justify-content: center; background: url(game/gui/name_box.png) 0 0 / 100% 100% no-repeat; }
+  #stage.ui #bg, #stage.ui #fg { left: 48.4px; top: 108px; width: 1823.2px; height: 593.3px; right: auto; bottom: auto; overflow: hidden; }
+  #stage.ui #textbox { left: 40px; top: 739.7px; bottom: auto; width: 1840px; height: 304.3px; box-sizing: border-box; border-bottom: 2px solid #ddd; background: url(game/gui/dialogue_box.png) 0 0 / 100% 100% no-repeat border-box; }
+  #stage.ui #namebox { left: 93.8px; top: -62.4px; width: 274.6px; height: 96px; min-width: 0; padding: 0; box-sizing: border-box; display: flex; align-items: center; justify-content: center; background: url(game/gui/name_box.png) 0 0 / 100% 100% no-repeat; }
   #stage.ui #namebox[hidden] { display: none !important; }
   #stage.ui #name { font-size: 40px; color: #fff; }
   #stage.ui #name.cuneiform { font-family: "Noto Sans Cuneiform", "Segoe UI Historic", sans-serif; }
-  #stage.ui #what { left: 177.4px; top: 78.7px; width: 1037px; font-size: 33px; line-height: 40px; text-shadow: none; }
+  #stage.ui #what { left: 222px; top: 78.7px; width: 1300px; font-size: 33px; line-height: 40px; text-shadow: none; }
   body.touch #stage.ui #what { font-size: 40px; line-height: 46px; }
 
   /* Texto centralizado na tela preta, sem caixa (centered "..." no script, como no Ren'Py) */

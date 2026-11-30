@@ -24,6 +24,27 @@ service cloud.firestore {
       allow create, update: if isOwner(uid) && validProfile();
     }
 
+    // Modo TV (Host): estado da TV, num documento só. Aberto para leitura e escrita
+    // sem login (quem controla a TV pode não ter conta), mas só com estes campos.
+    function ms(d, k) {
+      return !(k in d) || d[k] == null || d[k] is timestamp;
+    }
+    function validTV() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['hostId', 'hostSeen', 'ctrlId', 'ctrlSeen', 'pos', 'part', 'ended', 'updatedAt'])
+        && (!('hostId' in d) || (d.hostId is string && d.hostId.size() <= 40))
+        && (!('ctrlId' in d) || d.ctrlId == null || (d.ctrlId is string && d.ctrlId.size() <= 40))
+        && (!('pos' in d) || (d.pos is int && d.pos >= 0 && d.pos <= 100000))
+        && (!('part' in d) || (d.part is int && d.part >= 0 && d.part <= 1000))
+        && (!('ended' in d) || d.ended is bool)
+        && ms(d, 'hostSeen') && ms(d, 'ctrlSeen') && ms(d, 'updatedAt');
+    }
+
+    match /tv/state {
+      allow read: if true;
+      allow create, update: if validTV();
+    }
+
     // Qualquer outro caminho: negado.
     match /{document=**} {
       allow read, write: if false;

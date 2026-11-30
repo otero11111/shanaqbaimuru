@@ -71,4 +71,16 @@ O site está ligado ao projeto Firebase `shanaqbaimuru-2018d` (app web "Writing 
 No jogo, `window.gilFirebase` oferece `signUp`, `signIn`, `signOut`, `resetPassword`, `onUser`,
 `loadProfile`, `saveProfile` e `watchProfile`. O evento `gilfirebase-ready` avisa quando ele carregou.
 
-Para guardar outra coisa no Firestore (por exemplo, o estado do modo TV), é preciso abrir o caminho novo em `firestore.rules`.
+Para guardar outra coisa no Firestore, é preciso abrir o caminho novo em `firestore.rules`.
+
+## Modo Host (TV)
+
+O botão **Host** (na tela inicial e na caixa de diálogo) pede uma senha (`123`). Com a senha certa,
+aquele aparelho vira a TV: esconde os botões, ignora toques e fica em "Aguardando jogador…".
+O modo fica guardado no aparelho (reabrir o site volta direto para ele); tocar em **HOST**, no canto, sai.
+
+Quem abre o link e começa o jogo com a TV ligada e livre passa a controlá-la: cada fala no celular
+aparece na TV (inclusive ao voltar). Se a TV já tem um controlador, o jogo segue só no celular.
+Depois de 90 s sem sinal do controlador (ou ao fechar a página), a TV fica livre de novo.
+
+O estado fica no documento `tv/state` do Firestore. A senha fica no código do site, então é só uma trava simples.

@@ -11,7 +11,7 @@ import {
   signInWithEmailAndPassword, signOut, sendPasswordResetEmail,
 } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js";
 import {
-  getFirestore, doc, getDoc, setDoc, onSnapshot, serverTimestamp,
+  getFirestore, doc, getDoc, setDoc, onSnapshot, serverTimestamp, runTransaction,
 } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -28,6 +28,7 @@ const auth = getAuth(app);
 const db = getFirestore(app);
 
 // Dados de cada jogador ficam em users/{uid}. Só o próprio jogador lê e escreve.
+const tvRef = doc(db, "tv", "state");
 function profileRef(uid) { return doc(db, "users", uid || auth.currentUser.uid); }
 
 const gilFirebase = {
@@ -47,6 +48,24 @@ const gilFirebase = {
     return setDoc(profileRef(), { ...data, updatedAt: serverTimestamp() }, { merge: true });
   },
   watchProfile(cb) { return onSnapshot(profileRef(), (s) => cb(s.exists() ? s.data() : null)); },
+
+  // Modo TV (Host). Um documento só, tv/state, que a TV lê e o controlador escreve.
+  // Qualquer visitante lê e escreve (sem login), limitado pelos campos em firestore.rules.
+  serverTime: serverTimestamp,
+  watchTV(cb, onErr) {
+    return onSnapshot(tvRef, (s) => cb(s.exists() ? s.data({ serverTimestamps: "estimate" }) : null), onErr);
+  },
+  setTV(data) { return setDoc(tvRef, { ...data, updatedAt: serverTimestamp() }, { merge: true }); },
+  // fn recebe o estado atual (ou null) e devolve os campos a gravar, ou null para não gravar.
+  tvTransaction(fn) {
+    return runTransaction(db, async (tx) => {
+      const snap = await tx.get(tvRef);
+      const patch = fn(snap.exists() ? snap.data() : null);
+      if (!patch) return false;
+      tx.set(tvRef, { ...patch, updatedAt: serverTimestamp() }, { merge: true });
+      return true;
+    });
+  },
 };
 
 window.gilFirebase = gilFirebase;

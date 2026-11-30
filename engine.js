@@ -247,6 +247,163 @@
     return story.characters[step.who] || { name: step.who };
   }
 
+
+  // ---------- Modo Host (TV) ligado ao Firebase ----------
+  // A TV entra no modo Host (senha) e passa a mostrar o que está em tv/state no Firestore.
+  // Quem começa o jogo com a TV ligada e livre vira o controlador: cada fala que aparece
+  // no celular é gravada lá e a TV acompanha. Com a TV ocupada, o jogo segue normal.
+  const HOST_KEY = "gilgamesh-host";
+  const HOST_PASSWORD = "123";  // trava simples: qualquer um pode ver este código
+  const ALIVE_MS = 90000;       // sem sinal por 90 s = TV desligada ou controlador saiu
+  const BEAT_MS = 20000;
+  const myId = (function () {
+    let id = null;
+    try { id = sessionStorage.getItem("gilgamesh-tv-id"); } catch (e) {}
+    if (!id) {
+      id = Math.random().toString(36).slice(2, 12) + Date.now().toString(36);
+      try { sessionStorage.setItem("gilgamesh-tv-id", id); } catch (e) {}
+    }
+    return id;
+  })();
+  let hostMode = false, tvCtrl = false, tvBeat = 0, tvUnsub = null, tvLast = null, hostRetry = 0;
+
+  function withFB(cb) {
+    if (window.gilFirebase) { cb(window.gilFirebase); return; }
+    window.addEventListener("gilfirebase-ready", function () { cb(window.gilFirebase); }, { once: true });
+  }
+  function msOf(t) { return t && t.toMillis ? t.toMillis() : 0; }
+  function tvErr(e) { console.warn("Firebase (TV):", e); }
+
+  // ----- janela de senha -----
+  function openHostBox() {
+    clearTimeout(autoTimer);
+    $("host-pass").value = "";
+    $("hostbox").hidden = false;
+    setTimeout(function () { try { $("host-pass").focus(); } catch (e) {} }, 50);
+  }
+  function closeHostBox() { $("hostbox").hidden = true; $("host-pass").blur(); scheduleAuto(); }
+  function submitHost() {
+    const ok = $("host-pass").value.trim() === HOST_PASSWORD;
+    closeHostBox();
+    if (!ok) { toast("Wrong password."); return; }
+    try { localStorage.setItem(HOST_KEY, "1"); } catch (e) {}
+    enterHost();
+  }
+
+  // ----- lado da TV -----
+  function enterHost() {
+    hostMode = true;
+    auto = false; updateAutoBtn(); clearTimeout(autoTimer);
+    tvRelease();
+    document.body.classList.add("host");
+    $("host-badge").hidden = false;
+    showWaiting();
+    toast("Host mode");
+    withFB(function (fb) {
+      fb.setTV({ hostId: myId, hostSeen: fb.serverTime(), ctrlId: null, pos: 0, part: 0, ended: false }).catch(tvErr);
+      clearInterval(tvBeat);
+      tvBeat = setInterval(function () {
+        fb.setTV({ hostSeen: fb.serverTime() }).catch(tvErr);
+        if (tvLast) hostApply(tvLast);
+      }, BEAT_MS);
+      if (tvUnsub) tvUnsub();
+      tvUnsub = fb.watchTV(function (st) { tvLast = st; hostApply(st); }, tvErr);
+    });
+  }
+  function exitHost() {
+    try { localStorage.removeItem(HOST_KEY); } catch (e) {}
+    withFB(function (fb) { fb.setTV({ hostSeen: null, ctrlId: null }).catch(tvErr); });
+    setTimeout(function () { location.reload(); }, 400);
+  }
+  function showWaiting() {
+    stopTyping();
+    $("game").hidden = true;
+    $("end").hidden = true;
+    $("overlay").hidden = true;
+    $("start-text").textContent = "Aguardando jogador…";
+    $("title").hidden = false;
+  }
+  function hostApply(st) {
+    if (!hostMode || !story) return;
+    const alive = st && st.ctrlId && Date.now() - msOf(st.ctrlSeen) < ALIVE_MS;
+    if (!alive) { if ($("title").hidden) showWaiting(); return; }
+    if (st.ended) {
+      if ($("end").hidden) { stopTyping(); $("game").hidden = true; $("title").hidden = true; $("end").hidden = false; }
+      return;
+    }
+    hostGoto(Math.min(st.pos | 0, story.steps.length - 1), st.part | 0);
+  }
+  function hostGoto(p, pt) {
+    clearTimeout(hostRetry);
+    if (busy) { hostRetry = setTimeout(function () { hostGoto(p, pt); }, 150); return; }
+    const st = story.steps[p];
+    if (!st || st.type !== "say") return;
+    pt = Math.min(pt, st.parts.length - 1);
+    if ($("game").hidden) {
+      $("title").hidden = true; $("end").hidden = true; $("game").hidden = false;
+      document.body.classList.add("playing");
+      history = []; log = [];
+      pos = p; part = pt; jumpScene(p); display();
+      return;
+    }
+    if (p === pos && pt === part) return;
+    stopTyping();
+    if (p === pos && pt === part + 1) { part = pt; display(); return; }
+    // avanço normal: toca as cenas, imagens e pausas entre as duas falas
+    let plain = p > pos && pt === 0;
+    for (let k = pos + 1; plain && k < p; k++) if (story.steps[k].type === "say") plain = false;
+    if (plain) {
+      pos++; part = 0;
+      runThen([], function (notes) {
+        if (pos === p) display(notes);
+        else { pos = p; part = pt; jumpScene(p); display(); }
+      });
+      return;
+    }
+    pos = p; part = pt; jumpScene(p); display();
+  }
+
+  // ----- lado de quem joga -----
+  function tvTryClaim() {
+    if (hostMode) return;
+    withFB(function (fb) {
+      let busyTV = false;
+      fb.tvTransaction(function (st) {
+        busyTV = false;
+        const now = Date.now();
+        if (!st || now - msOf(st.hostSeen) > ALIVE_MS) return null; // TV desligada
+        if (st.ctrlId && st.ctrlId !== myId && now - msOf(st.ctrlSeen) < ALIVE_MS) { busyTV = true; return null; } // ocupada
+        return { ctrlId: myId, ctrlSeen: fb.serverTime(), pos: pos, part: part, ended: false };
+      }).then(function (got) {
+        if (got) {
+          tvCtrl = true;
+          toast("Você está controlando a TV");
+          clearInterval(tvBeat);
+          tvBeat = setInterval(function () { tvSend(); }, BEAT_MS);
+          if (tvUnsub) tvUnsub();
+          // se outra pessoa assumir (ex.: este celular ficou parado), para de mandar
+          tvUnsub = fb.watchTV(function (st) {
+            if (tvCtrl && st && st.ctrlId && st.ctrlId !== myId) {
+              tvCtrl = false; clearInterval(tvBeat); toast("A TV passou para outra pessoa");
+            }
+          }, tvErr);
+        } else if (busyTV) toast("A TV está ocupada. Jogando só neste aparelho.");
+      }).catch(tvErr);
+    });
+  }
+  function tvSend(extra) {
+    if (!tvCtrl || !window.gilFirebase) return;
+    const fb = window.gilFirebase;
+    fb.setTV(Object.assign({ ctrlId: myId, ctrlSeen: fb.serverTime(), pos: pos, part: part, ended: false }, extra || {})).catch(tvErr);
+  }
+  function tvRelease() {
+    if (!tvCtrl) return;
+    tvCtrl = false;
+    clearInterval(tvBeat);
+    if (tvUnsub) { tvUnsub(); tvUnsub = null; }
+    if (window.gilFirebase) window.gilFirebase.setTV({ ctrlId: null }).catch(tvErr);
+  }
+
   // ---------- Imagens ----------
   let busy = false;      // true durante um pause
   let bgName = "black";
@@ -354,6 +511,7 @@
   function display(extraNotes) {
     if (pos >= story.steps.length) { endGame(); return; }
     const st = story.steps[pos];
+    tvSend();
     $("game").classList.toggle("centered", st.who === "centered");
     const ch = charOf(st);
     const nb = $("namebox");
@@ -423,7 +581,8 @@
   }
 
   function advance() {
-    if ($("game").hidden || !$("overlay").hidden || busy) return;
+    if (hostMode) return;
+    if ($("game").hidden || !$("overlay").hidden || !$("hostbox").hidden || busy) return;
     if (typing) { // completa a animação
       stopTyping();
       const st = story.steps[pos];
@@ -442,7 +601,7 @@
   }
 
   function rollback() {
-    if (!history.length || busy) return;
+    if (!history.length || busy || hostMode) return;
     stopTyping();
     clearTimeout(autoTimer);
     const h = history.pop();
@@ -461,6 +620,7 @@
     showNotes(st.partNotes[part]);
     $("ctc").hidden = false;
     autosave();
+    tvSend();
     scheduleAuto();
   }
 
@@ -479,6 +639,7 @@
     busy = false;
     jumpScene(pos);
     runThen([], display);
+    tvTryClaim();
   }
 
   function endGame() {
@@ -489,6 +650,7 @@
     $("game").hidden = true;
     $("end").hidden = false;
     try { localStorage.removeItem(SAVE_KEY + "-auto"); } catch (e) {}
+    if (tvCtrl) { tvSend({ ended: true }); tvCtrl = false; clearInterval(tvBeat); }
   }
 
   function updateAutoBtn() { $("q-auto").classList.toggle("on", auto); }
@@ -552,7 +714,7 @@
 
   function wireUI() {
     $("stage").addEventListener("click", function (e) {
-      if (e.target.closest("button, #overlay, a, input, label")) return;
+      if (e.target.closest("button, #overlay, #hostbox, a, input, label")) return;
       if (!$("game").hidden) advance();
     });
     $("stage").addEventListener("wheel", function (e) {
@@ -563,7 +725,7 @@
     document.addEventListener("keydown", function (e) {
       if (e.target.tagName === "INPUT") return;
       if (e.key === "Escape") { if (!$("overlay").hidden) closeOverlay(); return; }
-      if (!$("overlay").hidden) return;
+      if (!$("overlay").hidden || !$("hostbox").hidden || hostMode) return;
       if (!$("title").hidden && (e.key === " " || e.key === "Enter")) { e.preventDefault(); startAt(0, 0); return; }
       if ($("game").hidden) return;
       if (e.key === " " || e.key === "Enter" || e.key === "ArrowRight") { e.preventDefault(); advance(); }
@@ -578,11 +740,22 @@
     $("q-back").onclick = function () { rollback(); };
     $("q-log").onclick = function () { showLog(); };
     $("q-auto").onclick = function () { toggleAuto(); };
+    $("q-host").onclick = function () { openHostBox(); };
+    $("t-host").onclick = function (ev) { ev.stopPropagation(); openHostBox(); };
+    $("host-ok").onclick = submitHost;
+    $("host-cancel").onclick = closeHostBox;
+    $("host-pass").addEventListener("keydown", function (e) {
+      if (e.key === "Enter") { e.preventDefault(); submitHost(); }
+      else if (e.key === "Escape") closeHostBox();
+      e.stopPropagation();
+    });
+    $("host-badge").onclick = function (ev) { ev.stopPropagation(); exitHost(); };
+    window.addEventListener("pagehide", tvRelease);
     // tira o foco do botão, para Espaço/Enter continuarem só avançando a fala
     $("quick").addEventListener("click", function (e) { const b = e.target.closest("button"); if (b) b.blur(); });
 
-    $("title").addEventListener("click", function (ev) { ev.stopPropagation(); goFullscreenLandscape(); startAt(0, 0); });
-    $("e-again").onclick = function () { goFullscreenLandscape(); startAt(0, 0); };
+    $("title").addEventListener("click", function (ev) { ev.stopPropagation(); if (hostMode) return; goFullscreenLandscape(); startAt(0, 0); });
+    $("e-again").onclick = function () { if (hostMode) return; goFullscreenLandscape(); startAt(0, 0); };
     window.addEventListener("resize", fitStage);
     window.addEventListener("orientationchange", function () { setTimeout(fitStage, 200); });
     if (window.visualViewport) window.visualViewport.addEventListener("resize", fitStage);
@@ -656,6 +829,9 @@
       if (!story.steps.some(function (s) { return s.type === "say"; })) throw new Error("Nenhuma fala encontrada no script.");
       preloadImages();
       showTitle();
+      let wasHost = false;
+      try { wasHost = localStorage.getItem(HOST_KEY) === "1"; } catch (e) {}
+      if (wasHost) enterHost();
     } catch (e) {
       showErrors([String(e.message || e)]);
     }

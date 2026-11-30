@@ -79,6 +79,10 @@
       if (/^return\b/.test(line)) { ops.push({ type: "return", notes: notes, line: lineNo }); return; }
 
       // scene / show / hide NOME [at ...] [with transição]
+      // show screen NOME / hide screen NOME (interface)
+      m = line.match(/^(show|hide)\s+screen\s+(\w+)/);
+      if (m) { ops.push({ type: "screen", what: m[2], on: m[1] === "show", notes: notes, line: lineNo }); return; }
+
       m = line.match(/^(scene|show|hide)\s+(.+?)(?:\s+at\s+\S+)?(?:\s+with\s+(\w+))?\s*$/);
       if (m) {
         ops.push({ type: m[1], what: m[2].trim().replace(/\s+/g, " "), trans: m[3] || null, notes: notes, line: lineNo });
@@ -303,6 +307,7 @@
       if (st.type === "scene") setScene(st.what, st.trans);
       else if (st.type === "show") showImage(st.what);
       else if (st.type === "hide") hideImage(st.what);
+      else if (st.type === "screen") setScreen(st.what, st.on);
       else if (st.type === "return") { pos = story.steps.length; break; }
       else if (st.type === "pause") {
         pos++;
@@ -323,7 +328,21 @@
     return "black";
   }
 
+  // Telas (show screen / hide screen). Por enquanto só existe "interface".
+  function setScreen(name, on) {
+    if (name === "interface") $("stage").classList.toggle("ui", on);
+  }
+  function screensAt(p) {
+    let ui = false;
+    for (let k = 0; k < Math.min(p, story.steps.length); k++) {
+      const s = story.steps[k];
+      if (s.type === "screen" && s.what === "interface") ui = s.on;
+    }
+    return ui;
+  }
+
   function jumpScene(p) {
+    setScreen("interface", screensAt(p));
     $("fg").innerHTML = "";
     bgName = sceneAt(p);
     clearTimeout(bgTimer);

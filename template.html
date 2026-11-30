@@ -21,8 +21,9 @@
   #name, #title p, #end p, .menu button, #overlay-body h2, .log-who, #overlay-close { font-family: "Cinzel", "Spectral", serif; }
   [hidden] { display: none !important; }
   #stage { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform-origin: 50% 50%; overflow: hidden; background: #000; user-select: none; cursor: default; }
-  #bg { position: absolute; inset: 0; background: #000; transition: background .6s; }
-  .scene-black { background: #000; }
+  #bg { position: absolute; inset: 0; background: #000 center / cover no-repeat; }
+  #fg { position: absolute; inset: 0; pointer-events: none; }
+  #fg img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 
   /* Tela de título (usa o fundo padrão do Ren'Py do projeto) */
   .screen { position: absolute; inset: 0; z-index: 5; }
@@ -79,7 +80,8 @@
 </head>
 <body>
 <div id="stage">
-  <div id="bg" class="scene-black"></div>
+  <div id="bg"></div>
+  <div id="fg"></div>
 
   <div id="game" hidden>
     <div id="notes" hidden></div>

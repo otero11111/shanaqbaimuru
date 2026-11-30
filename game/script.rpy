@@ -10,6 +10,15 @@ define s = Character("Shamhat")
 define e = Character("Enkidu")
 define i = Character("𒀭𒈹")
 define m = Character("𒀭𒌓")
+# Fundos. Transform(size=...) estica as imagens para a tela de 1920x1080 do Ren'Py.
+image bg teatro = Transform("images/bg_teatro.jpg", size=(1920, 1080))
+image bg gilgamesh = Transform("images/bg_gilgamesh.jpg", size=(1920, 1080))
+image bg babilonia = Transform("images/bg_babilonia.jpg", size=(1920, 1080))
+image bg babilonia_rua = Transform("images/bg_babilonia_rua.jpg", size=(1920, 1080))
+image bg babilonia_ceu = Transform("images/bg_babilonia_ceu.jpg", size=(1920, 1080))
+image bg sadam_husein = Transform("images/bg_sadam_husein.jpg", size=(1920, 1080))
+image bigboom = Transform("images/bigboom.jpg", size=(1920, 1080))
+
 # The game starts here.
 
 label start:
@@ -26,6 +35,7 @@ label start:
     extend " Ele era sábio, ele viu coisas misteriosas e conheceu segredos."
     extend " Ele nos trouxe uma história dos dias que antecederam o dilúvio.''"
     centered " ''Partiu numa longa jornada, cansou-se, exauriu-se em trabalhos e, ao retornar, descansou e gravou na pedra toda a sua história.''"
+    scene bg teatro with dissolve
     c "{i}De novo {/i}essa história?"
     a "Claro."
     c "Por quê?"
@@ -112,6 +122,7 @@ label start:
     c "..."
     c "É. Espera. Eu tenho uma ideia."
     #Interface babilonica sketch começa a aparecer.
+    scene bg sadam_husein with dissolve
     a "Interessante... Essa cara mais antiga funciona."
     # Shit eating grin
     c "Antiga. Ha!"
@@ -122,6 +133,7 @@ label start:
     #Shit eating grin
     c "Mesmo se for verdade, dane-se! Esse tá bom!"
     a "Concordo."
+    scene bg teatro with dissolve
     c "Então foi a interface. Agora vamos pros personagens!"
     a "E eu nem precisei pedir."
     #Cara de raiva.
@@ -162,12 +174,14 @@ label start:
     c "Claro."
     c "Vamos começar."
     # Gilgamesh vai aparecendo com 1 rosto diferente a cada frase. Essas frases vão aparecendo no fundo até preencher a coisa inteira, em overlap com os designs.
+    scene black with fade
     centered "''Proclamarei ao mundo os feitos de Gilgamesh.''"
     centered "'' Eis o homem para quem todas as coisas eram conhecidas;"
     extend " eis o rei que percorreu as nações do mundo."
     extend " Ele era sábio, ele viu coisas misteriosas e conheceu segredos."
     extend " Ele nos trouxe uma história dos dias que antecederam o dilúvio.''"
     centered " ''Partiu numa longa jornada, cansou-se, exauriu-se em trabalhos e, ao retornar, descansou e gravou na pedra toda a sua história.''"
+    scene bg gilgamesh with dissolve
     a "E então? Se orgulha do seu Gilgamesh?"
     c "Por enquanto sim."
     a "Eu gostei da versão C.E.O. de Uruk."
@@ -177,6 +191,7 @@ label start:
     #Outra tela.
     #Fade
     #Esse texto aparece em cima
+    scene bg babilonia with fade
     "Arredores de Uruk, 2700 a.C."
     #Aqui começa a cena. Arredores de cidade épico
     "O Rei Gilgamesh era sem dúvidas um tirano."
@@ -221,6 +236,7 @@ label start:
     "O ensinou a ler e escrever a língua dos homens."
     #Enkidu vai se transformando em algo mais humanoide.
     extend " O ensinou a se vestir como eles."
+    scene bg babilonia_rua with dissolve
     "Ela lhe falou sobre uma cidade de muralhas imensas."
     "Falou sobre um rei que não conhecia limites."
     "Falou sobre homens que viviam sob suas ordens."
@@ -253,6 +269,27 @@ label start:
     "Mas infelizmente, o homem em sua frente era sábio, viu coisas misteriosas e conhecia segredos."
     "E como tal, a deusa do amor foi rejeitada pela primeira vez em sua vida."
     i "Então você conhecerá a morte."
+    # Flashes do Big Boom (0,1 s cada).
+    show bigboom
+    pause 0.1
+    hide bigboom
+    pause 0.15
+    show bigboom
+    pause 0.1
+    hide bigboom
+    pause 0.15
+    show bigboom
+    pause 0.1
+    hide bigboom
+    pause 0.15
+    show bigboom
+    pause 0.1
+    hide bigboom
+    pause 0.15
+    show bigboom
+    pause 0.1
+    hide bigboom
+    pause 0.15
     # Touro dos Céus modo épico.
     c "Eu tô começando a ficar com raiva."
     a "Hm?"
@@ -284,6 +321,7 @@ label start:
     c "Tá. Pode ser."
     a "Vamos ter que pular um pouco pra frente."
     #Enkidu moribundo.
+    scene bg babilonia_ceu with fade
     e "Mulher."
     "Seu corpo, antes capaz de enfrentar os animais mais poderosos da terra, agora mal conseguia se mover."
     e "Foi você."
@@ -335,6 +373,7 @@ label start:
     "Até que finalmente compreendeu que seu amigo não voltaria."
     "Então o rei de Uruk chorou."
 
+    scene bg teatro with dissolve
     c "Que melodrama."
     a "Até eu gosto de ser dramático às vezes."
     a "Serviu de algo ouvir minha cena favorita?"
@@ -347,6 +386,7 @@ label start:
     a "Se não gostar, vai ter outra reação. Isso também tem seu valor."
     c "Podemos voltar do começo?"
     a "É claro."
+    scene black with fade
     centered "   ''Proclamarei ao mundo os feitos de Gilgamesh.''"
     centered "'' Eis o homem para quem todas as coisas eram conhecidas;"
     extend " eis o rei que percorreu as nações do mundo."

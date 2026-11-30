@@ -9,6 +9,7 @@
 
 screen interface():
     zorder -1
-    add "gui/scene_window.png" pos (226, 137) size (1469, 607)
-    add "gui/dialogue_box.png" pos (226, 776) size (1469, 304)
-    add "gui/name_box.png" pos (300, 713) size (275, 96)
+    add "gui/scene_window.png" pos (40, 101) size (1840, 607)
+    add "gui/dialogue_box.png" pos (40, 740) size (1840, 304)
+    add Solid("#dddddd") pos (40, 1042) size (1840, 2)
+    add "gui/name_box.png" pos (134, 677) size (275, 96)

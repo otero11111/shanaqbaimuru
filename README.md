@@ -31,6 +31,7 @@ O seu script original em `projeto Ren'Py` não foi alterado.
 
 Clique, Espaço ou Enter avançam. A roda do mouse para cima ou a seta ← voltam (como o rollback do Ren'Py).
 A liga o modo automático, H abre o histórico, F põe em tela cheia.
+Na caixa de diálogo há também os botões **Voltar**, **Histórico** e **Auto** (para o toque no celular).
 
 **Modo diretor (tecla D ou `?dev=1` no endereço):** mostra os comentários `#` do script
 (as notas de direção de arte, como "Tela tremendo e interface meio torta aparece")

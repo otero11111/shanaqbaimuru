@@ -434,6 +434,7 @@
     if (pos >= story.steps.length) return;
     history.push({ pos: pos, part: part });
     if (history.length > 500) history.shift();
+    updateBackBtn();
     const st = story.steps[pos];
     if (part < st.parts.length - 1) { part++; display(); return; }
     pos++; part = 0;
@@ -443,8 +444,12 @@
   function rollback() {
     if (!history.length || busy) return;
     stopTyping();
+    clearTimeout(autoTimer);
     const h = history.pop();
     pos = h.pos; part = h.part;
+    updateBackBtn();
+    // o histórico de leitura esquece as falas desfeitas, como no Ren'Py
+    while (log.length && log[log.length - 1].key >= pos) log.pop();
     jumpScene(pos);
     // mostra o texto já completo, como o Ren'Py faz ao voltar
     const st = story.steps[pos];
@@ -456,6 +461,7 @@
     showNotes(st.partNotes[part]);
     $("ctc").hidden = false;
     autosave();
+    scheduleAuto();
   }
 
   function autosave() {
@@ -468,6 +474,7 @@
     $("end").hidden = true;
     $("game").hidden = false;
     history = []; log = [];
+    updateBackBtn();
     pos = p; part = pt || 0;
     busy = false;
     jumpScene(pos);
@@ -477,12 +484,20 @@
   function endGame() {
     stopTyping();
     auto = false;
+    updateAutoBtn();
+    clearTimeout(autoTimer);
     $("game").hidden = true;
     $("end").hidden = false;
     try { localStorage.removeItem(SAVE_KEY + "-auto"); } catch (e) {}
   }
 
-  function updateAutoBtn() { toast(auto ? "Auto ligado" : "Auto desligado"); }
+  function updateAutoBtn() { $("q-auto").classList.toggle("on", auto); }
+  function updateBackBtn() { $("q-back").disabled = !history.length; }
+  function toggleAuto() {
+    auto = !auto;
+    updateAutoBtn();
+    if (auto) { if (!typing) scheduleAuto(); } else clearTimeout(autoTimer);
+  }
 
   function toast(msg) {
     const t = $("toast");
@@ -553,13 +568,18 @@
       if ($("game").hidden) return;
       if (e.key === " " || e.key === "Enter" || e.key === "ArrowRight") { e.preventDefault(); advance(); }
       else if (e.key === "ArrowLeft" || e.key === "PageUp") rollback();
-      else if (e.key === "a" || e.key === "A") { auto = !auto; updateAutoBtn(); scheduleAuto(); }
+      else if (e.key === "a" || e.key === "A") toggleAuto();
       else if (e.key === "h" || e.key === "H") showLog();
       else if (e.key === "d" || e.key === "D") { prefs.dev = !prefs.dev; savePrefs(); toast(prefs.dev ? "Modo diretor ligado" : "Modo diretor desligado"); const st = story.steps[pos]; if (st) showNotes(st.partNotes[part]); }
       else if (e.key === "f" || e.key === "F") toggleFS();
     });
 
     $("overlay-close").onclick = closeOverlay;
+    $("q-back").onclick = function () { rollback(); };
+    $("q-log").onclick = function () { showLog(); };
+    $("q-auto").onclick = function () { toggleAuto(); };
+    // tira o foco do botão, para Espaço/Enter continuarem só avançando a fala
+    $("quick").addEventListener("click", function (e) { const b = e.target.closest("button"); if (b) b.blur(); });
 
     $("title").addEventListener("click", function (ev) { ev.stopPropagation(); goFullscreenLandscape(); startAt(0, 0); });
     $("e-again").onclick = function () { goFullscreenLandscape(); startAt(0, 0); };

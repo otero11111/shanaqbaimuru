@@ -10,6 +10,7 @@ define s = Character("Shamhat")
 define e = Character("Enkidu")
 define i = Character("𒀭𒈹")
 define m = Character("𒀭𒌓")
+define g = Character("Gilgamesh") 
 # Fundos. Transform(size=...) estica as imagens para a tela de 1920x1080 do Ren'Py.
 image bg teatro = Transform("images/bg_teatro.jpg", size=(1920, 1080))
 image bg gilgamesh = Transform("images/bg_gilgamesh.jpg", size=(1920, 1080))
@@ -218,13 +219,19 @@ label start:
     #CG do kaiju alegre no meio dos bichinhos.
     "Mas um dia, ele se viu frente a frente a uma criatura que nunca tinha visto antes."
     "Uma mulher."
-    c "Enkidu é definido pela mudança. Então sua aparência estar em constante transição."
+    c "Enkidu é definido pela mudança. Então sua aparência estar em constante transição é uma boa ideia."
     a "Mas para Shamhat. O que você pensa?"
     c "Por quê não cabelo preto e um piercing de septo?"
     #Shit eating grin.
-    a "Sua capacidade de me irritar deve ser estudada."
+    a ". . ."
+    c "Ou olhos cansados e sobrancelhas tingidas."
+    a ". . ."
+    c "Ou uma fran-"
+    a "Eu entendi a piada na primeira vez."
+    a "A sua capacidade de me irritar deve ser estudada."
     c "Tá bom. Tá bom."
-    c "Eu rabisquei um pouco e ficou assim!"
+    c "Eu rabisquei um pouco e ficou..."
+    extend "Assim!"
     #Mostrar shamhat.
     a "De onde vem essa ideia?"
     c "Eu não quero gastar tempo pensando numa personagem que nem briga."
@@ -232,7 +239,8 @@ label start:
     c "Alguma objeção?"
     a "Claro que não. Essa história é-"
     c "Minha. 'Pois bem.'"
-    # O olhar deles se cruza.Aquela coisa de duas pngs pra isso.
+    # O olhar deles se cruza. Aquela coisa de duas pngs pra isso.
+    "Então Enkidu encontra Shamhat."
     "E os dois passam juntos seis dias e sete noites."
     "Shamhat o ensinou a comer do pão e beber do vinho."
     "O ensinou a ler e escrever a língua dos homens."
@@ -269,8 +277,18 @@ label start:
     #Ishtar modo foda. Sprite dela é 1 foto de gente de verdade.
     i "Oh, Gilgamesh, rei e conquistador do brilho terrível, touro selvagem que pilha a montanha, que atravessa o mar, louvado seja; "
     "Mas infelizmente, o homem em sua frente era sábio, viu coisas misteriosas e conhecia segredos."
+    g "Sinto muito, mas terei de te rejeitar. "
+    g "Se eu lhe aceitar, acabarei como Dumuzi, teu amante da juventude, condenado a chorar ano após ano."
+    g "Ou como o pássaro Allallu, cuja asa quebraste, deixando-o na floresta para lamentar eternamente."
+    g "Ou como o poderoso leão, que..."
+    #Uma pausa aqui
+    g "Ou como Ishullanu, que foi transformado em anão simplesmente por rejeitar teu leito."
+    g "Não serei mais um nome entre seus amantes desgraçados."
     "E como tal, a deusa do amor foi rejeitada pela primeira vez em sua vida."
-    i "Então você conhecerá a morte."
+    i "Entendo."
+    i "Essa é sua escolha."
+    i "E portanto."
+    i "Você conhecerá a morte."
     # Flashes do Big Boom (0,1 s cada).
     show bigboom
     pause 0.1
@@ -292,7 +310,7 @@ label start:
     pause 0.1
     hide bigboom
     pause 0.15
-    # Touro dos Céus modo épico.
+    # 3 CGS. Ishtar rindo, Touro dos Céus modo épico, luta épica
     c "Eu tô começando a ficar com raiva."
     a "Hm?"
     c "Sem 'Hm'."
@@ -308,10 +326,10 @@ label start:
     a "Você não pode garantir que vão ler sua história até o fim."
     a "Você não vai saber se o leitor vai gostar também. Isso é com ele."
     a "Tudo que você vai saber é que a história existe."
-    extend " E que em algum lugar, alguém leu."
+    extend " E acreditar que em algum lugar, alguém leu."
     c "Parece... Fútil."
-    a "Como procurar a erva da imortalidade, "
-    extend " ou visitar o fim do mundo para achar a erva da vida eterna, para perder tudo isso por causa de uma cobra qualquer."
+    a "Como procurar a imortalidade?"
+    extend " Ou visitar o fim do mundo para achar a erva da vida eterna, para perder tudo isso por causa de uma cobra qualquer?"
     c "Nem chegamos nessa parte da história ainda!"
     a "Bom. Mesmo se ninguém ler."
     a "Você pode contar a história só porque sim."

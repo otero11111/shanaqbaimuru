@@ -31,6 +31,7 @@
     text = text.replace(/^﻿/, "").replace(/\r\n?/g, "\n");
     const lines = text.split("\n");
     const characters = {};
+    const images = {};
     const ops = [];
     const labels = {};
     const errors = [];
@@ -56,6 +57,14 @@
         characters[m[1]] = { name: s.value, color: color };
         return;
       }
+      m = line.match(/^image\s+([^=]+?)\s*=\s*(.+)$/);
+      if (m) {
+        const q = m[2].search(/["']/);
+        if (q >= 0) images[m[1].trim().replace(/\s+/g, " ")] = parseString(m[2], q).value;
+        else errors.push("Linha " + lineNo + ": image sem caminho de arquivo: " + line);
+        return;
+      }
+
       if (/^define\s/.test(line)) {
         errors.push("Linha " + lineNo + ": define inválido: " + line);
         return;
@@ -69,10 +78,16 @@
 
       if (/^return\b/.test(line)) { ops.push({ type: "return", notes: notes, line: lineNo }); return; }
 
-      m = line.match(/^scene\s+(.+)$/);
-      if (m) { ops.push({ type: "scene", what: m[1].trim(), notes: notes, line: lineNo }); return; }
+      // scene / show / hide NOME [at ...] [with transição]
+      m = line.match(/^(scene|show|hide)\s+(.+?)(?:\s+at\s+\S+)?(?:\s+with\s+(\w+))?\s*$/);
+      if (m) {
+        ops.push({ type: m[1], what: m[2].trim().replace(/\s+/g, " "), trans: m[3] || null, notes: notes, line: lineNo });
+        return;
+      }
+      m = line.match(/^pause\s+([\d.]+)\s*$/);
+      if (m) { ops.push({ type: "pause", secs: parseFloat(m[1]), notes: notes, line: lineNo }); return; }
 
-      if (/^(show|hide|with|play|stop|pause|window)\b/.test(line)) {
+      if (/^(with|play|stop|pause|window|queue|voice)\b/.test(line)) {
         ops.push({ type: "ignored", raw: line, notes: notes, line: lineNo });
         return;
       }
@@ -116,7 +131,11 @@
     });
 
     // recalcula índices de label (ops -> steps): simples, só "start" importa
-    return { characters: characters, steps: steps, errors: errors, hasStart: "start" in labels };
+    steps.forEach(function (s) {
+      if ((s.type === "scene" || s.type === "show") && s.what !== "black" && !images[s.what])
+        errors.push("Linha " + s.line + ": imagem '" + s.what + "' não definida (falta um image ... = \"...\").");
+    });
+    return { characters: characters, images: images, steps: steps, errors: errors, hasStart: "start" in labels };
   }
 
   // ---------- Texto do Ren'Py -> HTML ----------
@@ -224,28 +243,93 @@
     return story.characters[step.who] || { name: step.who };
   }
 
-  // Executa passos sem fala (scene etc.) até chegar numa fala
-  function runUntilSay(collectNotes) {
-    const notes = collectNotes || [];
+  // ---------- Imagens ----------
+  let busy = false;      // true durante um pause
+  let bgName = "black";
+  let bgTimer = 0;
+
+  function imgURL(name) {
+    const p = story.images[name];
+    return p ? "game/" + p : null;
+  }
+
+  function applyBg(name) {
+    const url = name === "black" ? null : imgURL(name);
+    $("bg").style.backgroundImage = url ? 'url("' + url + '")' : "none";
+  }
+
+  function setScene(name, trans) {
+    $("fg").innerHTML = "";
+    if (name === bgName) return;
+    bgName = name;
+    clearTimeout(bgTimer);
+    const bg = $("bg");
+    if (!trans) { bg.style.transition = "none"; bg.style.opacity = 1; applyBg(name); return; }
+    // fade / dissolve: escurece, troca o fundo e volta
+    const half = trans === "fade" ? 350 : 220;
+    bg.style.transition = "opacity " + half + "ms ease";
+    bg.style.opacity = 0;
+    bgTimer = setTimeout(function () { applyBg(name); bg.style.opacity = 1; }, half);
+  }
+
+  function showImage(name) {
+    hideImage(name);
+    const url = imgURL(name);
+    if (!url) return;
+    const img = document.createElement("img");
+    img.src = url;
+    img.dataset.name = name;
+    img.alt = "";
+    $("fg").appendChild(img);
+  }
+  function hideImage(name) {
+    $("fg").querySelectorAll("img").forEach(function (i) { if (i.dataset.name === name) i.remove(); });
+  }
+
+  function preloadImages() {
+    Object.keys(story.images).forEach(function (n) {
+      const i = new Image();
+      i.src = imgURL(n);
+      if (i.decode) i.decode().catch(function () {});
+    });
+  }
+
+  // Executa passos sem fala (scene, show, hide, pause) até chegar numa fala, e então chama done
+  function runThen(notes, done) {
     while (pos < story.steps.length) {
       const st = story.steps[pos];
       if (st.notes && st.type !== "say") notes.push.apply(notes, st.notes);
-      if (st.type === "say") return notes;
-      if (st.type === "scene") {
-        $("bg").className = "scene-" + st.what.split(/\s+/)[0].replace(/[^a-z0-9_]/gi, "");
+      if (st.type === "say") break;
+      if (st.type === "scene") setScene(st.what, st.trans);
+      else if (st.type === "show") showImage(st.what);
+      else if (st.type === "hide") hideImage(st.what);
+      else if (st.type === "return") { pos = story.steps.length; break; }
+      else if (st.type === "pause") {
+        pos++;
+        busy = true;
+        setTimeout(function () { busy = false; runThen(notes, done); }, st.secs * 1000);
+        return;
       }
-      if (st.type === "return") { pos = story.steps.length; break; }
       pos++;
     }
-    return notes;
+    done(notes);
   }
 
   function sceneAt(p) {
     // descobre o último "scene" antes de p (para voltar/carregar)
     for (let k = Math.min(p, story.steps.length - 1); k >= 0; k--) {
-      if (story.steps[k].type === "scene") return story.steps[k].what.split(/\s+/)[0];
+      if (story.steps[k].type === "scene") return story.steps[k].what;
     }
     return "black";
+  }
+
+  function jumpScene(p) {
+    $("fg").innerHTML = "";
+    bgName = sceneAt(p);
+    clearTimeout(bgTimer);
+    $("bg").style.transition = "none";
+    $("bg").style.opacity = 1;
+    applyBg(bgName);
   }
 
   function display(extraNotes) {
@@ -320,7 +404,7 @@
   }
 
   function advance() {
-    if ($("game").hidden || !$("overlay").hidden) return;
+    if ($("game").hidden || !$("overlay").hidden || busy) return;
     if (typing) { // completa a animação
       stopTyping();
       const st = story.steps[pos];
@@ -334,16 +418,15 @@
     const st = story.steps[pos];
     if (part < st.parts.length - 1) { part++; display(); return; }
     pos++; part = 0;
-    const notes = runUntilSay([]);
-    display(notes);
+    runThen([], display);
   }
 
   function rollback() {
-    if (!history.length) return;
+    if (!history.length || busy) return;
     stopTyping();
     const h = history.pop();
     pos = h.pos; part = h.part;
-    $("bg").className = "scene-" + sceneAt(pos);
+    jumpScene(pos);
     // mostra o texto já completo, como o Ren'Py faz ao voltar
     const st = story.steps[pos];
     $("game").classList.toggle("centered", st.who === "centered");
@@ -367,9 +450,9 @@
     $("game").hidden = false;
     history = []; log = [];
     pos = p; part = pt || 0;
-    $("bg").className = "scene-" + sceneAt(pos);
-    const notes = runUntilSay([]);
-    display(notes);
+    busy = false;
+    jumpScene(pos);
+    runThen([], display);
   }
 
   function endGame() {
@@ -532,6 +615,7 @@
       if (!story.hasStart) errs.unshift("Falta 'label start:' antes do começo do jogo.");
       showErrors(errs);
       if (!story.steps.some(function (s) { return s.type === "say"; })) throw new Error("Nenhuma fala encontrada no script.");
+      preloadImages();
       showTitle();
     } catch (e) {
       showErrors([String(e.message || e)]);

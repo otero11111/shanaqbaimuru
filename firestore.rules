@@ -1,0 +1,32 @@
+rules_version = '2';
+
+// Regras do Firestore do Writing Gilgamesh.
+// Tudo é fechado por padrão. Cada jogador logado só lê e escreve
+// o próprio documento users/{uid}, e só com os campos esperados.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    function validProfile() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['displayName', 'progress', 'settings', 'updatedAt'])
+        && (!('displayName' in d) || (d.displayName is string && d.displayName.size() <= 60))
+        && (!('progress' in d) || d.progress is map)
+        && (!('settings' in d) || d.settings is map)
+        && (!('updatedAt' in d) || d.updatedAt is timestamp);
+    }
+
+    match /users/{uid} {
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid) && validProfile();
+    }
+
+    // Qualquer outro caminho: negado.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

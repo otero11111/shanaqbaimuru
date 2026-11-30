@@ -55,3 +55,19 @@ Ele gera uma pasta com `index.html` que vai para o GitHub Pages do mesmo jeito.
 ## Outros
 
 O contador de toques que estava na raiz foi movido para `tap-counter/` (abre em `https://otero11111.github.io/shanaqbaimuru/tap-counter/`).
+
+## Firebase (contas e banco de dados)
+
+O site está ligado ao projeto Firebase `shanaqbaimuru-2018d` (app web "Writing Gilgamesh Web").
+
+| Arquivo | Para que serve |
+|---|---|
+| `firebase.js` | Inicia o Firebase (Authentication e Firestore) e expõe `window.gilFirebase` para o jogo. A `firebaseConfig` ali é pública por natureza; quem protege os dados são as regras. |
+| `conta/` | Página de teste de login: criar conta, entrar, sair e trocar senha. Abre em `https://otero11111.github.io/shanaqbaimuru/conta/`. |
+| `firestore.rules` | Regras de segurança do Firestore. Tudo fechado, e cada jogador só lê e escreve o próprio `users/{uid}`. |
+| `firebase.json`, `.firebaserc` | Configuração do Firebase CLI. `firebase deploy --only firestore:rules` publica as regras deste arquivo. |
+
+No jogo, `window.gilFirebase` oferece `signUp`, `signIn`, `signOut`, `resetPassword`, `onUser`,
+`loadProfile`, `saveProfile` e `watchProfile`. O evento `gilfirebase-ready` avisa quando ele carregou.
+
+Para guardar outra coisa no Firestore (por exemplo, o estado do modo TV), é preciso abrir o caminho novo em `firestore.rules`.

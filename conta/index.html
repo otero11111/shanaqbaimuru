@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conta · Writing Gilgamesh</title>
+<link rel="icon" href="../gui/window_icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Spectral:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; min-height: 100vh; background: #000; color: #eee; font-family: "Spectral", Georgia, serif;
+         display: flex; align-items: center; justify-content: center; padding: 16px; box-sizing: border-box; }
+  main { width: 100%; max-width: 380px; }
+  h1 { font-family: "Cinzel", serif; font-weight: 600; font-size: 24px; text-align: center; margin: 0 0 24px; }
+  label { display: block; font-size: 14px; margin: 12px 0 4px; color: #bbb; }
+  input { width: 100%; box-sizing: border-box; padding: 10px 12px; font: inherit; color: #fff; background: #111;
+          border: 1px solid #444; border-radius: 6px; }
+  .row { display: flex; gap: 8px; margin-top: 16px; }
+  button { flex: 1; padding: 10px; font: inherit; font-family: "Cinzel", serif; color: #fff; background: #222;
+           border: 1px solid #666; border-radius: 6px; cursor: pointer; }
+  button:hover { background: #333; }
+  #msg { min-height: 1.4em; margin-top: 16px; font-size: 14px; color: #e8c872; }
+  a { color: #aaa; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Writing Gilgamesh</h1>
+
+  <form id="form-in" hidden>
+    <label for="email">Email</label>
+    <input id="email" type="email" autocomplete="email" required>
+    <label for="senha">Senha (mínimo 6 caracteres)</label>
+    <input id="senha" type="password" autocomplete="current-password" minlength="6" required>
+    <div class="row">
+      <button type="submit" id="b-in">Entrar</button>
+      <button type="button" id="b-up">Criar conta</button>
+    </div>
+    <div class="row"><button type="button" id="b-reset">Esqueci a senha</button></div>
+  </form>
+
+  <section id="logged" hidden>
+    <p>Conectado como <b id="who"></b>.</p>
+    <p>Visitas registradas no Firestore: <b id="visits">…</b></p>
+    <div class="row"><button id="b-out">Sair</button></div>
+  </section>
+
+  <p id="msg">Carregando…</p>
+  <p><a href="../">Voltar ao jogo</a></p>
+</main>
+
+<script type="module">
+  import fb from "../firebase.js";
+  const $ = (id) => document.getElementById(id);
+  const say = (t) => { $("msg").textContent = t; };
+  const erros = {
+    "auth/invalid-credential": "Email ou senha incorretos.",
+    "auth/email-already-in-use": "Este email já tem conta. Use Entrar.",
+    "auth/weak-password": "A senha precisa ter pelo menos 6 caracteres.",
+    "auth/invalid-email": "Email inválido.",
+    "auth/missing-password": "Digite a senha.",
+    "auth/too-many-requests": "Muitas tentativas. Espere um pouco.",
+  };
+  const fail = (e) => say(erros[e.code] || ("Erro: " + (e.code || e.message)));
+
+  $("form-in").addEventListener("submit", (e) => {
+    e.preventDefault(); say("Entrando…");
+    fb.signIn($("email").value.trim(), $("senha").value).catch(fail);
+  });
+  $("b-up").addEventListener("click", () => {
+    say("Criando conta…");
+    fb.signUp($("email").value.trim(), $("senha").value).catch(fail);
+  });
+  $("b-reset").addEventListener("click", () => {
+    const email = $("email").value.trim();
+    if (!email) return say("Digite o email primeiro.");
+    fb.resetPassword(email).then(() => say("Enviamos um email para trocar a senha.")).catch(fail);
+  });
+  $("b-out").addEventListener("click", () => fb.signOut());
+
+  fb.onUser(async (user) => {
+    $("form-in").hidden = !!user;
+    $("logged").hidden = !user;
+    if (!user) return say("");
+    $("who").textContent = user.email;
+    say("");
+    try {
+      const p = (await fb.loadProfile()) || {};
+      const visits = ((p.progress && p.progress.visits) || 0) + 1;
+      await fb.saveProfile({ progress: { ...(p.progress || {}), visits } });
+      $("visits").textContent = visits;
+    } catch (e) { fail(e); }
+  });
+</script>
+</body>
+</html>

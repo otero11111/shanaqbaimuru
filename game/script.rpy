@@ -101,6 +101,8 @@ label start:
     c "Um videogame. Tá bom."
     a "Perfeito!"
     #Palmas e a UI aparece inteira aqui.
+    # Interface nova (moldura + caixa de diálogo + caixa de nome). Para tirar: hide screen interface
+    show screen interface
     a "Agora vamos- "
     a "Agora {i}você vai{/i} decidir os detalhes."
     c "Eu queria só chegar na história logo."

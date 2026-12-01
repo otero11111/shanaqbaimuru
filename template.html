@@ -100,13 +100,18 @@
   body.touch #quick button:hover { color: rgba(255,255,255,.55); }
   body.touch #quick button.on, body.touch #quick button.on:hover { color: #cc0066; }
   #quick button:active { color: #fff; }
-  /* Na interface nova: coluna à direita, dentro da caixa de diálogo, depois do texto */
-  #stage.ui #quick { flex-direction: column; align-items: flex-end; gap: 0; right: 36px; bottom: auto; top: 50%; transform: translateY(-50%); }
-  #stage.ui #quick button { color: rgba(255,255,255,.6); text-shadow: none; padding: 8px 18px; }
+  /* Na interface nova: as janelas ficam um pouco mais estreitas (1680px em vez de 1840px)
+     e os botões vão para uma coluna no canto direito, fora da caixa de diálogo.
+     Na TV (modo Host) não há botões, então as janelas continuam largas. */
+  body:not(.host) #stage.ui #ui-window { left: 24px; width: 1680px; }
+  body:not(.host) #stage.ui #bg, body:not(.host) #stage.ui #fg { left: 31.7px; width: 1664.6px; }
+  body:not(.host) #stage.ui #textbox { left: 24px; width: 1680px; }
+  #stage.ui #quick { flex-direction: column; align-items: center; gap: 0; left: 1680px; right: auto; width: 216px; bottom: -4px; top: auto; transform: none; }
+  #stage.ui #quick button { color: rgba(255,255,255,.6); text-shadow: none; padding: 14px 10px; }
   #stage.ui #quick button.on { color: #fff; }
-  body.touch #stage.ui #quick button { font-size: 34px; padding: 14px 22px; min-height: 92px; }
+  body.touch #stage.ui #quick button { font-size: 32px; padding: 14px 6px; min-height: 92px; }
   /* Tela preta centralizada: canto de baixo, discreto */
-  #game.centered #quick, #stage.ui #game.centered #quick { flex-direction: row; top: auto; transform: none; right: 48px; bottom: 18px; }
+  #game.centered #quick, #stage.ui #game.centered #quick { flex-direction: row; top: auto; transform: none; left: auto; width: auto; right: 48px; bottom: 18px; }
   #game.centered #quick button { color: rgba(255,255,255,.35); }
   #game.centered #quick button.on { color: #cc0066; }
 

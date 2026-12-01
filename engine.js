@@ -375,8 +375,6 @@
     pt = Math.min(pt, st.parts.length - 1);
     if ($("game").hidden) {
       // jogador começando do início: a TV toca a música junto
-      const first = story.steps.findIndex(function (x) { return x.type === "say"; });
-      if ($("end").hidden && p <= first + 3) playMusic();
       $("title").hidden = true; $("end").hidden = true; $("game").hidden = false;
       document.body.classList.add("playing");
       history = []; log = [];
@@ -474,17 +472,20 @@
     } catch (e) {}
   }
 
-  // Música de abertura: toca uma vez (sem repetir) a partir do toque para iniciar.
+  // Música: começa do início (sem repetir) toda vez que aparece a fala
+  // "Proclamarei ao mundo os feitos de Gilgamesh." (são três no roteiro).
   // O arquivo já começa nos 40 s do vídeo original.
   // Na TV (modo Host) ela começa junto com o jogador. Se o navegador da TV bloquear
   // o som (sem toque desde que a página abriu), ela toca no próximo toque/tecla,
   // já adiantada para acompanhar o jogador.
   let musicStarted = false, musicT0 = 0, musicBlocked = false;
+  const MUSIC_CUE = "Proclamarei ao mundo os feitos de Gilgamesh";
   function playMusic() {
     const m = $("music");
-    if (!m || musicStarted) return;
+    if (!m) return;
     musicStarted = true;
     musicT0 = Date.now();
+    try { m.currentTime = 0; } catch (e) {}
     tryPlay(m);
   }
   function tryPlay(m) {
@@ -628,6 +629,7 @@
     const st = story.steps[pos];
     tvSend();
     playClick();
+    if (part === 0 && st.parts[0].indexOf(MUSIC_CUE) >= 0) playMusic();
     $("game").classList.toggle("centered", st.who === "centered");
     const ch = charOf(st);
     const nb = $("namebox");
@@ -876,8 +878,8 @@
     // tira o foco do botão, para Espaço/Enter continuarem só avançando a fala
     $("quick").addEventListener("click", function (e) { const b = e.target.closest("button"); if (b) b.blur(); });
 
-    $("title").addEventListener("click", function (ev) { ev.stopPropagation(); if (hostMode) return; playMusic(); goFullscreenLandscape(); startAt(0, 0); });
-    $("e-again").onclick = function () { if (hostMode) return; goFullscreenLandscape(); startAt(0, 0); };
+    $("title").addEventListener("click", function (ev) { ev.stopPropagation(); if (hostMode) return; startAt(0, 0); goFullscreenLandscape(); });
+    $("e-again").onclick = function () { if (hostMode) return; startAt(0, 0); goFullscreenLandscape(); };
     window.addEventListener("resize", fitStage);
     window.addEventListener("orientationchange", function () { setTimeout(fitStage, 200); });
     if (window.visualViewport) window.visualViewport.addEventListener("resize", fitStage);
@@ -888,6 +890,8 @@
   // Tela cheia + paisagem. Precisa ser chamado dentro do toque do jogador.
   // Android/Chrome: entra em tela cheia e trava na horizontal.
   // iPhone: o Safari não deixa sites fazerem nenhum dos dois; aí vale o aviso para girar.
+  // Chamar depois de startAt: pedir tela cheia gasta o toque, e a música da
+  // primeira fala precisa dele para tocar.
   function goFullscreenLandscape() {
     if (!isTouch) return; // no computador, só no celular
     const el = document.documentElement;

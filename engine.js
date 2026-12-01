@@ -597,25 +597,27 @@
     return "black";
   }
 
-  // Telas (show screen / hide screen). Por enquanto só existe "interface".
+  // Telas (show screen / hide screen): "interface" (moldura + caixas) e "caixas" (só caixa de texto e de nome).
+  const SCREENS = { interface: "ui", caixas: "uibox" };
   function setScreen(name, on) {
-    if (name === "interface") {
-      const was = $("stage").classList.contains("ui");
-      $("stage").classList.toggle("ui", on);
-      if (on && !was) requestAnimationFrame(fitStage);
-    }
+    const cls = SCREENS[name];
+    if (!cls) return;
+    const was = $("stage").classList.contains(cls);
+    $("stage").classList.toggle(cls, on);
+    if (on && !was) requestAnimationFrame(fitStage);
   }
   function screensAt(p) {
-    let ui = false;
+    const on = {};
     for (let k = 0; k < Math.min(p, story.steps.length); k++) {
       const s = story.steps[k];
-      if (s.type === "screen" && s.what === "interface") ui = s.on;
+      if (s.type === "screen" && SCREENS[s.what]) on[s.what] = s.on;
     }
-    return ui;
+    return on;
   }
 
   function jumpScene(p) {
-    setScreen("interface", screensAt(p));
+    const scr = screensAt(p);
+    for (const n in SCREENS) setScreen(n, !!scr[n]);
     $("fg").innerHTML = "";
     bgName = sceneAt(p);
     clearTimeout(bgTimer);

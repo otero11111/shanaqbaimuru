@@ -48,6 +48,8 @@ label start:
     extend " Ele nos trouxe uma história dos dias que antecederam o dilúvio.''"
     centered "''Partiu numa longa jornada, cansou-se, exauriu-se em trabalhos e, ao retornar, descansou e gravou na pedra toda a sua história.''"
     scene bg teatro with dissolve
+    # Só a caixa de texto e a caixa de nome da interface nova. Para tirar: hide screen caixas
+    show screen caixas
     c "{i}De novo{/i} essa história?"
     a "Claro."
     c "Por quê?"

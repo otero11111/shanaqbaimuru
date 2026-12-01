@@ -216,9 +216,39 @@
   const isTouch = ("ontouchstart" in window) || (navigator.maxTouchPoints > 0) ||
     (window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
 
+  // Largura das janelas da interface nova e faixa que sobra nas laterais (em pixels do palco).
+  // Os botões ficam numa coluna na borda direita da tela; se a faixa lateral não for
+  // larga o bastante para eles, as janelas encolhem (sempre centralizadas).
+  let quickW = 0;  // largura medida da coluna de botões (px do palco)
+  let safeProbe = null;
+  function safeRight() {
+    // recorte da tela (notch / barra do iPhone) do lado direito, em px da página
+    if (!safeProbe) {
+      safeProbe = document.createElement("div");
+      safeProbe.style.cssText = "position:fixed;visibility:hidden;pointer-events:none;padding-right:env(safe-area-inset-right);padding-left:env(safe-area-inset-left)";
+      document.body.appendChild(safeProbe);
+    }
+    const cs = getComputedStyle(safeProbe);
+    return Math.max(parseFloat(cs.paddingRight) || 0, parseFloat(cs.paddingLeft) || 0);
+  }
+  function layoutUI(visibleW, scale) {
+    // a coluna de botões não entra embaixo do notch
+    const side = Math.max(0, (visibleW - 1920) / 2 - safeRight() / scale);
+    const q = $("quick");
+    if (q && q.offsetWidth && $("stage").classList.contains("ui")) quickW = Math.max(quickW, q.offsetWidth);
+    const col = (quickW || (isTouch ? 190 : 170)) + 10 + 14;  // coluna + folga da borda + espaço até a janela
+    const hosting = document.body.classList.contains("host");
+    const margin = hosting ? 40 : Math.max(40, col - side);
+    const st = $("stage").style;
+    st.setProperty("--side", side.toFixed(1) + "px");
+    st.setProperty("--uiw", Math.min(1840, 1920 - 2 * margin).toFixed(1) + "px");
+  }
+
   function fitStage() {
     const vw = window.visualViewport ? window.visualViewport.width : window.innerWidth;
     const vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+    if (isTouch && vh > vw) { const k = Math.min(vh / 1920, vw / 1080); layoutUI(vh / k, k); }
+    else { const k = Math.min(vw / 1920, vh / 1080); layoutUI(vw / k, k); }
     // No celular em pé (ex.: iPhone, que não deixa travar a orientação),
     // o próprio jogo é girado 90° para ficar sempre na horizontal.
     if (isTouch && vh > vw) {
@@ -296,6 +326,7 @@
     auto = false; updateAutoBtn(); clearTimeout(autoTimer);
     tvRelease();
     document.body.classList.add("host");
+    fitStage();
     $("host-badge").hidden = false;
     showWaiting();
     toast("Host mode");
@@ -487,7 +518,11 @@
 
   // Telas (show screen / hide screen). Por enquanto só existe "interface".
   function setScreen(name, on) {
-    if (name === "interface") $("stage").classList.toggle("ui", on);
+    if (name === "interface") {
+      const was = $("stage").classList.contains("ui");
+      $("stage").classList.toggle("ui", on);
+      if (on && !was) requestAnimationFrame(fitStage);
+    }
   }
   function screensAt(p) {
     let ui = false;
@@ -820,6 +855,7 @@
     }
     fitStage();
     wireUI();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { quickW = 0; fitStage(); });
     try {
       const text = await loadScript();
       story = parseScript(text);

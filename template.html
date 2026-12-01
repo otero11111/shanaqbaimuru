@@ -82,19 +82,19 @@
   #ui-window { display: none; position: absolute; left: 40px; top: 101.3px; width: 1840px; height: 606.7px; background: url(game/gui/scene_window.png) 0 0 / 100% 100% no-repeat; pointer-events: none; }
   #stage.ui #ui-window { display: block; }
   #stage.ui #bg, #stage.ui #fg { left: 48.4px; top: 108px; width: 1823.2px; height: 593.3px; right: auto; bottom: auto; overflow: hidden; }
-  #stage.ui #textbox { left: 40px; top: 739.7px; bottom: auto; width: 1840px; height: 304.3px; box-sizing: border-box; border-bottom: 2px solid #ddd; background: url(game/gui/dialogue_box.png) 0 0 / 100% 100% no-repeat border-box; }
-  #stage.ui #namebox { left: 93.8px; top: -62.4px; width: auto; height: 96px; min-width: 274.6px; padding: 0 22px; white-space: nowrap; box-sizing: border-box; display: flex; align-items: center; justify-content: center; background: url(game/gui/name_box.png) 0 0 / 100% 100% no-repeat; }
-  #stage.ui #namebox[hidden] { display: none !important; }
-  #stage.ui #name { font-size: 40px; color: #fff; }
-  #stage.ui #name.cuneiform { font-family: "Noto Sans Cuneiform", "Segoe UI Historic", sans-serif; }
-  #stage.ui #what { left: 222px; top: 78.7px; width: 1300px; font-size: 33px; line-height: 40px; text-shadow: none; }
-  body.touch #stage.ui #what { font-size: 40px; line-height: 46px; }
+  #stage.ui #textbox, #stage.uibox #textbox { left: 40px; top: 739.7px; bottom: auto; width: 1840px; height: 304.3px; box-sizing: border-box; border-bottom: 2px solid #ddd; background: url(game/gui/dialogue_box.png) 0 0 / 100% 100% no-repeat border-box; }
+  #stage.ui #namebox, #stage.uibox #namebox { left: 93.8px; top: -62.4px; width: auto; height: 96px; min-width: 274.6px; padding: 0 22px; white-space: nowrap; box-sizing: border-box; display: flex; align-items: center; justify-content: center; background: url(game/gui/name_box.png) 0 0 / 100% 100% no-repeat; }
+  #stage.ui #namebox[hidden], #stage.uibox #namebox[hidden] { display: none !important; }
+  #stage.ui #name, #stage.uibox #name { font-size: 40px; color: #fff; }
+  #stage.ui #name.cuneiform, #stage.uibox #name.cuneiform { font-family: "Noto Sans Cuneiform", "Segoe UI Historic", sans-serif; }
+  #stage.ui #what, #stage.uibox #what { left: 222px; top: 78.7px; width: 1300px; font-size: 33px; line-height: 40px; text-shadow: none; }
+  body.touch #stage.ui #what, body.touch #stage.uibox #what { font-size: 40px; line-height: 46px; }
 
   /* Texto centralizado na tela preta, sem caixa (centered "..." no script, como no Ren'Py) */
-  #game.centered #textbox, #stage.ui #game.centered #textbox { left: 0; top: 0; width: 1920px; height: 1080px; background: none; }
+  #game.centered #textbox, #stage.ui #game.centered #textbox, #stage.uibox #game.centered #textbox { left: 0; top: 0; width: 1920px; height: 1080px; background: none; }
   #game.centered #namebox { display: none; }
-  #game.centered #what, #stage.ui #game.centered #what { line-height: 1.35; left: 260px; width: 1400px; top: 50%; transform: translateY(-50%); text-align: center; white-space: pre-line; font-size: 40px; }
-  body.touch #game.centered #what, body.touch #stage.ui #game.centered #what { left: 160px; width: 1600px; font-size: 52px; }
+  #game.centered #what, #stage.ui #game.centered #what, #stage.uibox #game.centered #what { line-height: 1.35; left: 260px; width: 1400px; top: 50%; transform: translateY(-50%); text-align: center; white-space: pre-line; font-size: 40px; }
+  body.touch #game.centered #what, body.touch #stage.ui #game.centered #what, body.touch #stage.uibox #game.centered #what { left: 160px; width: 1600px; font-size: 52px; }
 
   /* Botões rápidos (voltar, histórico, auto), como o quick menu do Ren'Py */
   #quick { position: absolute; right: 48px; bottom: 18px; display: flex; gap: 8px; z-index: 4; }

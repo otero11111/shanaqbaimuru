@@ -274,7 +274,9 @@
 
   function charOf(step) {
     if (!step.who || step.who === "centered") return null; // "centered" é o narrador centralizado do Ren'Py
-    return story.characters[step.who] || { name: step.who };
+    const ch = story.characters[step.who] || { name: step.who };
+    // nomes sempre em maiúsculas e entre colchetes: [GILGAMESH]
+    return { name: "[" + ch.name.toUpperCase() + "]", color: ch.color };
   }
 
 
@@ -684,7 +686,10 @@
     $("game").classList.toggle("centered", st.who === "centered");
     const ch = charOf(st);
     $("namebox").hidden = !ch;
-    if (ch) { $("name").textContent = ch.name; $("name").style.color = ch.color || ""; }
+    if (ch) {
+      $("name").textContent = ch.name; $("name").style.color = ch.color || "";
+      $("name").classList.toggle("cuneiform", /[\u{12000}-\u{1254F}]/u.test(ch.name));
+    }
     $("what").innerHTML = tokensToHTML(tokenize(st.parts.slice(0, part + 1).join("")), 1e9);
     showNotes(st.partNotes[part]);
     $("ctc").hidden = false;

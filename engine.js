@@ -350,6 +350,7 @@
   }
   function showWaiting() {
     stopTyping();
+    stopMusic();
     $("game").hidden = true;
     $("end").hidden = true;
     $("overlay").hidden = true;
@@ -373,6 +374,9 @@
     if (!st || st.type !== "say") return;
     pt = Math.min(pt, st.parts.length - 1);
     if ($("game").hidden) {
+      // jogador começando do início: a TV toca a música junto
+      const first = story.steps.findIndex(function (x) { return x.type === "say"; });
+      if ($("end").hidden && p <= first + 3) playMusic();
       $("title").hidden = true; $("end").hidden = true; $("game").hidden = false;
       document.body.classList.add("playing");
       history = []; log = [];
@@ -472,17 +476,43 @@
 
   // Música de abertura: toca uma vez (sem repetir) a partir do toque para iniciar.
   // O arquivo já começa nos 40 s do vídeo original.
-  let musicStarted = false;
+  // Na TV (modo Host) ela começa junto com o jogador. Se o navegador da TV bloquear
+  // o som (sem toque desde que a página abriu), ela toca no próximo toque/tecla,
+  // já adiantada para acompanhar o jogador.
+  let musicStarted = false, musicT0 = 0, musicBlocked = false;
   function playMusic() {
     const m = $("music");
     if (!m || musicStarted) return;
     musicStarted = true;
+    musicT0 = Date.now();
+    tryPlay(m);
+  }
+  function tryPlay(m) {
     try {
       m.loop = false;
       m.volume = 0.8;
       const p = m.play();
-      if (p && p.catch) p.catch(function (e) { musicStarted = false; console.warn("música:", e); });
-    } catch (e) { musicStarted = false; }
+      if (p && p.then) p.then(function () { musicBlocked = false; }, function (e) {
+        musicBlocked = true;
+        console.warn("música:", e);
+        if (hostMode) toast("Toque na tela para ligar o som");
+      });
+    } catch (e) {}
+  }
+  function retryMusic() {
+    const m = $("music");
+    if (!musicBlocked || !m || !musicStarted) return;
+    musicBlocked = false;
+    const t = (Date.now() - musicT0) / 1000;
+    if (m.duration && t >= m.duration) return;
+    try { m.currentTime = t; } catch (e) {}
+    tryPlay(m);
+  }
+  function stopMusic() {
+    const m = $("music");
+    musicStarted = false; musicBlocked = false;
+    if (!m) return;
+    try { m.pause(); m.currentTime = 0; } catch (e) {}
   }
 
   // ---------- Imagens ----------
@@ -812,7 +842,7 @@
     }, { passive: true });
 
     ["pointerdown", "touchend", "keydown"].forEach(function (ev) {
-      document.addEventListener(ev, unlockAudio, { capture: true, passive: true });
+      document.addEventListener(ev, function () { unlockAudio(); retryMusic(); }, { capture: true, passive: true });
     });
     document.addEventListener("keydown", function (e) {
       if (e.target.tagName === "INPUT") return;

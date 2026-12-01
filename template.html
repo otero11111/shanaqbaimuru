@@ -37,6 +37,14 @@
   #end { background: rgba(0,0,0,.92); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 30px; }
   #end p { font-size: 56px; }
   #end .menu { position: static; transform: none; align-items: center; }
+  #credits { text-align: center; border-top: 1px solid rgba(255,255,255,.25); border-bottom: 1px solid rgba(255,255,255,.25); padding: 26px 80px; }
+  #credits h3 { font-family: "Cinzel", serif; font-weight: 400; font-size: 34px; letter-spacing: 4px; color: #cc0066; margin: 0 0 18px; }
+  #credits dl { margin: 0; display: grid; grid-template-columns: auto auto; gap: 10px 28px; font-size: 30px; }
+  #credits dt { font-family: "Cinzel", serif; color: #999; text-align: right; letter-spacing: 1px; }
+  #credits dd { margin: 0; text-align: left; color: #eee; }
+  body.touch #credits h3 { font-size: 44px; }
+  body.touch #credits dl { font-size: 40px; }
+  body.touch #end p { font-size: 64px; }
 
   /* Caixa de diálogo, posições do gui.rpy padrão */
   #textbox { position: absolute; left: 0; bottom: 0; width: 1920px; height: 278px; background: url(gui/textbox.png) bottom / 100% 100% no-repeat; }
@@ -174,6 +182,13 @@
 
   <div id="end" class="screen" hidden>
     <p>Fim.</p>
+    <div id="credits">
+      <h3>Créditos</h3>
+      <dl>
+        <dt>Música</dt><dd>“The Epic of Gilgamesh”, de Peter Pringle</dd>
+        <dt>Fundos</dt><dd>Nicolas Moraes (@Sheshy)</dd>
+      </dl>
+    </div>
     <div class="menu">
       <button id="e-again">Contar de novo</button>
     </div>

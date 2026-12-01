@@ -233,7 +233,8 @@ define g = Character("Gilgamesh")
 # Fundos. Transform(size=...) estica as imagens para a tela de 1920x1080 do Ren'Py.
 image bg teatro = Transform("images/bg_teatro.jpg", size=(1920, 1080))
 image bg gilgamesh = Transform("images/bg_gilgamesh.jpg", size=(1920, 1080))
-image bg babilonia_ceu = Transform("images/bg_babilonia_ceu.jpg", size=(1920, 1080))
+image bg sol = Transform("images/bg_sol.jpg", size=(1920, 1080))
+image bg estatica = Transform("images/bg_estatica.jpg", size=(1920, 1080))
 image bg sadam_husein = Transform("images/bg_sadam_husein.jpg", size=(1920, 1080))
 image bg barro = Transform("images/bg_barro.jpg", size=(1920, 1080))
 image bg barro_enkidu = Transform("images/bg_barro_enkidu.jpg", size=(1920, 1080))
@@ -561,6 +562,7 @@ label start:
     # 3 CGS. Ishtar rindo, Touro dos Céus modo épico, luta épica
     c "Eu tô começando a ficar com raiva."
     # Efeito de tremer e coisas começando a quebrar
+    scene bg estatica with dissolve
     a "Hm?"
     c "Sem 'Hm'."
     extend " Eu estou decidindo tudo isso e contando a história inteira de novo."
@@ -593,7 +595,7 @@ label start:
     c "Tá. Pode ser."
     a "Vamos ter que pular um pouco pra frente."
     #Enkidu moribundo.
-    scene bg babilonia_ceu with fade
+    scene bg sol with fade
     e "Mulher."
     "Seu corpo, antes capaz de enfrentar os animais mais poderosos da terra, agora mal conseguia se mover."
     e "Foi você."

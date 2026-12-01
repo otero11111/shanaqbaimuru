@@ -83,4 +83,9 @@ Quem abre o link e começa o jogo com a TV ligada e livre passa a controlá-la: 
 aparece na TV (inclusive ao voltar). Se a TV já tem um controlador, o jogo segue só no celular.
 Depois de 90 s sem sinal do controlador (ou ao fechar a página), a TV fica livre de novo.
 
+A TV toca a música de abertura junto com o jogador e o clique de cada fala. Navegadores só liberam som
+depois de um toque: se a TV abrir direto no modo Host, ela mostra "Toque na tela para ligar o som".
+No Raspberry, para não precisar desse toque, abra o Chromium com `--autoplay-policy=no-user-gesture-required`
+(por exemplo, `chromium-browser --kiosk --autoplay-policy=no-user-gesture-required https://otero11111.github.io/shanaqbaimuru/`).
+
 O estado fica no documento `tv/state` do Firestore. A senha fica no código do site, então é só uma trava simples.

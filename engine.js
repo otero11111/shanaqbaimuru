@@ -470,6 +470,21 @@
     } catch (e) {}
   }
 
+  // Música de abertura: toca uma vez (sem repetir) a partir do toque para iniciar.
+  // O arquivo já começa nos 40 s do vídeo original.
+  let musicStarted = false;
+  function playMusic() {
+    const m = $("music");
+    if (!m || musicStarted) return;
+    musicStarted = true;
+    try {
+      m.loop = false;
+      m.volume = 0.8;
+      const p = m.play();
+      if (p && p.catch) p.catch(function (e) { musicStarted = false; console.warn("música:", e); });
+    } catch (e) { musicStarted = false; }
+  }
+
   // ---------- Imagens ----------
   let busy = false;      // true durante um pause
   let bgName = "black";
@@ -831,7 +846,7 @@
     // tira o foco do botão, para Espaço/Enter continuarem só avançando a fala
     $("quick").addEventListener("click", function (e) { const b = e.target.closest("button"); if (b) b.blur(); });
 
-    $("title").addEventListener("click", function (ev) { ev.stopPropagation(); if (hostMode) return; goFullscreenLandscape(); startAt(0, 0); });
+    $("title").addEventListener("click", function (ev) { ev.stopPropagation(); if (hostMode) return; playMusic(); goFullscreenLandscape(); startAt(0, 0); });
     $("e-again").onclick = function () { if (hostMode) return; goFullscreenLandscape(); startAt(0, 0); };
     window.addEventListener("resize", fitStage);
     window.addEventListener("orientationchange", function () { setTimeout(fitStage, 200); });

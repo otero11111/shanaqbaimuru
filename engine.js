@@ -435,6 +435,39 @@
     if (window.gilFirebase) window.gilFirebase.setTV({ ctrlId: null }).catch(tvErr);
   }
 
+  // ---------- Som de clique a cada fala nova ----------
+  // Gerado na hora com Web Audio (um estalo curto de ruído filtrado), sem arquivo de áudio.
+  // Navegadores só liberam o som depois de um toque/clique, por isso unlockAudio()
+  // é chamado nos primeiros toques.
+  let audioCtx = null, clickBuf = null;
+  function unlockAudio() {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) {
+        audioCtx = new AC();
+        const len = Math.floor(audioCtx.sampleRate * 0.03);
+        clickBuf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+        const d = clickBuf.getChannelData(0);
+        for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 6);
+      }
+      if (audioCtx.state === "suspended") audioCtx.resume();
+    } catch (e) {}
+  }
+  function playClick() {
+    if (!audioCtx || !clickBuf || audioCtx.state !== "running") return;
+    try {
+      const src = audioCtx.createBufferSource();
+      src.buffer = clickBuf;
+      const f = audioCtx.createBiquadFilter();
+      f.type = "bandpass"; f.frequency.value = 2200; f.Q.value = 1.2;
+      const g = audioCtx.createGain();
+      g.gain.value = 0.35;
+      src.connect(f); f.connect(g); g.connect(audioCtx.destination);
+      src.start();
+    } catch (e) {}
+  }
+
   // ---------- Imagens ----------
   let busy = false;      // true durante um pause
   let bgName = "black";
@@ -547,6 +580,7 @@
     if (pos >= story.steps.length) { endGame(); return; }
     const st = story.steps[pos];
     tvSend();
+    playClick();
     $("game").classList.toggle("centered", st.who === "centered");
     const ch = charOf(st);
     const nb = $("namebox");
@@ -757,6 +791,9 @@
       if (e.deltaY < 0) rollback(); else if (e.deltaY > 0) advance();
     }, { passive: true });
 
+    ["pointerdown", "touchend", "keydown"].forEach(function (ev) {
+      document.addEventListener(ev, unlockAudio, { capture: true, passive: true });
+    });
     document.addEventListener("keydown", function (e) {
       if (e.target.tagName === "INPUT") return;
       if (e.key === "Escape") { if (!$("overlay").hidden) closeOverlay(); return; }

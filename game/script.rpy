@@ -14,10 +14,21 @@ define g = Character("Gilgamesh")
 # Fundos. Transform(size=...) estica as imagens para a tela de 1920x1080 do Ren'Py.
 image bg teatro = Transform("images/bg_teatro.jpg", size=(1920, 1080))
 image bg gilgamesh = Transform("images/bg_gilgamesh.jpg", size=(1920, 1080))
-image bg babilonia = Transform("images/bg_babilonia.jpg", size=(1920, 1080))
-image bg babilonia_rua = Transform("images/bg_babilonia_rua.jpg", size=(1920, 1080))
 image bg babilonia_ceu = Transform("images/bg_babilonia_ceu.jpg", size=(1920, 1080))
 image bg sadam_husein = Transform("images/bg_sadam_husein.jpg", size=(1920, 1080))
+image bg barro = Transform("images/bg_barro.jpg", size=(1920, 1080))
+image bg barro_enkidu = Transform("images/bg_barro_enkidu.jpg", size=(1920, 1080))
+image bg floresta = Transform("images/bg_floresta.jpg", size=(1920, 1080))
+image bg floresta2 = Transform("images/bg_floresta2.jpg", size=(1920, 1080))
+image bg floresta_enkidu = Transform("images/bg_floresta_enkidu.jpg", size=(1920, 1080))
+image bg gilgamesh_enkidu = Transform("images/bg_gilgamesh_enkidu.jpg", size=(1920, 1080))
+image bg podia_filme = Transform("images/bg_podia_filme.jpg", size=(1920, 1080))
+image bg podia_jogo = Transform("images/bg_podia_jogo.jpg", size=(1920, 1080))
+image bg podia_quadrinho = Transform("images/bg_podia_quadrinho.jpg", size=(1920, 1080))
+image bg podia_teatro = Transform("images/bg_podia_teatro.jpg", size=(1920, 1080))
+image bg uruk_distante = Transform("images/bg_uruk_distante.jpg", size=(1920, 1080))
+image bg uruk_labirinto = Transform("images/bg_uruk_labirinto.jpg", size=(1920, 1080))
+image bg uruk_rua = Transform("images/bg_uruk_rua.jpg", size=(1920, 1080))
 image bigboom = Transform("images/bigboom.jpg", size=(1920, 1080))
 
 # The game starts here.
@@ -85,15 +96,20 @@ label start:
     c "Dá pra só falar."
     a "Eu tenho certeza que se fizéssemos isso, você ia desistir em cinco minutos."
     c "É. Tem isso."
+    scene bg podia_teatro with dissolve
     a "Uma peça de teatro?"
     c "Não gosto de atores."
     a "Mais para 'os atores não gostam de você'."
+    scene bg podia_filme with dissolve
     a "Um vídeo?"
     c "Não agora. Quero que o leitor controle o ritmo da história."
+    scene bg podia_quadrinho with dissolve
     a "Então um quadrinho?"
     c "Nunca mais. Muito cansativo."
+    scene bg podia_jogo with dissolve
     a "Um videogame?"
     c "Você tem noção de quanto trabalho dá fazer um videogame do zero?"
+    scene bg teatro with dissolve
     a "Você é exigente demais..."
     extend " Temo que não tenha muitas outras opções."
     a "Se apenas houvesse alguma mídia que seguisse suas exigências..."
@@ -197,7 +213,7 @@ label start:
     #Outra tela.
     #Fade
     #Esse texto aparece em cima
-    scene bg babilonia with fade
+    scene bg uruk_distante with fade
     "Arredores de Uruk, 2700 a.C."
     #Aqui começa a cena. Arredores de cidade épico
     "O rei Gilgamesh era sem dúvidas um tirano."
@@ -213,13 +229,17 @@ label start:
     "E assim, Gilgamesh não estava mais inigualado."
     #  Ilustrações de Enkidu modo kaiju na selvagem
     #Floresta modo eden
+    scene bg barro with dissolve
     "Aruru, a deusa de criação, mergulhou as mãos na água e pegou um pedaço de barro."
+    scene bg barro_enkidu with dissolve
     "Quando ele foi largado na floresta, lá nasceu Enkidu."
     c "E agora os moradores de Uruk tinham {i}dois{/i} semideuses irritadiços para lidar."
     ". . ."
+    scene bg floresta_enkidu with dissolve
     "Enkidu vivia entre as feras, comia grama nas colinas junto das gazelas e rondava os poços de água como os animais da floresta."
     "Junto com os rebanhos de animais de caça, ele se alegrava com a água."
     #CG do kaiju alegre no meio dos bichinhos.
+    scene bg floresta with dissolve
     "Mas um dia, ele se viu frente a frente a uma criatura que nunca tinha visto antes."
     "Uma mulher."
     c "Enkidu é definido pela mudança. Então sua aparência estar em constante transição é uma boa ideia."
@@ -249,7 +269,7 @@ label start:
     "O ensinou a ler e escrever a língua dos homens."
     #Enkidu vai se transformando em algo mais humanoide.
     extend " O ensinou a se vestir como eles."
-    scene bg babilonia_rua with dissolve
+    scene bg uruk_labirinto with dissolve
     "Ela lhe falou sobre uma cidade de muralhas imensas."
     "Falou sobre um rei que não conhecia limites."
     "Falou sobre homens que viviam sob suas ordens."
@@ -257,19 +277,23 @@ label start:
     a "Hm?"
     c "Para enfrentar Gilgamesh."
     a "Antes disso."
+    scene bg floresta with dissolve
     c "Antes disso... Ele tenta voltar a caminhar com as feras."
     "Mas as feras se afastavam com medo."
     "Ele tentava voltar a correr, mas suas pernas já não tinham a agilidade de antes."
+    scene bg uruk_rua with dissolve
     c "E aí ele vai pra Uruk."
     #Montagem épica briga foda. Talvez só 2 bonecos de massinha dando porrada um no outro.
     a "Uma pena que a tabuleta se perdeu. Mas você conseguiu capturar bem o momento."
     c "É claro."
+    scene bg gilgamesh_enkidu with dissolve
     "Eles lutaram por sete dias e sete noites."
     #Os dois exaustos no chão. Talvez bonecos de massinha épicos.
     #Fazer eles se beijarem depois tbm.
     "E no final, Gilgamesh abraça o homem selvagem, feliz por ter encontrado seu igual."
     "E um amigo que iria o acompanhar até o fim de sua vida."
     #Sequencia de cenas épicas só mostradas em CG rapidão fodase.
+    scene bg floresta2 with dissolve
     "Eles derrubam o guardião da Floresta de Cedros."
     extend " E mesmo após a besta Humbaba implorar, eles o finalizam."
     a "Eu imaginava que você iria dar mais espaço para Humbaba."

@@ -30,7 +30,7 @@ O seu script original em `projeto Ren'Py` não foi alterado.
 ## Retratos do Adulto e da Criança
 
 Os sprites ficam em `game/images/sprites/` e aparecem em janelas quadradas em preto e branco,
-com fundo de cor chapada, na borda de cima da caixa de diálogo (Adulto no canto esquerdo, Criança no direito). No `script.rpy`:
+com fundo de cor chapada, centralizadas na borda de cima da caixa de diálogo (no canto direito). No `script.rpy`:
 
 | Comando | O que faz |
 |---|---|

@@ -100,7 +100,7 @@
      Janelas em preto e branco, com fundo de cor chapada (define cor_adulto no script),
      do tamanho do recorte de cada personagem (define recorte_adulto), centralizadas
      na borda de cima da caixa de diálogo, no canto direito. */
-  #portraits { position: absolute; left: 56px; right: 56px; top: 0; transform: translateY(-50%); display: flex; flex-direction: row-reverse; justify-content: space-between; align-items: center; gap: 22px; pointer-events: none; z-index: 2; }
+  #portraits { position: absolute; right: 56px; top: 0; transform: translateY(-50%); display: flex; flex-direction: row-reverse; align-items: center; gap: 22px; pointer-events: none; z-index: 2; }
   /* A moldura fica 2px para dentro da imagem, e tudo o que passa da moldura é cortado (clip-path). */
   #portraits .pt { position: relative; width: 132px; height: 132px; box-sizing: content-box; overflow: hidden; clip-path: inset(2px);
     opacity: 0; transition: opacity .22s ease; }
@@ -108,9 +108,7 @@
   #portraits .pt.on { opacity: 1; }
   #portraits .pt img { position: absolute; left: 0; top: 0; display: block; max-width: none; }
   #portraits .pt img:not([src]) { visibility: hidden; }
-  #stage.ui #portraits, #stage.uibox #portraits { left: 64px; right: 64px; }
-  /* Criança no canto direito e Adulto no canto esquerdo, na mesma distância da borda; a caixa de nome fica no meio. */
-  #stage.ui #namebox, #stage.uibox #namebox { left: 50%; transform: translateX(-50%); }
+  #stage.ui #portraits, #stage.uibox #portraits { right: 64px; }
   /* Com a moldura da cena: o meio das janelas fica no meio do vão entre a moldura da cena
      (borda de baixo em 708px) e a caixa de diálogo (borda de cima em 739,7px), então metade
      da janela fica sobre cada uma. */

@@ -96,6 +96,18 @@
   #game.centered #what, #stage.ui #game.centered #what, #stage.uibox #game.centered #what { line-height: 1.35; left: 260px; width: 1400px; top: 50%; transform: translateY(-50%); text-align: center; white-space: pre-line; font-size: 40px; }
   body.touch #game.centered #what, body.touch #stage.ui #game.centered #what, body.touch #stage.uibox #game.centered #what { left: 160px; width: 1600px; font-size: 52px; }
 
+  /* Retratos do Adulto e da Criança (show adulto / hide adulto no script).
+     Janelas quadradas em preto e branco, com fundo de cor chapada (define cor_adulto no script),
+     apoiadas em cima da caixa de diálogo, no canto direito. */
+  #portraits { position: absolute; right: 56px; bottom: calc(100% - 14px); display: flex; flex-direction: row-reverse; gap: 26px; pointer-events: none; z-index: 2; }
+  #portraits .pt { width: 264px; height: 264px; box-sizing: border-box; border: 4px solid #e8e8e8; box-shadow: 0 0 0 4px #000, 0 10px 24px rgba(0,0,0,.55); overflow: hidden;
+    opacity: 0; transform: translateY(16px); transition: opacity .22s ease, transform .22s ease; }
+  #portraits .pt.on { opacity: 1; transform: none; }
+  #portraits .pt img { display: block; width: 100%; height: 100%; }
+  #portraits .pt img:not([src]) { visibility: hidden; }
+  #stage.ui #portraits, #stage.uibox #portraits { right: 64px; }
+  #game.centered #portraits { display: none; }
+
   /* Botões rápidos (voltar, histórico, auto), como o quick menu do Ren'Py */
   #quick { position: absolute; right: 48px; bottom: 18px; display: flex; gap: 8px; z-index: 4; }
   #quick button { font-family: "Cinzel", "Spectral", serif; font-size: 26px; letter-spacing: 1px; color: rgba(255,255,255,.55); background: none; border: 0; padding: 10px 18px; cursor: pointer; text-shadow: 0 0 6px #000; touch-action: manipulation; }
@@ -163,6 +175,7 @@
   <div id="game" hidden>
     <div id="notes" hidden></div>
     <div id="textbox">
+      <div id="portraits"></div>
       <div id="namebox" hidden><span id="name"></span></div>
       <div id="what"></div>
       <span id="ctc" hidden></span>
@@ -222,14 +235,39 @@
 # Declare characters used by this game. The color argument colorizes the
 # name of the character.
 
-define c = Character("Criança")
-define a = Character("Adulto")
+define c = Character("Criança", image="crianca")
+define a = Character("Adulto", image="adulto")
 define q = Character("???")  # "?" não é um nome válido em Ren'Py; use q "fala" para o personagem ???
 define s = Character("Shamhat")
 define e = Character("Enkidu")
 define i = Character("𒀭𒈹")
 define m = Character("𒀭𒌓")
 define g = Character("Gilgamesh") 
+# Retratos do Adulto e da Criança: aparecem em janelas quadradas em cima da caixa de diálogo.
+#   show adulto / show crianca        mostra a janela (com a última expressão usada)
+#   show adulto happy                 mostra e já troca a expressão
+#   hide adulto / hide crianca        esconde a janela
+#   a happy "fala"                    troca a expressão do Adulto junto com a fala
+#   c pensive "fala"                  troca a expressão da Criança junto com a fala
+# A expressão continua até ser trocada de novo. A primeira de cada lista é a inicial.
+# Na versão web os retratos continuam na tela quando o fundo muda (scene).
+# Cor chapada do fundo de cada janela:
+define cor_adulto = "#b3262e"
+define cor_crianca = "#d9a640"
+image adulto neutro = "images/sprites/adulto_neutro.png"
+image adulto happy = "images/sprites/adulto_happy.png"
+image adulto blink = "images/sprites/adulto_blink.png"
+image adulto chock = "images/sprites/adulto_chock.png"
+image adulto anger = "images/sprites/adulto_anger.png"
+image adulto true = "images/sprites/adulto_true.png"
+image crianca neutral = "images/sprites/crianca_neutral.png"
+image crianca happy = "images/sprites/crianca_happy.png"
+image crianca angry = "images/sprites/crianca_angry.png"
+image crianca tired = "images/sprites/crianca_tired.png"
+image crianca pensive = "images/sprites/crianca_pensive.png"
+image crianca violent = "images/sprites/crianca_violent.png"
+image crianca null = "images/sprites/crianca_null.png"
+image crianca true = "images/sprites/crianca_true.png"
 # Fundos. Transform(size=...) estica as imagens para a tela de 1920x1080 do Ren'Py.
 image bg teatro = Transform("images/bg_teatro.jpg", size=(1920, 1080))
 image bg gilgamesh = Transform("images/bg_gilgamesh.jpg", size=(1920, 1080))
@@ -270,154 +308,160 @@ label start:
     scene bg teatro with dissolve
     # Só a caixa de texto e a caixa de nome da interface nova. Para tirar: hide screen caixas
     show screen caixas
-    c "{i}De novo{/i} essa história?"
-    a "Claro."
-    c "Por quê?"
-    c "Você não conhece nada mais novo, não?"
-    a "Hmm... Até conheço, mas..."
-    c "Mas?"
-    a "Tudo o que veio depois é uma cópia barata."
-    c "..."
-    a "Brincadeira."
-    a "Ainda tem um motivo para contar essa história."
-    c "{i}Uuuugh.{/i} E qual seria?"
-    a "É porque ela não é a mesma que você ouviu."
-    c "Claro que é."
+    # Retratos do Adulto e da Criança. Para tirar: hide adulto / hide crianca
+    show adulto
+    show crianca
+    c tired "{i}De novo{/i} essa história?"
+    a happy "Claro."
+    c neutral "Por quê?"
+    c tired "Você não conhece nada mais novo, não?"
+    a blink "Hmm... Até conheço, mas..."
+    c neutral "Mas?"
+    a neutro "Tudo o que veio depois é uma cópia barata."
+    c null "..."
+    a happy "Brincadeira."
+    a neutro "Ainda tem um motivo para contar essa história."
+    c tired "{i}Uuuugh.{/i} E qual seria?"
+    a blink "É porque ela não é a mesma que você ouviu."
+    c neutral "Claro que é."
     c "O rei Gilgamesh é um otário, os deuses criam o homem selvagem Enkidu para o igualar e deter."
     c "Aí Enkidu é civilizado por uma mulher do templo, é levado pra brigar com Gilgamesh. Eles lutam, aí viram melhores amigos."
-    c "Talvez namorados."
-    c "Aí eles vão matar o guardião da floresta sagrada de Cedros porque sim, Gilgamesh irrita a deusa Ishtar. Aí retribuição divina em dobro."
+    c happy "Talvez namorados."
+    c neutral "Aí eles vão matar o guardião da floresta sagrada de Cedros porque sim, Gilgamesh irrita a deusa Ishtar. Aí retribuição divina em dobro."
     c "O Touro dos Céus é jogado contra eles, eles matam o touro também porque sim, e aí vem mais retribuição divina."
     c "Enkidu morre, Gilgamesh fica muito triste porque o namorado dele morreu e decide tentar virar imortal."
     c "Uma coisa leva a outra, ele visita o único sobrevivente do dilúvio e tenta passar por alguns testes pra ver se consegue."
-    c "E aí não consegue."
-    c "Aí ele volta pra cidade dele com uma lição de moral. Eu acho."
-    a "{i}Essa{/i} é a sua interpretação?"
-    c "É a história que você me contou. A parte mais interessante são as lutas."
-    a "Ha."
-    a "Então é a história de um homem que luta contra coisas que não deveria, é punido pelos deuses e embarca numa missão fútil para fugir da própria mortalidade?"
-    c "Algo por aí, sim."
+    c tired "E aí não consegue."
+    c pensive "Aí ele volta pra cidade dele com uma lição de moral. Eu acho."
+    a chock "{i}Essa{/i} é a sua interpretação?"
+    c happy "É a história que você me contou. A parte mais interessante são as lutas."
+    a blink "Ha."
+    a neutro "Então é a história de um homem que luta contra coisas que não deveria, é punido pelos deuses e embarca numa missão fútil para fugir da própria mortalidade?"
+    c neutral "Algo por aí, sim."
     a "E todo o resto da história? É apenas uma distração?"
-    c "Hm?"
+    c pensive "Hm?"
     a "O que você me contou agora já é diferente do que eu te contei."
     c "Como assim?"
     a "Você acabou de me contar a história de Gilgamesh."
-    c "Sim."
-    a "Mas não foi exatamente a versão que você ouviu."
-    c "Lá vem..."
-    a "Se você não gosta da versão que eu te contei..."
-    a "Por que não tentamos contar de novo? Até você gostar da história."
-    c "..."
+    c neutral "Sim."
+    a blink "Mas não foi exatamente a versão que você ouviu."
+    c tired "Lá vem..."
+    a neutro "Se você não gosta da versão que eu te contei..."
+    a happy "Por que não tentamos contar de novo? Até você gostar da história."
+    c null "..."
     extend "................................................................"
     extend "................................................................................................................................................................................................................................................................"
-    c "Você não vai me deixar dizer não, né?"
-    a "Que bom que você concordou!"
+    c tired "Você não vai me deixar dizer não, né?"
+    a happy "Que bom que você concordou!"
     a "Vamos ao começo!"
     # UI do Renpy basica começando.
-    a "Primeiro, temos que decidir como contar a história."
-    c "Dá pra só falar."
-    a "Eu tenho certeza que se fizéssemos isso, você ia desistir em cinco minutos."
-    c "É. Tem isso."
+    a neutro "Primeiro, temos que decidir como contar a história."
+    c neutral "Dá pra só falar."
+    a blink "Eu tenho certeza que se fizéssemos isso, você ia desistir em cinco minutos."
+    c tired "É. Tem isso."
     scene bg podia_teatro with dissolve
-    a "Uma peça de teatro?"
-    c "Não gosto de atores."
-    a "Mais para 'os atores não gostam de você'."
+    a neutro "Uma peça de teatro?"
+    c angry "Não gosto de atores."
+    a blink "Mais para 'os atores não gostam de você'."
     scene bg podia_filme with dissolve
-    a "Um vídeo?"
-    c "Não agora. Quero que o leitor controle o ritmo da história."
+    a neutro "Um vídeo?"
+    c pensive "Não agora. Quero que o leitor controle o ritmo da história."
     scene bg podia_quadrinho with dissolve
     a "Então um quadrinho?"
-    c "Nunca mais. Muito cansativo."
+    c tired "Nunca mais. Muito cansativo."
     scene bg podia_jogo with dissolve
     a "Um videogame?"
-    c "Você tem noção de quanto trabalho dá fazer um videogame do zero?"
+    c angry "Você tem noção de quanto trabalho dá fazer um videogame do zero?"
     scene bg teatro with dissolve
-    a "Você é exigente demais..."
+    a blink "Você é exigente demais..."
     extend " Temo que não tenha muitas outras opções."
-    a "Se apenas houvesse alguma mídia que seguisse suas exigências..."
+    a happy "Se apenas houvesse alguma mídia que seguisse suas exigências..."
     extend " Alguma que fosse óbvia..."
     extend " Ou alguma que já estivéssemos usando..."
-    c "..."
+    c null "..."
     a "Algum tipo de filho bastardo dos videogames com os quadrinhos..."
     c "..."
-    c "Uma visual novel. Tá bom."
-    a "Perfeito!"
+    c tired "Uma visual novel. Tá bom."
+    a happy "Perfeito!"
     #Palmas e a UI aparece inteira aqui.
     # Interface nova (moldura + caixa de diálogo + caixa de nome). Para tirar: hide screen interface
     show screen interface
     a "Agora vamos-"
-    a "Agora {i}você{/i} vai decidir os detalhes."
-    c "Eu queria só chegar na história logo."
-    a "Uma pena. Vamos começar com a interface, sim?"
-    c "..."
+    a blink "Agora {i}você{/i} vai decidir os detalhes."
+    c tired "Eu queria só chegar na história logo."
+    a happy "Uma pena. Vamos começar com a interface, sim?"
+    c null "..."
     #Tela tremendo e interface meio torta aparece
-    c "Pronto. Interface feita."
-    a "Sugiro que você tome mais cuidado mesmo com as partes chatas."
-    c "Pra quê?"
+    c happy "Pronto. Interface feita."
+    a neutro "Sugiro que você tome mais cuidado mesmo com as partes chatas."
+    c neutral "Pra quê?"
     #Pedaço da interface cai.
-    c "..."
-    c "Tá bom. Então..."
+    c null "..."
+    c tired "Tá bom. Então..."
     #Interface 2 aparecendo aos poucos.
-    c "Algo..."
+    c pensive "Algo..."
     extend " Como..."
     extend " Isso?"
-    a "{i}Hoh.{/i}"
-    a "É um ótimo começo, mas não é um pouco genérico não?"
-    c "..."
-    c "É. Espera. Eu tenho uma ideia."
+    a chock "{i}Hoh.{/i}"
+    a neutro "É um ótimo começo, mas não é um pouco genérico não?"
+    c null "..."
+    c pensive "É. Espera. Eu tenho uma ideia."
     #Interface babilonica sketch começa a aparecer.
     scene bg sadam_husein with dissolve
     a "Interessante... Essa cara mais antiga funciona."
     # Shit eating grin
-    c "Antiga. Ha!"
+    c violent "Antiga. Ha!"
     # interface babilonica sci fi aparece inteira
     c "Ainda parece antiga?!"
-    a "Temo que sim. Já é o terceiro projeto que vejo que faz isso."
-    c "Para de mentir."
+    a blink "Temo que sim. Já é o terceiro projeto que vejo que faz isso."
+    c angry "Para de mentir."
     #Shit eating grin
-    c "Mesmo se for verdade, dane-se! Esse tá bom!"
-    a "Concordo."
+    c violent "Mesmo se for verdade, dane-se! Esse tá bom!"
+    a happy "Concordo."
     scene bg teatro with dissolve
-    c "Então foi a interface. Agora vamos pros personagens!"
-    a "E eu nem precisei pedir."
+    c happy "Então foi a interface. Agora vamos pros personagens!"
+    a blink "E eu nem precisei pedir."
     #Cara de raiva.
-    c "Vamos começar decidindo quem cortar."
+    c angry "Vamos começar decidindo quem cortar."
     c "A versão original tem gente demais."
-    a "Uma pena, eu gosto de todos."
-    c "Até dos homens-escorpião aleatórios?"
+    a neutro "Uma pena, eu gosto de todos."
+    c neutral "Até dos homens-escorpião aleatórios?"
     #Shit eating grin.
-    c "{i}Tá.{/i} Vamos ver..."
-    c "Gilgamesh e Enkidu são necessários."
+    c violent "{i}Tá.{/i} Vamos ver..."
+    c neutral "Gilgamesh e Enkidu são necessários."
     #Conforme os personagens aparecem, 1 silhueta de cada aparece.
     a "Podemos manter Shamhat também?"
-    c "Por quê? É uma personagem tão irrelevante."
+    c tired "Por quê? É uma personagem tão irrelevante."
     a "Sem ela não tem a minha cena favorita."
-    c "Hmmm... Tá. Só porque você pediu."
-    c "Além dela..."
-    c "Eu quero ter Humbaba na história. Então também vai ficar."
-    a "..."
-    c "Por que essa cara? É óbvio que precisamos do monstro gigante!"
-    a "Certamente."
-    c "Aí... No final, tem Atrahasis, sua esposa e depois Siduri."
-    a "Utnapishtim, não Atrahasis."
-    c "A história é minha."
+    c pensive "Hmmm... Tá. Só porque você pediu."
+    c neutral "Além dela..."
+    c happy "Eu quero ter Humbaba na história. Então também vai ficar."
+    a chock "..."
+    c angry "Por que essa cara? É óbvio que precisamos do monstro gigante!"
+    a blink "Certamente."
+    c neutral "Aí... No final, tem Atrahasis, sua esposa e depois Siduri."
+    a anger "Utnapishtim, não Atrahasis."
+    c angry "A história é minha."
     a "Nomes importam."
-    c "Tá. Utnapishtim."
-    c "Vou juntar os três em um só."
-    a "..."
+    c tired "Tá. Utnapishtim."
+    c neutral "Vou juntar os três em um só."
+    a chock "..."
     c "Os três servem pra falar com Gilgamesh sobre a imortalidade, então são redundantes."
-    c "Então..."
-    c "Acho que é isso de personagens."
-    a "..."
-    a "{i}E quanto aos deuses?{/i} Nem mesmo Ishtar aparece nessa história?"
-    c "Tem deuses demais. A maioria aparece, faz alguma coisa pequena e some depois."
-    c "Só Ishtar é relevante de verdade. Os outros nem precisam de nome."
-    a "Pois bem. Os outros deuses vão ser cortados."
+    c pensive "Então..."
+    c neutral "Acho que é isso de personagens."
+    a neutro "..."
+    a chock "{i}E quanto aos deuses?{/i} Nem mesmo Ishtar aparece nessa história?"
+    c tired "Tem deuses demais. A maioria aparece, faz alguma coisa pequena e some depois."
+    c neutral "Só Ishtar é relevante de verdade. Os outros nem precisam de nome."
+    a neutro "Pois bem. Os outros deuses vão ser cortados."
     #Ishtar vai ser uma pessoa feita de foto.
-    a "Me avise se mudar de ideia."
-    c "Claro."
-    c "Vamos começar."
+    a blink "Me avise se mudar de ideia."
+    c neutral "Claro."
+    c happy "Vamos começar."
     # Gilgamesh vai aparecendo com 1 rosto diferente a cada frase. Essas frases vão aparecendo no fundo até preencher a coisa inteira, em overlap com os designs.
+    # Retratos escondidos durante a abertura
+    hide adulto
+    hide crianca
     scene black with fade
     centered "''Proclamarei ao mundo os feitos de Gilgamesh.''"
     centered "''Eis o homem para quem todas as coisas eram conhecidas;"
@@ -426,12 +470,14 @@ label start:
     extend " Ele nos trouxe uma história dos dias que antecederam o dilúvio.''"
     centered "''Partiu numa longa jornada, cansou-se, exauriu-se em trabalhos e, ao retornar, descansou e gravou na pedra toda a sua história.''"
     scene bg gilgamesh with dissolve
-    a "E então? Se orgulha do seu Gilgamesh?"
-    c "Por enquanto sim."
-    a "Eu gostei da versão C.E.O. de Uruk."
-    c "Quando for sua vez de contar a história você usa ele, então."
-    a "Pois bem. Se você mudar de ideia-"
-    c "É só voltar um pouco. Eu sei."
+    show adulto
+    show crianca
+    a happy "E então? Se orgulha do seu Gilgamesh?"
+    c happy "Por enquanto sim."
+    a blink "Eu gostei da versão C.E.O. de Uruk."
+    c tired "Quando for sua vez de contar a história você usa ele, então."
+    a neutro "Pois bem. Se você mudar de ideia-"
+    c tired "É só voltar um pouco. Eu sei."
     #Outra tela.
     #Fade
     #Esse texto aparece em cima
@@ -441,8 +487,8 @@ label start:
     "O rei Gilgamesh era sem dúvidas um tirano."
     extend " Todos os homens de Uruk o detestavam por sua ira, ganância e arrogância;"
     extend " e as mulheres pelo seu hábito de-"
-    c "Não gosto dessa parte. Vamos mudar."
-    a "Pois bem."
+    c angry "Não gosto dessa parte. Vamos mudar."
+    a neutro "Pois bem."
     "O rei Gilgamesh era um tirano."
     "Detestado por seus súditos, mas impossível de se enfrentar, mesmo em sua tirania."
     "Afinal, ele era dois terços deus e um terço homem."
@@ -455,7 +501,7 @@ label start:
     "Aruru, a deusa de criação, mergulhou as mãos na água e pegou um pedaço de barro."
     scene bg barro_enkidu with dissolve
     "Quando ele foi largado na floresta, lá nasceu Enkidu."
-    c "E agora os moradores de Uruk tinham {i}dois{/i} semideuses irritadiços para lidar."
+    c happy "E agora os moradores de Uruk tinham {i}dois{/i} semideuses irritadiços para lidar."
     ". . ."
     scene bg floresta_enkidu with dissolve
     "Enkidu vivia entre as feras, comia grama nas colinas junto das gazelas e rondava os poços de água como os animais da floresta."
@@ -464,26 +510,26 @@ label start:
     scene bg floresta with dissolve
     "Mas um dia, ele se viu frente a frente a uma criatura que nunca tinha visto antes."
     "Uma mulher."
-    c "Enkidu é definido pela mudança. Então sua aparência estar em constante transição é uma boa ideia."
-    a "Mas para Shamhat. O que você pensa?"
-    c "Por que não cabelo preto e um piercing de septo?"
+    c pensive "Enkidu é definido pela mudança. Então sua aparência estar em constante transição é uma boa ideia."
+    a neutro "Mas para Shamhat. O que você pensa?"
+    c violent "Por que não cabelo preto e um piercing de septo?"
     #Shit eating grin.
-    a ". . ."
+    a anger ". . ."
     c "Ou olhos cansados e sobrancelhas tingidas."
     a ". . ."
     c "Ou uma fran-"
-    a "Eu entendi a piada na primeira vez."
+    a anger "Eu entendi a piada na primeira vez."
     a "A sua capacidade de me irritar deve ser estudada."
-    c "Tá bom. Tá bom."
+    c happy "Tá bom. Tá bom."
     c "Eu rabisquei um pouco e ficou..."
     extend " assim!"
     #Mostrar shamhat.
-    a "De onde vem essa ideia?"
-    c "Eu não quero gastar tempo pensando numa personagem que nem briga."
-    c "Então eu fiz a primeira coisa que veio na minha mente e ficou assim."
-    c "Alguma objeção?"
-    a "Claro que não. Essa história é-"
-    c "Essa história é minha. 'Pois bem.'"
+    a chock "De onde vem essa ideia?"
+    c tired "Eu não quero gastar tempo pensando numa personagem que nem briga."
+    c neutral "Então eu fiz a primeira coisa que veio na minha mente e ficou assim."
+    c angry "Alguma objeção?"
+    a neutro "Claro que não. Essa história é-"
+    c happy "Essa história é minha. 'Pois bem.'"
     # O olhar deles se cruza. Aquela coisa de duas pngs pra isso.
     "Então Enkidu encontra Shamhat."
     "E os dois passam juntos seis dias e sete noites."
@@ -495,19 +541,19 @@ label start:
     "Ela lhe falou sobre uma cidade de muralhas imensas."
     "Falou sobre um rei que não conhecia limites."
     "Falou sobre homens que viviam sob suas ordens."
-    c "E aí Enkidu decide ir até Uruk..."
-    a "Hm?"
-    c "Para enfrentar Gilgamesh."
-    a "Antes disso."
+    c neutral "E aí Enkidu decide ir até Uruk..."
+    a chock "Hm?"
+    c neutral "Para enfrentar Gilgamesh."
+    a neutro "Antes disso."
     scene bg floresta with dissolve
-    c "Antes disso... Ele tenta voltar a caminhar com as feras."
+    c pensive "Antes disso... Ele tenta voltar a caminhar com as feras."
     "Mas as feras se afastavam com medo."
     "Ele tentava voltar a correr, mas suas pernas já não tinham a agilidade de antes."
     scene bg uruk_rua with dissolve
-    c "E aí ele vai pra Uruk."
+    c neutral "E aí ele vai pra Uruk."
     #Montagem épica briga foda. Talvez só 2 bonecos de massinha dando porrada um no outro.
-    a "Uma pena que a tabuleta se perdeu. Mas você conseguiu capturar bem o momento."
-    c "É claro."
+    a happy "Uma pena que a tabuleta se perdeu. Mas você conseguiu capturar bem o momento."
+    c happy "É claro."
     scene bg gilgamesh_enkidu with dissolve
     "Eles lutaram por sete dias e sete noites."
     #Os dois exaustos no chão. Talvez bonecos de massinha épicos.
@@ -518,8 +564,11 @@ label start:
     scene bg floresta2 with dissolve
     "Eles derrubam o guardião da Floresta de Cedros."
     extend " E mesmo após a besta Humbaba implorar, eles o finalizam."
-    a "Eu imaginava que você iria dar mais espaço para Humbaba."
-    c "Mudei de ideia. E a história já está ficando longa."
+    a neutro "Eu imaginava que você iria dar mais espaço para Humbaba."
+    c tired "Mudei de ideia. E a história já está ficando longa."
+    # Retratos escondidos na cena de Ishtar
+    hide adulto
+    hide crianca
     # Floresta de Cedros, Humbaba, Ishtar (Pessoa de verdade) esticando a mão pra Gilgamesh
     "E a morte de uma besta divina é o bastante para atrair a atenção dos deuses."
     "Em particular, da pior deusa que poderia aparecer."
@@ -560,40 +609,45 @@ label start:
     hide bigboom
     pause 0.15
     # 3 CGS. Ishtar rindo, Touro dos Céus modo épico, luta épica
-    c "Eu tô começando a ficar com raiva."
+    show adulto
+    show crianca
+    c angry "Eu tô começando a ficar com raiva."
     # Efeito de tremer e coisas começando a quebrar
     scene bg estatica with dissolve
-    a "Hm?"
-    c "Sem 'Hm'."
+    a chock "Hm?"
+    c angry "Sem 'Hm'."
     extend " Eu estou decidindo tudo isso e contando a história inteira de novo."
     extend " Mas pra quem?"
-    c "Não acho que ninguém vai se dar o trabalho de ler isso tudo."
-    a "Eu acho que pelo menos uma pessoa vai."
-    c "Uma pessoa."
+    c tired "Não acho que ninguém vai se dar o trabalho de ler isso tudo."
+    a neutro "Eu acho que pelo menos uma pessoa vai."
+    c pensive "Uma pessoa."
     a "Sim. E aí vai ter um propósito em você ter escrito isso."
-    c "Você fica falando todo filosófico, mas qual que é o ponto?"
-    c "Todo esse esforço pra {i}uma{/i} pessoa? Que eu nem sei quem é? Que eu nem sei se {i}existe{/i}?"
-    a "Correto."
+    c angry "Você fica falando todo filosófico, mas qual que é o ponto?"
+    c violent "Todo esse esforço pra {i}uma{/i} pessoa? Que eu nem sei quem é? Que eu nem sei se {i}existe{/i}?"
+    a neutro "Correto."
     a "Você não pode garantir que vão ler sua história até o fim."
     a "Você não vai saber se o leitor vai entender também. Isso é com ele."
     a "Tudo que você vai saber é que a história existe."
     extend " Te resta acreditar que em algum lugar, alguém leu e entendeu."
-    c "Parece... Fútil."
-    a "Como procurar a imortalidade?"
+    c tired "Parece... Fútil."
+    a blink "Como procurar a imortalidade?"
     extend " Ou visitar o fim do mundo para achar a erva da vida eterna, para perder tudo isso por causa de uma cobra qualquer?"
-    c "Nem chegamos nessa parte da história ainda!"
-    a "Bom. Mesmo se ninguém ler."
-    a "Você pode contar a história só porque sim."
-    c ". . ."
-    c "Porque sim?"
+    c angry "Nem chegamos nessa parte da história ainda!"
+    a neutro "Bom. Mesmo se ninguém ler."
+    a happy "Você pode contar a história só porque sim."
+    c null ". . ."
+    c pensive "Porque sim?"
     a "Correto. Porque sim."
-    a "Me diga. Qual a sua cena favorita?"
-    c ". . ."
-    c "Eu não tenho certeza mais."
-    a "Que tal eu te contar a minha, então?"
-    a "Talvez te sirva de algo."
-    c "Tá. Pode ser."
-    a "Vamos ter que pular um pouco pra frente."
+    a neutro "Me diga. Qual a sua cena favorita?"
+    c null ". . ."
+    c pensive "Eu não tenho certeza mais."
+    a happy "Que tal eu te contar a minha, então?"
+    a neutro "Talvez te sirva de algo."
+    c neutral "Tá. Pode ser."
+    a blink "Vamos ter que pular um pouco pra frente."
+    # Retratos escondidos na morte de Enkidu
+    hide adulto
+    hide crianca
     #Enkidu moribundo.
     scene bg sol with fade
     e "Mulher."
@@ -648,50 +702,54 @@ label start:
     "Até que finalmente compreendeu que seu amigo não voltaria."
     "Então o rei de Uruk chorou."
     scene bg teatro with dissolve
-    c "Que melodrama."
-    a "Até eu gosto de ser dramático às vezes."
-    c "Você... Parece uma cena meio específica."
-    c "É sobre algo que você viveu?"
-    a "De certo modo."
+    show adulto
+    show crianca
+    c tired "Que melodrama."
+    a happy "Até eu gosto de ser dramático às vezes."
+    c pensive "Você... Parece uma cena meio específica."
+    c neutral "É sobre algo que você viveu?"
+    a neutro "De certo modo."
     a "Mas, no caso, a minha crise não foi por causa da minha própria morte."
-    c "O que aconteceu?"
-    a "Talvez eu seja tanto Enkidu quanto Gilgamesh na minha própria história."
-    c "Isso não significa nada!"
+    c pensive "O que aconteceu?"
+    a blink "Talvez eu seja tanto Enkidu quanto Gilgamesh na minha própria história."
+    c angry "Isso não significa nada!"
     # Shit eating grin
-    a "Eu passei pelo mesmo que Gilgamesh."
+    a true "Eu passei pelo mesmo que Gilgamesh."
     extend " A morte de um amigo próximo. Seguida de um tempo de introspecção."
-    c "Meus pêsames."
-    c "Mas como que você é Enkidu também se quem morreu foi o seu amigo?"
+    c pensive "Meus pêsames."
+    c neutral "Mas como que você é Enkidu também se quem morreu foi o seu amigo?"
     a "Não é nada demais."
     a "Eu passei alguns meses só amaldiçoando a ele."
     c "Que horrível."
     a "Dentro da minha cabeça, só."
     a "No mundo real, eu só passei um bom tempo sem nem mencionar o ocorrido."
-    c "..."
+    c null "..."
     a "Mas, em um momento ou outro, tinha que passar."
     a "E, pulando uma boa parte da história,"
     extend " agora eu só sinto gratidão."
     a "E entrego a ele todas as bênçãos que posso. Se é que elas servem de algo."
-    a "Perdão o monólogo."
-    a "Serviu de algo ouvir minha cena favorita?"
-    c "..."
-    c "Talvez."
+    a blink "Perdão o monólogo."
+    a neutro "Serviu de algo ouvir minha cena favorita?"
+    c null "..."
+    c pensive "Talvez."
     c "Eu ainda não sei a minha favorita, mas..."
-    c "Eu acho que entendi."
-    c "Nós contamos essa história do jeito mais desajeitado que dava."
-    a "De fato."
-    c "E não fizemos muita coisa original."
+    c true "Eu acho que entendi."
+    c neutral "Nós contamos essa história do jeito mais desajeitado que dava."
+    a neutro "De fato."
+    c pensive "E não fizemos muita coisa original."
     extend " Toda essa... Essa coisa meta já foi feita mil vezes antes."
-    a "Correto."
-    c "E colocamos um monte de detalhes que só nós dois vamos entender de verdade."
-    a "Talvez."
-    c "Mas talvez alguém ainda entenda, né?"
-    a "Alguém vai entender alguma coisa."
-    a "Talvez não o que nós pensamos."
-    a "Mas isso também tem seu valor."
-    c "Eu tive algumas ideias novas."
+    a blink "Correto."
+    c neutral "E colocamos um monte de detalhes que só nós dois vamos entender de verdade."
+    a neutro "Talvez."
+    c true "Mas talvez alguém ainda entenda, né?"
+    a happy "Alguém vai entender alguma coisa."
+    a neutro "Talvez não o que nós pensamos."
+    a happy "Mas isso também tem seu valor."
+    c happy "Eu tive algumas ideias novas."
     c "Podemos voltar do começo?"
-    a "É claro."
+    a happy "É claro."
+    hide adulto
+    hide crianca
     scene black with fade
     centered "''Proclamarei ao mundo os feitos de Gilgamesh.''"
     centered "''Eis o homem para quem todas as coisas eram conhecidas;"
@@ -703,7 +761,7 @@ label start:
     return
 
 </script>
-<script src="engine.js?v=2f44f9a1"></script>
+<script src="engine.js?v=2784538d"></script>
 <script type="module" src="firebase.js"></script>
 </body>
 </html>

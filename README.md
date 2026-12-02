@@ -27,6 +27,23 @@ próprio `game/script.rpy`, então o roteiro continua sendo escrito no formato d
 
 O seu script original em `projeto Ren'Py` não foi alterado.
 
+## Retratos do Adulto e da Criança
+
+Os sprites ficam em `game/images/sprites/` e aparecem em janelas quadradas em preto e branco,
+com fundo de cor chapada, em cima da caixa de diálogo (no canto direito). No `script.rpy`:
+
+| Comando | O que faz |
+|---|---|
+| `show adulto` / `show crianca` | Mostra a janela, com a última expressão usada |
+| `show adulto happy` | Mostra e já troca a expressão |
+| `hide adulto` / `hide crianca` | Esconde a janela |
+| `a happy "fala"` / `c pensive "fala"` | Troca a expressão junto com a fala |
+
+Expressões do Adulto: `neutro`, `happy`, `blink`, `chock`, `anger`, `true`.
+Da Criança: `neutral`, `happy`, `angry`, `tired`, `pensive`, `violent`, `null`, `true`.
+A cor de fundo de cada janela fica em `define cor_adulto` e `define cor_crianca`, no topo do script.
+Os retratos continuam na tela quando o fundo muda (`scene`), e o modo Host mostra os mesmos que o celular.
+
 ## Controles
 
 Clique, Espaço ou Enter avançam. A roda do mouse para cima ou a seta ← voltam (como o rollback do Ren'Py).

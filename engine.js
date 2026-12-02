@@ -33,6 +33,8 @@
     const characters = {};
     const images = {};
     const colors = {};     // define cor_TAG = "#cor": cor de fundo da janela do retrato
+    const crops = {};      // define recorte_TAG = "x y largura altura": parte da imagem que aparece na janela
+    let portraitScale = 0.5;  // define escala_retratos = "0.5": tamanho da imagem na tela (1 = tamanho do arquivo)
     const portraitOrder = [];
     const ops = [];
     const labels = {};
@@ -61,6 +63,15 @@
         if (image && portraitOrder.indexOf(image) < 0) portraitOrder.push(image);
         return;
       }
+      m = line.match(/^define\s+recorte_([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(["'])/);
+      if (m) {
+        const v = parseString(line, line.indexOf(m[2])).value.trim().split(/[\s,]+/).map(Number);
+        if (v.length === 4 && v.every(function (n) { return n >= 0; })) crops[m[1]] = v;
+        else errors.push("Linha " + lineNo + ": recorte precisa de 4 números: \"x y largura altura\".");
+        return;
+      }
+      m = line.match(/^define\s+escala_retratos\s*=\s*["']?([\d.]+)/);
+      if (m) { portraitScale = parseFloat(m[1]) || 0.5; return; }
       m = line.match(/^define\s+cor_([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(["'])/);
       if (m) {
         colors[m[1]] = parseString(line, line.indexOf(m[2])).value;
@@ -171,7 +182,7 @@
     // expressão inicial de cada retrato: a primeira image TAG ... definida no script
     const portraits = portraitOrder.map(function (tag) {
       const first = Object.keys(images).filter(function (n) { return n.indexOf(tag + " ") === 0; })[0];
-      return { tag: tag, color: colors[tag] || "#777", expr: first ? first.slice(tag.length + 1) : null };
+      return { tag: tag, color: colors[tag] || "#777", crop: crops[tag] || null, scale: portraitScale, expr: first ? first.slice(tag.length + 1) : null };
     });
     return { characters: characters, images: images, portraits: portraits, steps: steps, errors: errors, hasStart: "start" in labels };
   }
@@ -667,6 +678,18 @@
       d.style.backgroundColor = pt.color;
       const img = document.createElement("img");
       img.alt = "";
+      // A janela mostra só o recorte (x, y, largura, altura em pixels da imagem), na escala dos retratos.
+      const k = pt.scale, c = pt.crop;
+      if (c) {
+        d.style.width = c[2] * k + "px";
+        d.style.height = c[3] * k + "px";
+        img.style.left = -c[0] * k + "px";
+        img.style.top = -c[1] * k + "px";
+      }
+      img.onload = function () {
+        img.style.width = img.naturalWidth * k + "px";
+        if (!c) { d.style.width = img.naturalWidth * k + "px"; d.style.height = img.naturalHeight * k + "px"; }
+      };
       d.appendChild(img);
       box.appendChild(d);
     });

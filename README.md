@@ -30,7 +30,7 @@ O seu script original em `projeto Ren'Py` não foi alterado.
 ## Retratos do Adulto e da Criança
 
 Os sprites ficam em `game/images/sprites/` e aparecem em janelas quadradas em preto e branco,
-com fundo de cor chapada, em cima da caixa de diálogo (no canto direito). No `script.rpy`:
+com fundo de cor chapada, centralizadas na borda de cima da caixa de diálogo (no canto direito). No `script.rpy`:
 
 | Comando | O que faz |
 |---|---|
@@ -42,6 +42,7 @@ com fundo de cor chapada, em cima da caixa de diálogo (no canto direito). No `s
 Expressões do Adulto: `neutro`, `happy`, `blink`, `chock`, `anger`, `true`.
 Da Criança: `neutral`, `happy`, `angry`, `tired`, `pensive`, `violent`, `null`, `true`.
 A cor de fundo de cada janela fica em `define cor_adulto` e `define cor_crianca`, no topo do script.
+A parte da imagem que aparece na janela fica em `define recorte_adulto` e `define recorte_crianca` ("x y largura altura" em pixels do arquivo), e o tamanho em `define escala_retratos`.
 Os retratos continuam na tela quando o fundo muda (`scene`), e o modo Host mostra os mesmos que o celular.
 
 ## Controles

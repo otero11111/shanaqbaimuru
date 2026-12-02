@@ -97,13 +97,14 @@
   body.touch #game.centered #what, body.touch #stage.ui #game.centered #what, body.touch #stage.uibox #game.centered #what { left: 160px; width: 1600px; font-size: 52px; }
 
   /* Retratos do Adulto e da Criança (show adulto / hide adulto no script).
-     Janelas quadradas em preto e branco, com fundo de cor chapada (define cor_adulto no script),
-     apoiadas em cima da caixa de diálogo, no canto direito. */
-  #portraits { position: absolute; right: 56px; bottom: calc(100% - 14px); display: flex; flex-direction: row-reverse; gap: 26px; pointer-events: none; z-index: 2; }
-  #portraits .pt { width: 264px; height: 264px; box-sizing: border-box; border: 4px solid #e8e8e8; box-shadow: 0 0 0 4px #000, 0 10px 24px rgba(0,0,0,.55); overflow: hidden;
-    opacity: 0; transform: translateY(16px); transition: opacity .22s ease, transform .22s ease; }
-  #portraits .pt.on { opacity: 1; transform: none; }
-  #portraits .pt img { display: block; width: 100%; height: 100%; }
+     Janelas em preto e branco, com fundo de cor chapada (define cor_adulto no script),
+     do tamanho do recorte de cada personagem (define recorte_adulto), centralizadas
+     na borda de cima da caixa de diálogo, no canto direito. */
+  #portraits { position: absolute; right: 56px; top: 0; transform: translateY(-50%); display: flex; flex-direction: row-reverse; align-items: center; gap: 22px; pointer-events: none; z-index: 2; }
+  #portraits .pt { position: relative; width: 132px; height: 132px; box-sizing: content-box; border: 3px solid #e8e8e8; box-shadow: 0 0 0 3px #000, 0 6px 16px rgba(0,0,0,.55); overflow: hidden;
+    opacity: 0; transition: opacity .22s ease; }
+  #portraits .pt.on { opacity: 1; }
+  #portraits .pt img { position: absolute; left: 0; top: 0; display: block; max-width: none; }
   #portraits .pt img:not([src]) { visibility: hidden; }
   #stage.ui #portraits, #stage.uibox #portraits { right: 64px; }
   #game.centered #portraits { display: none; }
@@ -254,6 +255,12 @@ define g = Character("Gilgamesh")
 # Cor chapada do fundo de cada janela:
 define cor_adulto = "#b3262e"
 define cor_crianca = "#d9a640"
+# Parte de cada imagem que aparece na janela: "x y largura altura" (em pixels do arquivo, que tem 427x427).
+# Assim a janela enquadra só a área desenhada, sem as partes vazias da imagem.
+define recorte_adulto = "39 87 201 176"
+define recorte_crianca = "154 39 199 291"
+# Tamanho das imagens na tela (1 = tamanho do arquivo).
+define escala_retratos = "0.5"
 image adulto neutro = "images/sprites/adulto_neutro.png"
 image adulto happy = "images/sprites/adulto_happy.png"
 image adulto blink = "images/sprites/adulto_blink.png"
@@ -761,7 +768,7 @@ label start:
     return
 
 </script>
-<script src="engine.js?v=2784538d"></script>
+<script src="engine.js?v=3fe6930b"></script>
 <script type="module" src="firebase.js"></script>
 </body>
 </html>

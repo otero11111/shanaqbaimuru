@@ -22,6 +22,12 @@ define g = Character("Gilgamesh")
 # Cor chapada do fundo de cada janela:
 define cor_adulto = "#b3262e"
 define cor_crianca = "#d9a640"
+# Parte de cada imagem que aparece na janela: "x y largura altura" (em pixels do arquivo, que tem 427x427).
+# Assim a janela enquadra só a área desenhada, sem as partes vazias da imagem.
+define recorte_adulto = "39 87 201 176"
+define recorte_crianca = "154 39 199 291"
+# Tamanho das imagens na tela (1 = tamanho do arquivo).
+define escala_retratos = "0.5"
 image adulto neutro = "images/sprites/adulto_neutro.png"
 image adulto happy = "images/sprites/adulto_happy.png"
 image adulto blink = "images/sprites/adulto_blink.png"

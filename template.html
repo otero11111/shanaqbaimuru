@@ -109,6 +109,10 @@
   #portraits .pt img { position: absolute; left: 0; top: 0; display: block; max-width: none; }
   #portraits .pt img:not([src]) { visibility: hidden; }
   #stage.ui #portraits, #stage.uibox #portraits { right: 64px; }
+  /* Com a moldura da cena: o meio das janelas fica no meio do vão entre a moldura da cena
+     (borda de baixo em 708px) e a caixa de diálogo (borda de cima em 739,7px), então metade
+     da janela fica sobre cada uma. */
+  #stage.ui #portraits { top: -15.85px; }
   #game.centered #portraits { display: none; }
 
   /* Botões rápidos (voltar, histórico, auto), como o quick menu do Ren'Py */

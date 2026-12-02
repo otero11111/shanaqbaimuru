@@ -24,8 +24,8 @@ define cor_adulto = "#b3262e"
 define cor_crianca = "#d9a640"
 # Opcional: mostrar só uma parte da imagem na janela, com "x y largura altura" em pixels do arquivo (427x427).
 # Ex.: define recorte_adulto = "39 87 201 176". Sem recorte, a janela mostra a imagem inteira.
-# Tamanho das imagens na tela (1 = tamanho do arquivo). 0.3 = metade do tamanho da primeira versão.
-define escala_retratos = "0.3"
+# Tamanho das imagens na tela (1 = tamanho do arquivo).
+define escala_retratos = "0.45"
 image adulto neutro = "images/sprites/adulto_neutro.png"
 image adulto happy = "images/sprites/adulto_happy.png"
 image adulto blink = "images/sprites/adulto_blink.png"

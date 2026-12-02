@@ -32,6 +32,8 @@
     const lines = text.split("\n");
     const characters = {};
     const images = {};
+    const colors = {};     // define cor_TAG = "#cor": cor de fundo da janela do retrato
+    const portraitOrder = [];
     const ops = [];
     const labels = {};
     const errors = [];
@@ -54,7 +56,14 @@
       if (m) {
         const s = parseString(line, line.indexOf(m[2], line.indexOf("Character(")));
         const color = (line.match(/color\s*=\s*["']([^"']+)["']/) || [])[1];
-        characters[m[1]] = { name: s.value, color: color };
+        const image = (line.match(/image\s*=\s*["']([^"']+)["']/) || [])[1];
+        characters[m[1]] = { name: s.value, color: color, image: image };
+        if (image && portraitOrder.indexOf(image) < 0) portraitOrder.push(image);
+        return;
+      }
+      m = line.match(/^define\s+cor_([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(["'])/);
+      if (m) {
+        colors[m[1]] = parseString(line, line.indexOf(m[2])).value;
         return;
       }
       m = line.match(/^image\s+([^=]+?)\s*=\s*(.+)$/);
@@ -85,7 +94,16 @@
 
       m = line.match(/^(scene|show|hide)\s+(.+?)(?:\s+at\s+\S+)?(?:\s+with\s+(\w+))?\s*$/);
       if (m) {
-        ops.push({ type: m[1], what: m[2].trim().replace(/\s+/g, " "), trans: m[3] || null, notes: notes, line: lineNo });
+        const what = m[2].trim().replace(/\s+/g, " ");
+        const tag = what.split(" ")[0];
+        // Retratos (Adulto, Criança): show adulto happy / hide adulto
+        if (m[1] !== "scene" && portraitOrder.indexOf(tag) >= 0) {
+          const expr = what.split(" ").slice(1).join(" ") || null;
+          if (m[1] === "hide" && expr) errors.push("Linha " + lineNo + ": use só 'hide " + tag + "' (sem expressão).");
+          ops.push({ type: "portrait", tag: tag, on: m[1] === "show", expr: m[1] === "show" ? expr : null, notes: notes, line: lineNo });
+          return;
+        }
+        ops.push({ type: m[1], what: what, trans: m[3] || null, notes: notes, line: lineNo });
         return;
       }
       m = line.match(/^pause\s+([\d.]+)\s*$/);
@@ -96,16 +114,23 @@
         return;
       }
 
-      // say: [who] "texto"
-      m = line.match(/^(?:([A-Za-z_][A-Za-z0-9_]*)\s+)?(["'])/);
+      // say: [who] [expressão] "texto"   (ex.: a happy "Claro." troca a cara do Adulto)
+      m = line.match(/^(?:([A-Za-z_][A-Za-z0-9_]*)((?:\s+[A-Za-z_][A-Za-z0-9_]*)*)\s+)?(["'])/);
       if (m) {
-        const qpos = line.indexOf(m[2]);
+        const qpos = line.indexOf(m[3]);
         const s = parseString(line, qpos);
         const who = m[1] || null;
+        const attrs = (m[2] || "").trim();
         if (who === "extend") ops.push({ type: "extend", text: s.value, notes: notes, line: lineNo });
         else {
           if (who && who !== "centered" && !characters[who]) errors.push("Linha " + lineNo + ": personagem '" + who + "' não definido.");
-          ops.push({ type: "say", who: who, text: s.value, notes: notes, line: lineNo });
+          let expr = null;
+          if (attrs) {
+            const ch = characters[who];
+            if (!ch || !ch.image) errors.push("Linha " + lineNo + ": '" + who + "' não tem retrato (falta image=\"...\" no define), então não dá para usar '" + attrs + "'.");
+            else expr = attrs;
+          }
+          ops.push({ type: "say", who: who, text: s.value, expr: expr, notes: notes, line: lineNo });
         }
         return;
       }
@@ -128,7 +153,7 @@
         return;
       }
       if (op.type === "say") {
-        steps.push({ type: "say", who: op.who, parts: [op.text], partNotes: [op.notes], line: op.line });
+        steps.push({ type: "say", who: op.who, expr: op.expr, parts: [op.text], partNotes: [op.notes], line: op.line });
         return;
       }
       steps.push(op);
@@ -138,8 +163,17 @@
     steps.forEach(function (s) {
       if ((s.type === "scene" || s.type === "show") && s.what !== "black" && !images[s.what])
         errors.push("Linha " + s.line + ": imagem '" + s.what + "' não definida (falta um image ... = \"...\").");
+      const ptag = s.type === "portrait" ? s.tag : (s.type === "say" && s.expr ? characters[s.who].image : null);
+      const pexpr = s.type === "portrait" ? s.expr : (s.type === "say" ? s.expr : null);
+      if (ptag && pexpr && !images[ptag + " " + pexpr])
+        errors.push("Linha " + s.line + ": expressão '" + ptag + " " + pexpr + "' não definida (falta um image " + ptag + " " + pexpr + " = \"...\").");
     });
-    return { characters: characters, images: images, steps: steps, errors: errors, hasStart: "start" in labels };
+    // expressão inicial de cada retrato: a primeira image TAG ... definida no script
+    const portraits = portraitOrder.map(function (tag) {
+      const first = Object.keys(images).filter(function (n) { return n.indexOf(tag + " ") === 0; })[0];
+      return { tag: tag, color: colors[tag] || "#777", expr: first ? first.slice(tag.length + 1) : null };
+    });
+    return { characters: characters, images: images, portraits: portraits, steps: steps, errors: errors, hasStart: "start" in labels };
   }
 
   // ---------- Texto do Ren'Py -> HTML ----------
@@ -577,6 +611,7 @@
       else if (st.type === "show") showImage(st.what);
       else if (st.type === "hide") hideImage(st.what);
       else if (st.type === "screen") setScreen(st.what, st.on);
+      else if (st.type === "portrait") applyPortraits(portraitsAt(pos));
       else if (st.type === "return") { pos = story.steps.length; break; }
       else if (st.type === "pause") {
         pos++;
@@ -615,7 +650,54 @@
     return on;
   }
 
+  // ---------- Retratos (Adulto e Criança em janelas quadradas) ----------
+  // show adulto            mostra a janela do Adulto (com a última expressão usada)
+  // show adulto happy      mostra e troca a expressão
+  // hide adulto            esconde
+  // a happy "fala"         troca a expressão do Adulto junto com a fala
+  // O estado é calculado a partir da posição no script, então voltar, carregar e o modo Host
+  // (que só recebe a posição) mostram sempre os mesmos retratos que o celular.
+  function buildPortraits() {
+    const box = $("portraits");
+    box.innerHTML = "";
+    story.portraits.forEach(function (pt) {
+      const d = document.createElement("div");
+      d.className = "pt";
+      d.dataset.tag = pt.tag;
+      d.style.backgroundColor = pt.color;
+      const img = document.createElement("img");
+      img.alt = "";
+      d.appendChild(img);
+      box.appendChild(d);
+    });
+  }
+  function portraitsAt(p) {
+    const state = {};
+    story.portraits.forEach(function (pt) { state[pt.tag] = { on: false, expr: pt.expr }; });
+    for (let k = 0; k <= Math.min(p, story.steps.length - 1); k++) {
+      const s = story.steps[k];
+      if (s.type === "portrait") {
+        state[s.tag].on = s.on;
+        if (s.expr) state[s.tag].expr = s.expr;
+      } else if (s.type === "say" && s.expr) {
+        state[story.characters[s.who].image].expr = s.expr;
+      }
+    }
+    return state;
+  }
+  function applyPortraits(state) {
+    $("portraits").querySelectorAll(".pt").forEach(function (d) {
+      const s = state[d.dataset.tag];
+      if (!s) return;
+      d.classList.toggle("on", s.on);
+      const url = s.expr ? imgURL(d.dataset.tag + " " + s.expr) : null;
+      const img = d.firstChild;
+      if (url && img.getAttribute("src") !== url) img.setAttribute("src", url);
+    });
+  }
+
   function jumpScene(p) {
+    applyPortraits(portraitsAt(p));
     const scr = screensAt(p);
     for (const n in SCREENS) setScreen(n, !!scr[n]);
     $("fg").innerHTML = "";
@@ -629,6 +711,7 @@
   function display(extraNotes) {
     if (pos >= story.steps.length) { endGame(); return; }
     const st = story.steps[pos];
+    applyPortraits(portraitsAt(pos));
     tvSend();
     playClick();
     if (part === 0 && st.parts[0].indexOf(MUSIC_CUE) >= 0) playMusic();
@@ -957,6 +1040,7 @@
       showErrors(errs);
       if (!story.steps.some(function (s) { return s.type === "say"; })) throw new Error("Nenhuma fala encontrada no script.");
       preloadImages();
+      buildPortraits();
       showTitle();
       let wasHost = false;
       try { wasHost = localStorage.getItem(HOST_KEY) === "1"; } catch (e) {}

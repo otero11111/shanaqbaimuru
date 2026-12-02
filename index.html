@@ -101,8 +101,10 @@
      do tamanho do recorte de cada personagem (define recorte_adulto), centralizadas
      na borda de cima da caixa de diálogo, no canto direito. */
   #portraits { position: absolute; right: 56px; top: 0; transform: translateY(-50%); display: flex; flex-direction: row-reverse; align-items: center; gap: 22px; pointer-events: none; z-index: 2; }
-  #portraits .pt { position: relative; width: 132px; height: 132px; box-sizing: content-box; border: 3px solid #e8e8e8; box-shadow: 0 0 0 3px #000, 0 6px 16px rgba(0,0,0,.55); overflow: hidden;
+  /* A moldura fica 2px para dentro da imagem, e tudo o que passa da moldura é cortado (clip-path). */
+  #portraits .pt { position: relative; width: 132px; height: 132px; box-sizing: content-box; overflow: hidden; clip-path: inset(2px);
     opacity: 0; transition: opacity .22s ease; }
+  #portraits .pt::after { content: ""; position: absolute; inset: 2px; border: 3px solid #e8e8e8; box-shadow: inset 0 0 0 2px #000; pointer-events: none; z-index: 1; }
   #portraits .pt.on { opacity: 1; }
   #portraits .pt img { position: absolute; left: 0; top: 0; display: block; max-width: none; }
   #portraits .pt img:not([src]) { visibility: hidden; }

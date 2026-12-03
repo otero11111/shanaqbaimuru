@@ -24,6 +24,10 @@
   #bg { position: absolute; inset: 0; background: #000 center / cover no-repeat; }
   #fg { position: absolute; inset: 0; pointer-events: none; }
   #fg img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  /* Sprites em pé (show shamhat happy at right): altura da cena, presos embaixo */
+  #fg img.sprite { inset: auto; bottom: 0; left: 50%; width: auto; height: 100%; object-fit: contain; transform: translateX(-50%); }
+  #fg img.sprite[data-at="left"] { left: 25%; }
+  #fg img.sprite[data-at="right"] { left: 75%; }
 
   /* Tela de título (usa o fundo padrão do Ren'Py do projeto) */
   .screen { position: absolute; inset: 0; z-index: 5; }
@@ -279,6 +283,23 @@ image crianca violent = "images/sprites/crianca_violent.png"
 image crianca null = "images/sprites/crianca_null.png"
 image crianca true = "images/sprites/crianca_true.png"
 # Fundos. Transform(size=...) estica as imagens para a tela de 1920x1080 do Ren'Py.
+# Sprites em pé (Shamhat e Enkidu): aparecem na cena, presos embaixo.
+#   show shamhat happy at right       mostra (at left / at center / at right; sem "at" fica no centro)
+#   show shamhat talking              troca a expressão e mantém a posição
+#   hide shamhat                      esconde
+# Uma troca de fundo (scene) tira os sprites da tela.
+image shamhat happy = "images/sprites/shamhat_happy.png"
+image shamhat talking = "images/sprites/shamhat_talking.png"
+image shamhat staring = "images/sprites/shamhat_staring.png"
+image shamhat shocked = "images/sprites/shamhat_shocked.png"
+image shamhat tired = "images/sprites/shamhat_tired.png"
+# Enkidu muda com o tempo: base (selvagem) -> intermediate_1 -> intermediate_2 -> final.
+# Depois de "civilizado" ele só usa o final.
+image enkidu base = "images/sprites/enkidu_base.png"
+image enkidu intermediate_1 = "images/sprites/enkidu_intermediate_1.png"
+image enkidu intermediate_2 = "images/sprites/enkidu_intermediate_2.png"
+image enkidu final = "images/sprites/enkidu_final.png"
+
 image bg teatro = Transform("images/bg_teatro.jpg", size=(1920, 1080))
 image bg gilgamesh = Transform("images/bg_gilgamesh.jpg", size=(1920, 1080))
 image bg sol = Transform("images/bg_sol.jpg", size=(1920, 1080))
@@ -518,6 +539,7 @@ label start:
     "Junto com os rebanhos de animais de caça, ele se alegrava com a água."
     #CG do kaiju alegre no meio dos bichinhos.
     scene bg floresta with dissolve
+    show enkidu base at left
     "Mas um dia, ele se viu frente a frente a uma criatura que nunca tinha visto antes."
     "Uma mulher."
     c pensive "Enkidu é definido pela mudança. Então sua aparência estar em constante transição é uma boa ideia."
@@ -534,20 +556,30 @@ label start:
     c "Eu rabisquei um pouco e ficou..."
     extend " assim!"
     #Mostrar shamhat.
+    show shamhat happy at right
+    show shamhat shocked
     a chock "De onde vem essa ideia?"
     c tired "Eu não quero gastar tempo pensando numa personagem que nem briga."
     c neutral "Então eu fiz a primeira coisa que veio na minha mente e ficou assim."
     c angry "Alguma objeção?"
     a neutro "Claro que não. Essa história é-"
     c happy "Essa história é minha. 'Pois bem.'"
+    show shamhat staring
     # O olhar deles se cruza. Aquela coisa de duas pngs pra isso.
     "Então Enkidu encontra Shamhat."
+    show shamhat happy
     "E os dois passam juntos seis dias e sete noites."
+    show shamhat talking
+    show enkidu intermediate_1
     "Shamhat o ensinou a comer do pão e beber do vinho."
+    show enkidu intermediate_2
     "O ensinou a ler e escrever a língua dos homens."
     #Enkidu vai se transformando em algo mais humanoide.
     extend " O ensinou a se vestir como eles."
     scene bg uruk_labirinto with dissolve
+    # Daqui em diante o Enkidu já está "civilizado": só o sprite final.
+    show enkidu final at left
+    show shamhat talking at right
     "Ela lhe falou sobre uma cidade de muralhas imensas."
     "Falou sobre um rei que não conhecia limites."
     "Falou sobre homens que viviam sob suas ordens."
@@ -556,10 +588,12 @@ label start:
     c neutral "Para enfrentar Gilgamesh."
     a neutro "Antes disso."
     scene bg floresta with dissolve
+    show enkidu final at center
     c pensive "Antes disso... Ele tenta voltar a caminhar com as feras."
     "Mas as feras se afastavam com medo."
     "Ele tentava voltar a correr, mas suas pernas já não tinham a agilidade de antes."
     scene bg uruk_rua with dissolve
+    show enkidu final at center
     c neutral "E aí ele vai pra Uruk."
     #Montagem épica briga foda. Talvez só 2 bonecos de massinha dando porrada um no outro.
     a happy "Uma pena que a tabuleta se perdeu. Mas você conseguiu capturar bem o momento."
@@ -660,9 +694,12 @@ label start:
     hide crianca
     #Enkidu moribundo.
     scene bg sol with fade
+    show enkidu final at left
+    show shamhat staring at right
     e "Mulher."
     "Seu corpo, antes capaz de enfrentar os animais mais poderosos da terra, agora mal conseguia se mover."
     e "Foi você."
+    show shamhat shocked
     e "{i}Foi tudo você!!{/i}"
     e "Antes de você eu era livre."
     e "Eu corria com as gazelas. Eu bebia das fontes. Eu dormia sob as estrelas."
@@ -678,6 +715,7 @@ label start:
     e "Que você não encontre abrigo nas cidades, nem descanso nas estradas!"
     e "Que os homens que a desejarem a abandonem!"
     e "Que você seja condenada a vagar sem lar, sem família e sem amigos!"
+    show shamhat tired
     #Pausa longa
     "Mas, nesse instante."
     "Do próprio sol, uma voz desce."
@@ -700,12 +738,15 @@ label start:
     e "Conheci o amor."
     e "E conheci Gilgamesh."
     e "Se não fosse por você, eu nunca teria conhecido nada disso."
+    show shamhat happy
     e "Que os caminhos que você percorre sejam abençoados."
     e "Que os homens a recebam com alegria."
     e "Que reis e nobres a procurem, e que os poderosos lhe ofereçam presentes."
     e "Que suas palavras sejam ouvidas e seus desejos atendidos."
     e "Que sua casa seja cheia de música, vinho e celebração."
     e "E que você nunca conheça a solidão que agora me acompanha."
+    hide shamhat
+    hide enkidu
     "Naquela noite, Enkidu morreu."
     "Gilgamesh permaneceu ao seu lado."
     "Por um dia inteiro, e por mais um."
@@ -771,7 +812,7 @@ label start:
     return
 
 </script>
-<script src="engine.js?v=3fe6930b"></script>
+<script src="engine.js?v=62a6ac67"></script>
 <script type="module" src="firebase.js"></script>
 </body>
 </html>

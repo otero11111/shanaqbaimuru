@@ -25,11 +25,12 @@
   #fg { position: absolute; inset: 0; pointer-events: none; }
   #fg img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   /* Sprites de personagem (show shamhat happy at right): na frente da moldura da cena e atrás da caixa de texto.
-     Altura = 2x a altura da cena (593px). O topo fica 68px acima do topo da cena (vaza um pouco acima da moldura)
-     e as pernas ficam em parte atrás da caixa de texto. A camada corta embaixo no fim da caixa de texto, e dos lados na borda da moldura.
-     Para mudar o tamanho: height do "img.sprite"; para subir/descer: top do "#sprites". */
+     Tamanho: define escala_sprites no script (mesma escala para todos, mantém a proporção entre personagens).
+     A base das imagens fica 182.6px abaixo do fim da caixa de texto (pernas em parte cobertas); só quem é alto
+     (o Enkidu) passa acima da moldura. A camada corta embaixo no fim da caixa de texto, e dos lados na borda da moldura.
+     Para subir/descer todos: bottom do "img.sprite". */
   #sprites { position: absolute; left: 48.4px; top: 40px; width: 1823.2px; height: 1004px; clip-path: inset(0 -8.4px); pointer-events: none; }
-  #sprites img.sprite { position: absolute; top: 0; left: 50%; height: 1186.6px; width: auto; transform: translateX(-50%); }
+  #sprites img.sprite { position: absolute; bottom: -182.6px; left: 50%; width: auto; transform: translateX(-50%); }
   #sprites img.sprite[data-at="left"] { left: 25%; }
   #sprites img.sprite[data-at="right"] { left: 75%; }
 

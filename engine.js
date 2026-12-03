@@ -34,6 +34,7 @@
     const images = {};
     const colors = {};     // define cor_TAG = "#cor": cor de fundo da janela do retrato
     const crops = {};      // define recorte_TAG = "x y largura altura": parte da imagem que aparece na janela
+    let spriteScale = 0.565;  // define escala_sprites = "0.565": tamanho dos sprites de personagem (1 = tamanho do arquivo)
     let portraitScale = 0.5;  // define escala_retratos = "0.5": tamanho da imagem na tela (1 = tamanho do arquivo)
     const portraitOrder = [];
     const ops = [];
@@ -70,6 +71,8 @@
         else errors.push("Linha " + lineNo + ": recorte precisa de 4 números: \"x y largura altura\".");
         return;
       }
+      m = line.match(/^define\s+escala_sprites\s*=\s*["']?([\d.]+)/);
+      if (m) { spriteScale = parseFloat(m[1]) || 0.565; return; }
       m = line.match(/^define\s+escala_retratos\s*=\s*["']?([\d.]+)/);
       if (m) { portraitScale = parseFloat(m[1]) || 0.5; return; }
       m = line.match(/^define\s+cor_([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(["'])/);
@@ -184,7 +187,7 @@
       const first = Object.keys(images).filter(function (n) { return n.indexOf(tag + " ") === 0; })[0];
       return { tag: tag, color: colors[tag] || "#777", crop: crops[tag] || null, scale: portraitScale, expr: first ? first.slice(tag.length + 1) : null };
     });
-    return { characters: characters, images: images, portraits: portraits, steps: steps, errors: errors, hasStart: "start" in labels };
+    return { characters: characters, images: images, portraits: portraits, spriteScale: spriteScale, steps: steps, errors: errors, hasStart: "start" in labels };
   }
 
   // ---------- Texto do Ren'Py -> HTML ----------
@@ -606,6 +609,11 @@
     const layer = isSprite(name) ? $("sprites") : $("fg");
     if (isSprite(name)) {
       img.className = "sprite";
+      // Todos os sprites usam a mesma escala por pixel do arquivo, então a proporção entre os
+      // personagens é a dos desenhos (o Enkidu é mais alto que a Shamhat). Pés na mesma linha.
+      const fit = function () { img.style.height = (img.naturalHeight * story.spriteScale) + "px"; img.style.visibility = ""; };
+      if (img.complete && img.naturalHeight) fit();
+      else { img.style.visibility = "hidden"; img.onload = fit; }
       // sem "at", fica onde estava (ou no centro)
       img.dataset.at = at || (old && old.dataset.at) || "center";
     }

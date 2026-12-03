@@ -570,7 +570,7 @@
   }
 
   function setScene(name, trans) {
-    $("fg").innerHTML = "";
+    clearImages();
     if (name === bgName) return;
     bgName = name;
     clearTimeout(bgTimer);
@@ -589,8 +589,13 @@
   // Como no Ren'Py, "show enkidu final" substitui qualquer "enkidu ..." que já esteja na tela,
   // e "hide enkidu" esconde o Enkidu com qualquer expressão.
   function tagOf(name) { return name.split(" ")[0]; }
+  // Sprites de personagem ficam numa camada própria (#sprites): na frente da moldura da cena
+  // e atrás da caixa de texto. As outras imagens ficam em #fg, dentro da cena.
+  function isSprite(name) { return story.images[name].indexOf("sprites/") >= 0; }
+  function findTag(name) { return document.querySelectorAll('#fg img[data-tag="' + tagOf(name) + '"], #sprites img[data-tag="' + tagOf(name) + '"]'); }
+  function clearImages() { $("fg").innerHTML = ""; $("sprites").innerHTML = ""; }
   function showImage(name, at) {
-    const old = $("fg").querySelector('img[data-tag="' + tagOf(name) + '"]');
+    const old = findTag(name)[0] || null;
     const url = imgURL(name);
     if (!url) return;
     const img = document.createElement("img");
@@ -598,19 +603,21 @@
     img.dataset.name = name;
     img.dataset.tag = tagOf(name);
     img.alt = "";
-    if (story.images[name].indexOf("sprites/") >= 0) {
+    const layer = isSprite(name) ? $("sprites") : $("fg");
+    if (isSprite(name)) {
       img.className = "sprite";
       // sem "at", fica onde estava (ou no centro)
       img.dataset.at = at || (old && old.dataset.at) || "center";
     }
-    if (old) $("fg").replaceChild(img, old); else $("fg").appendChild(img);
+    if (old && old.parentNode === layer) layer.replaceChild(img, old);
+    else { if (old) old.remove(); layer.appendChild(img); }
   }
   function hideImage(name) {
-    $("fg").querySelectorAll('img[data-tag="' + tagOf(name) + '"]').forEach(function (i) { i.remove(); });
+    findTag(name).forEach(function (i) { i.remove(); });
   }
   // refaz as imagens (show/hide) desde o último scene até p (para voltar/carregar)
   function fgAt(p) {
-    $("fg").innerHTML = "";
+    clearImages();
     let k = Math.min(p, story.steps.length) - 1;
     while (k >= 0 && story.steps[k].type !== "scene") k--;
     for (k = k + 1; k < p; k++) {

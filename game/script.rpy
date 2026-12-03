@@ -61,6 +61,10 @@ image enkidu intermediate_1 = "images/sprites/enkidu_intermediate_1.png"
 image enkidu intermediate_2 = "images/sprites/enkidu_intermediate_2.png"
 image enkidu final = "images/sprites/enkidu_final.png"
 
+# Vídeos da criação do Enkidu: tocam em sequência, em tela inteira (sem a moldura da cena).
+# O último vídeo repete até a próxima troca de fundo. Use: scene criacao_enkidu
+image criacao_enkidu = Movie(play=["videos/barrinho.mp4", "videos/labomba.mp4"])
+
 image bg teatro = Transform("images/bg_teatro.jpg", size=(1920, 1080))
 image bg gilgamesh = Transform("images/bg_gilgamesh.jpg", size=(1920, 1080))
 image bg sol = Transform("images/bg_sol.jpg", size=(1920, 1080))
@@ -289,7 +293,7 @@ label start:
     "E assim, Gilgamesh não estava mais inigualado."
     #  Ilustrações de Enkidu modo kaiju na selvagem
     #Floresta modo eden
-    scene bg barro with dissolve
+    scene criacao_enkidu with dissolve
     "Aruru, a deusa de criação, mergulhou as mãos na água e pegou um pedaço de barro."
     scene bg barro_enkidu with dissolve
     "Quando ele foi largado na floresta, lá nasceu Enkidu."

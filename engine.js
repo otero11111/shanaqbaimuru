@@ -262,9 +262,7 @@
     (window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
 
   // Largura das janelas da interface nova e faixa que sobra nas laterais (em pixels do palco).
-  // Os botões ficam numa coluna na borda direita da tela; se a faixa lateral não for
-  // larga o bastante para eles, as janelas encolhem (sempre centralizadas).
-  let quickW = 0;  // largura medida da coluna de botões (px do palco)
+  // Os botões ficam no canto de baixo da caixa de diálogo; as janelas usam 1840px, centralizadas.
   let safeProbe = null;
   function safeRight() {
     // recorte da tela (notch / barra do iPhone) do lado direito, em px da página
@@ -277,13 +275,8 @@
     return Math.max(parseFloat(cs.paddingRight) || 0, parseFloat(cs.paddingLeft) || 0);
   }
   function layoutUI(visibleW, scale) {
-    // a coluna de botões não entra embaixo do notch
     const side = Math.max(0, (visibleW - 1920) / 2 - safeRight() / scale);
-    const q = $("quick");
-    if (q && q.offsetWidth && $("stage").classList.contains("ui")) quickW = Math.max(quickW, q.offsetWidth);
-    const col = (quickW || (isTouch ? 190 : 170)) + 10 + 14;  // coluna + folga da borda + espaço até a janela
-    const hosting = document.body.classList.contains("host");
-    const margin = hosting ? 40 : Math.max(40, col - side);
+    const margin = 40;  // botões ficam dentro da caixa de diálogo, sem coluna lateral
     const st = $("stage").style;
     st.setProperty("--side", side.toFixed(1) + "px");
     st.setProperty("--uiw", Math.min(1840, 1920 - 2 * margin).toFixed(1) + "px");
@@ -1077,7 +1070,7 @@
     }
     fitStage();
     wireUI();
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { quickW = 0; fitStage(); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fitStage(); });
     try {
       const text = await loadScript();
       story = parseScript(text);

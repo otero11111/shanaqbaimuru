@@ -130,19 +130,12 @@
   body.touch #quick button:hover { color: rgba(255,255,255,.55); }
   body.touch #quick button.on, body.touch #quick button.on:hover { color: #cc0066; }
   #quick button:active { color: #fff; }
-  /* Na interface nova: janelas centralizadas, com a largura --uiw que o engine.js calcula
-     (1840px quando sobra espaço nas laterais da tela, menos quando não sobra),
-     e os botões numa coluna encostada na borda direita da tela (--side é a faixa
-     preta que sobra além do palco em telas mais largas que 16:9, como a do iPhone). */
+  /* Na interface nova: janelas centralizadas, com a largura --uiw (1840px).
+     Os botões ficam no canto de baixo da caixa de diálogo, como nas outras telas. */
   #stage { --uiw: 1840px; --side: 0px; }
   #stage.ui #ui-window { left: calc((1920px - var(--uiw)) / 2); width: var(--uiw); }
   #stage.ui #bg, #stage.ui #fg { left: calc((1920px - var(--uiw)) / 2 + var(--uiw) * 0.004565); width: calc(var(--uiw) * 0.99087); }
   #stage.ui #textbox { left: calc((1920px - var(--uiw)) / 2); width: var(--uiw); }
-  #stage.ui #quick { flex-direction: column; align-items: flex-end; gap: 0; left: auto; width: auto; top: auto; transform: none; bottom: -6px;
-    right: calc(10px - (1920px - var(--uiw)) / 2 - var(--side)); }
-  #stage.ui #quick button { color: rgba(255,255,255,.6); text-shadow: none; font-size: 24px; padding: 12px 8px; }
-  #stage.ui #quick button.on { color: #fff; }
-  body.touch #stage.ui #quick button { font-size: 28px; padding: 10px 6px; min-height: 76px; }
   /* Tela preta centralizada: canto de baixo, discreto */
   #game.centered #quick, #stage.ui #game.centered #quick { flex-direction: row; top: auto; transform: none; left: auto; width: auto; right: 48px; bottom: 18px; }
   #game.centered #quick button { color: rgba(255,255,255,.35); }
@@ -190,7 +183,7 @@
       <div id="what"></div>
       <span id="ctc" hidden></span>
       <div id="quick">
-        <button id="q-back" type="button">Voltar</button>
+        <button id="q-back" type="button">Back</button>
         <button id="q-log" type="button" title="Histórico" aria-label="Histórico">Hist</button>
         <button id="q-auto" type="button">Auto</button>
         <button id="q-host" type="button">Host</button>

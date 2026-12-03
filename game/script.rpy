@@ -46,6 +46,9 @@ image crianca true = "images/sprites/crianca_true.png"
 #   show shamhat talking              troca a expressão e mantém a posição
 #   hide shamhat                      esconde
 # Uma troca de fundo (scene) tira os sprites da tela.
+# Tamanho dos sprites na tela (1 = tamanho do arquivo). É o mesmo para todos, então a
+# diferença de altura entre os personagens vem dos próprios desenhos.
+define escala_sprites = "0.565"
 image shamhat happy = "images/sprites/shamhat_happy.png"
 image shamhat talking = "images/sprites/shamhat_talking.png"
 image shamhat staring = "images/sprites/shamhat_staring.png"

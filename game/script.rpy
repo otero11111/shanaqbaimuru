@@ -65,6 +65,11 @@ image enkidu final = "images/sprites/enkidu_final.png"
 # O último vídeo repete até a próxima troca de fundo. Use: scene criacao_enkidu
 image criacao_enkidu = Movie(play=["videos/barrinho.mp4", "videos/labomba.mp4"])
 
+# Fundos animados das conversas entre a Criança e o Adulto (sobre a história, não contando).
+# Com nome "bg ...", o vídeo fica dentro da moldura da cena, como um fundo normal, e repete.
+image bg cinema = Movie(play="videos/bg_cinema.mp4")
+image bg jogo = Movie(play="videos/bg_jogo.mp4")
+
 image bg teatro = Transform("images/bg_teatro.jpg", size=(1920, 1080))
 image bg gilgamesh = Transform("images/bg_gilgamesh.jpg", size=(1920, 1080))
 image bg sol = Transform("images/bg_sol.jpg", size=(1920, 1080))
@@ -101,7 +106,7 @@ label start:
     extend " Ele era sábio, ele viu coisas misteriosas e conheceu segredos."
     extend " Ele nos trouxe uma história dos dias que antecederam o dilúvio.''"
     centered "''Partiu numa longa jornada, cansou-se, exauriu-se em trabalhos e, ao retornar, descansou e gravou na pedra toda a sua história.''"
-    scene bg teatro with dissolve
+    scene bg cinema with dissolve
     # Só a caixa de texto e a caixa de nome da interface nova. Para tirar: hide screen caixas
     show screen caixas
     # Retratos do Adulto e da Criança. Para tirar: hide adulto / hide crianca
@@ -168,7 +173,7 @@ label start:
     scene bg podia_jogo with dissolve
     a "Um videogame?"
     c angry "Você tem noção de quanto trabalho dá fazer um videogame do zero?"
-    scene bg teatro with dissolve
+    scene bg cinema with dissolve
     a blink "Você é exigente demais..."
     extend " Temo que não tenha muitas outras opções."
     a happy "Se apenas houvesse alguma mídia que seguisse suas exigências..."
@@ -214,7 +219,7 @@ label start:
     #Shit eating grin
     c violent "Mesmo se for verdade, dane-se! Esse tá bom!"
     a happy "Concordo."
-    scene bg teatro with dissolve
+    scene bg jogo with dissolve
     c happy "Então foi a interface. Agora vamos pros personagens!"
     a blink "E eu nem precisei pedir."
     #Cara de raiva.
@@ -517,7 +522,7 @@ label start:
     "Por um dia inteiro, e por mais um."
     "Até que finalmente compreendeu que seu amigo não voltaria."
     "Então o rei de Uruk chorou."
-    scene bg teatro with dissolve
+    scene bg jogo with dissolve
     show adulto
     show crianca
     c tired "Que melodrama."

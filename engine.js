@@ -103,7 +103,7 @@
       m = line.match(/^(show|hide)\s+screen\s+(\w+)/);
       if (m) { ops.push({ type: "screen", what: m[2], on: m[1] === "show", notes: notes, line: lineNo }); return; }
 
-      m = line.match(/^(scene|show|hide)\s+(.+?)(?:\s+at\s+\S+)?(?:\s+with\s+(\w+))?\s*$/);
+      m = line.match(/^(scene|show|hide)\s+(.+?)(?:\s+at\s+(\S+))?(?:\s+with\s+(\w+))?\s*$/);
       if (m) {
         const what = m[2].trim().replace(/\s+/g, " ");
         const tag = what.split(" ")[0];
@@ -114,7 +114,7 @@
           ops.push({ type: "portrait", tag: tag, on: m[1] === "show", expr: m[1] === "show" ? expr : null, notes: notes, line: lineNo });
           return;
         }
-        ops.push({ type: m[1], what: what, trans: m[3] || null, notes: notes, line: lineNo });
+        ops.push({ type: m[1], what: what, at: m[3] || null, trans: m[4] || null, notes: notes, line: lineNo });
         return;
       }
       m = line.match(/^pause\s+([\d.]+)\s*$/);
@@ -590,18 +590,41 @@
     bgTimer = setTimeout(function () { applyBg(name); bg.style.opacity = 1; }, half);
   }
 
-  function showImage(name) {
-    hideImage(name);
+  // show NOME [at left|center|right]
+  // Imagens da pasta images/sprites/ (Shamhat, Enkidu) ficam em pé, presas embaixo da cena.
+  // As outras (ex.: bigboom) cobrem a cena inteira.
+  // Como no Ren'Py, "show enkidu final" substitui qualquer "enkidu ..." que já esteja na tela,
+  // e "hide enkidu" esconde o Enkidu com qualquer expressão.
+  function tagOf(name) { return name.split(" ")[0]; }
+  function showImage(name, at) {
+    const old = $("fg").querySelector('img[data-tag="' + tagOf(name) + '"]');
     const url = imgURL(name);
     if (!url) return;
     const img = document.createElement("img");
     img.src = url;
     img.dataset.name = name;
+    img.dataset.tag = tagOf(name);
     img.alt = "";
-    $("fg").appendChild(img);
+    if (story.images[name].indexOf("sprites/") >= 0) {
+      img.className = "sprite";
+      // sem "at", fica onde estava (ou no centro)
+      img.dataset.at = at || (old && old.dataset.at) || "center";
+    }
+    if (old) $("fg").replaceChild(img, old); else $("fg").appendChild(img);
   }
   function hideImage(name) {
-    $("fg").querySelectorAll("img").forEach(function (i) { if (i.dataset.name === name) i.remove(); });
+    $("fg").querySelectorAll('img[data-tag="' + tagOf(name) + '"]').forEach(function (i) { i.remove(); });
+  }
+  // refaz as imagens (show/hide) desde o último scene até p (para voltar/carregar)
+  function fgAt(p) {
+    $("fg").innerHTML = "";
+    let k = Math.min(p, story.steps.length) - 1;
+    while (k >= 0 && story.steps[k].type !== "scene") k--;
+    for (k = k + 1; k < p; k++) {
+      const st = story.steps[k];
+      if (st.type === "show") showImage(st.what, st.at);
+      else if (st.type === "hide") hideImage(st.what);
+    }
   }
 
   function preloadImages() {
@@ -619,7 +642,7 @@
       if (st.notes && st.type !== "say") notes.push.apply(notes, st.notes);
       if (st.type === "say") break;
       if (st.type === "scene") setScene(st.what, st.trans);
-      else if (st.type === "show") showImage(st.what);
+      else if (st.type === "show") showImage(st.what, st.at);
       else if (st.type === "hide") hideImage(st.what);
       else if (st.type === "screen") setScreen(st.what, st.on);
       else if (st.type === "portrait") applyPortraits(portraitsAt(pos));
@@ -723,7 +746,7 @@
     applyPortraits(portraitsAt(p));
     const scr = screensAt(p);
     for (const n in SCREENS) setScreen(n, !!scr[n]);
-    $("fg").innerHTML = "";
+    fgAt(p);
     bgName = sceneAt(p);
     clearTimeout(bgTimer);
     $("bg").style.transition = "none";

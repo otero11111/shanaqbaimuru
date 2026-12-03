@@ -24,6 +24,10 @@
   #bg { position: absolute; inset: 0; background: #000 center / cover no-repeat; }
   #fg { position: absolute; inset: 0; pointer-events: none; }
   #fg img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  /* Sprites em pé (show shamhat happy at right): altura da cena, presos embaixo */
+  #fg img.sprite { inset: auto; bottom: 0; left: 50%; width: auto; height: 100%; object-fit: contain; transform: translateX(-50%); }
+  #fg img.sprite[data-at="left"] { left: 25%; }
+  #fg img.sprite[data-at="right"] { left: 75%; }
 
   /* Tela de título (usa o fundo padrão do Ren'Py do projeto) */
   .screen { position: absolute; inset: 0; z-index: 5; }

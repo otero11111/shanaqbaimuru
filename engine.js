@@ -34,6 +34,7 @@
     const images = {};
     const colors = {};     // define cor_TAG = "#cor": cor de fundo da janela do retrato
     const crops = {};      // define recorte_TAG = "x y largura altura": parte da imagem que aparece na janela
+    const movies = {};       // image NOME = Movie(play=[...]): vídeos que ocupam a tela inteira
     let spriteScale = 0.565;  // define escala_sprites = "0.565": tamanho dos sprites de personagem (1 = tamanho do arquivo)
     let portraitScale = 0.5;  // define escala_retratos = "0.5": tamanho da imagem na tela (1 = tamanho do arquivo)
     const portraitOrder = [];
@@ -83,7 +84,17 @@
       m = line.match(/^image\s+([^=]+?)\s*=\s*(.+)$/);
       if (m) {
         const q = m[2].search(/["']/);
-        if (q >= 0) images[m[1].trim().replace(/\s+/g, " ")] = parseString(m[2], q).value;
+        if (/^Movie\s*\(/.test(m[2])) {
+          // image NOME = Movie(play=["videos/a.mp4", "videos/b.mp4"], loop=False)
+          // Os vídeos tocam em sequência; o último repete (a não ser com loop=False, aí para no último quadro).
+          const files = [];
+          const re = /["']/g;
+          let r, at = 0;
+          while ((r = re.exec(m[2].slice(at)))) { const ps = parseString(m[2], at + r.index); files.push(ps.value); at = ps.end; re.lastIndex = 0; }
+          if (files.length) { images[m[1].trim().replace(/\s+/g, " ")] = files[0]; movies[m[1].trim().replace(/\s+/g, " ")] = { files: files, loop: !/loop\s*=\s*False/.test(m[2]) }; }
+          else errors.push("Linha " + lineNo + ": Movie sem arquivo de vídeo: " + line);
+        }
+        else if (q >= 0) images[m[1].trim().replace(/\s+/g, " ")] = parseString(m[2], q).value;
         else errors.push("Linha " + lineNo + ": image sem caminho de arquivo: " + line);
         return;
       }
@@ -187,7 +198,7 @@
       const first = Object.keys(images).filter(function (n) { return n.indexOf(tag + " ") === 0; })[0];
       return { tag: tag, color: colors[tag] || "#777", crop: crops[tag] || null, scale: portraitScale, expr: first ? first.slice(tag.length + 1) : null };
     });
-    return { characters: characters, images: images, portraits: portraits, spriteScale: spriteScale, steps: steps, errors: errors, hasStart: "start" in labels };
+    return { characters: characters, images: images, portraits: portraits, movies: movies, spriteScale: spriteScale, steps: steps, errors: errors, hasStart: "start" in labels };
   }
 
   // ---------- Texto do Ren'Py -> HTML ----------
@@ -567,7 +578,35 @@
     return p ? "game/" + p : null;
   }
 
+  // Vídeos (scene NOME de um image ... = Movie(...)): tela inteira, sem a moldura da cena,
+  // atrás da caixa de texto. Sem som, então tocam sozinhos também no celular.
+  let movieToken = 0;
+  function playMovie(name) {
+    const mv = story.movies[name];
+    const box = $("video");
+    const token = ++movieToken;
+    box.innerHTML = "";
+    $("stage").classList.toggle("movie", !!mv);
+    if (!mv) return;
+    let i = 0;
+    const v = document.createElement("video");
+    v.muted = true; v.defaultMuted = true; v.playsInline = true; v.preload = "auto";
+    v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.setAttribute("webkit-playsinline", "");
+    const next = function () {
+      if (token !== movieToken) return;
+      v.loop = (i === mv.files.length - 1) && mv.loop;
+      v.src = "game/" + mv.files[i];
+      const p = v.play();
+      if (p && p.catch) p.catch(function () {});
+    };
+    v.addEventListener("ended", function () { if (i < mv.files.length - 1) { i++; next(); } });
+    box.appendChild(v);
+    next();
+  }
+
   function applyBg(name) {
+    playMovie(name);
+    if (story.movies[name]) { $("bg").style.backgroundImage = "none"; return; }
     const url = name === "black" ? null : imgURL(name);
     $("bg").style.backgroundImage = url ? 'url("' + url + '")' : "none";
   }
@@ -637,6 +676,10 @@
 
   function preloadImages() {
     Object.keys(story.images).forEach(function (n) {
+      if (story.movies[n]) {
+        story.movies[n].files.forEach(function (f) { const v = document.createElement("video"); v.muted = true; v.preload = "auto"; v.src = "game/" + f; });
+        return;
+      }
       const i = new Image();
       i.src = imgURL(n);
       if (i.decode) i.decode().catch(function () {});

@@ -594,13 +594,17 @@
     if (movieGate === "click") { movieGate = null; movieNext(); return true; }
     return false;
   }
+  // Um Movie com nome começando por "bg " (ex.: image bg cinema = Movie(...)) é um fundo animado:
+  // fica dentro da janela da cena, com a moldura, como um fundo normal.
   function playMovie(name) {
     const mv = story.movies[name];
-    const box = $("video");
+    const isBg = !!mv && name.indexOf("bg ") === 0;
+    const box = isBg ? $("bg") : $("video");
     const token = ++movieToken;
     movieGate = null; movieNext = null;
-    box.innerHTML = "";
-    $("stage").classList.toggle("movie", !!mv);
+    $("video").innerHTML = "";
+    $("bg").querySelectorAll("video").forEach(function (x) { x.remove(); });
+    $("stage").classList.toggle("movie", !!mv && !isBg);
     if (!mv) return;
     let i = 0;
     const v = document.createElement("video");

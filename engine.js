@@ -580,11 +580,25 @@
 
   // Vídeos (scene NOME de um image ... = Movie(...)): tela inteira, sem a moldura da cena,
   // atrás da caixa de texto. Sem som, então tocam sozinhos também no celular.
+  // Numa sequência de vídeos:
+  //   - enquanto um vídeo que não repete está tocando, o clique não avança (não dá para pular);
+  //   - quando ele termina, fica parado no último quadro e o próximo vídeo só começa com um clique,
+  //     que não avança o texto;
+  //   - o último vídeo repete (a não ser com loop=False) e aí o clique avança o texto normalmente.
   let movieToken = 0;
+  let movieGate = null;  // null | "playing" (esperando terminar) | "click" (esperando clique para o próximo)
+  let movieNext = null;
+  function movieClick() {
+    // devolve true se o clique foi usado pelo vídeo (e então não avança o texto)
+    if (movieGate === "playing") return true;
+    if (movieGate === "click") { movieGate = null; movieNext(); return true; }
+    return false;
+  }
   function playMovie(name) {
     const mv = story.movies[name];
     const box = $("video");
     const token = ++movieToken;
+    movieGate = null; movieNext = null;
     box.innerHTML = "";
     $("stage").classList.toggle("movie", !!mv);
     if (!mv) return;
@@ -595,11 +609,17 @@
     const next = function () {
       if (token !== movieToken) return;
       v.loop = (i === mv.files.length - 1) && mv.loop;
+      movieGate = v.loop ? null : "playing";
       v.src = "game/" + mv.files[i];
       const p = v.play();
       if (p && p.catch) p.catch(function () {});
     };
-    v.addEventListener("ended", function () { if (i < mv.files.length - 1) { i++; next(); } });
+    v.addEventListener("ended", function () {
+      if (token !== movieToken) return;
+      if (i < mv.files.length - 1) { i++; movieGate = "click"; movieNext = next; }
+      else movieGate = null;
+      scheduleAuto();
+    });
     box.appendChild(v);
     next();
   }
@@ -890,6 +910,7 @@
       finishTyping(st);
       return;
     }
+    if (movieClick()) return;
     if (pos >= story.steps.length) return;
     history.push({ pos: pos, part: part });
     if (history.length > 500) history.shift();

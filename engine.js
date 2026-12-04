@@ -422,7 +422,8 @@
   function exitHost() {
     try { localStorage.removeItem(HOST_KEY); } catch (e) {}
     withFB(function (fb) { fb.setTV({ hostSeen: null, ctrlId: null }).catch(tvErr); });
-    setTimeout(function () { location.reload(); }, 400);
+    // tira o ?host=1 do link, senão a página voltaria para o modo Host
+    setTimeout(function () { location.replace(location.pathname + location.search.replace(/([?&])host=1(&|$)/, "$1").replace(/[?&]$/, "")); }, 400);
   }
   function showWaiting() {
     stopTyping();
@@ -1229,7 +1230,12 @@
       buildPortraits();
       showTitle();
       let wasHost = false;
-      try { wasHost = localStorage.getItem(HOST_KEY) === "1"; } catch (e) {}
+      // ?host=1 no link abre direto no modo Host (para o mini PC ligar já como TV)
+      if (/[?&]host=1(&|$)/.test(location.search)) {
+        wasHost = true;
+        try { localStorage.setItem(HOST_KEY, "1"); } catch (e) {}
+      }
+      try { if (localStorage.getItem(HOST_KEY) === "1") wasHost = true; } catch (e) {}
       if (wasHost) enterHost();
     } catch (e) {
       showErrors([String(e.message || e)]);

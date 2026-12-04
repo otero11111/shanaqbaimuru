@@ -98,6 +98,8 @@ Para guardar outra coisa no Firestore, é preciso abrir o caminho novo em `fires
 O botão **Host** (na tela inicial e na caixa de diálogo) pede uma senha (`123`). Com a senha certa,
 aquele aparelho vira a TV: esconde os botões, ignora toques e fica em "Aguardando jogador…".
 O modo fica guardado no aparelho (reabrir o site volta direto para ele); tocar em **HOST**, no canto, sai.
+Para abrir direto no modo Host, sem senha (ex.: um mini PC que liga já como TV), use o link
+`https://otero11111.github.io/shanaqbaimuru/?host=1`.
 
 Quem abre o link e começa o jogo com a TV ligada e livre passa a controlá-la: cada fala no celular
 aparece na TV (inclusive ao voltar). Se a TV já tem um controlador, o jogo segue só no celular.

@@ -141,6 +141,8 @@
       }
       m = line.match(/^pause\s+([\d.]+)\s*$/);
       if (m) { ops.push({ type: "pause", secs: parseFloat(m[1]), notes: notes, line: lineNo }); return; }
+      // pause sem número: espera um clique (como no Ren'Py)
+      if (/^pause\s*$/.test(line)) { ops.push({ type: "pause", secs: null, notes: notes, line: lineNo }); return; }
 
       // play sound grito   (efeitos sintetizados na hora; ver SFX no engine.js)
       m = line.match(/^play\s+sound\s+["']?([A-Za-z_][A-Za-z0-9_]*)["']?\s*$/);
@@ -603,6 +605,7 @@
 
   // ---------- Imagens ----------
   let busy = false;      // true durante um pause
+  let clickWait = null;  // "pause" sem número: o próximo clique continua daqui
   let bgName = "black";
   let bgTimer = 0;
 
@@ -765,6 +768,12 @@
       else if (st.type === "portrait") applyPortraits(portraitsAt(pos));
       else if (st.type === "return") { pos = story.steps.length; break; }
       else if (st.type === "sfx") { if (!skipping) playSfx(st.name); }
+      else if (st.type === "pause" && st.secs === null) {
+        pos++;
+        clickWait = function () { clickWait = null; runThen(notes, done); };
+        scheduleAuto();
+        return;
+      }
       else if (st.type === "pause") {
         pos++;
         busy = true;
@@ -785,7 +794,8 @@
   }
 
   // Telas (show screen / hide screen): "interface" (moldura + caixas) e "caixas" (só caixa de texto e de nome).
-  const SCREENS = { interface: "ui", caixas: "uibox" };
+  // escuro: tela inteira preta com fade (show screen escuro / hide screen escuro)
+  const SCREENS = { interface: "ui", caixas: "uibox", escuro: "escuro" };
   function setScreen(name, on) {
     const cls = SCREENS[name];
     if (!cls) return;
@@ -861,6 +871,7 @@
   }
 
   function jumpScene(p) {
+    clickWait = null;
     applyPortraits(portraitsAt(p));
     const scr = screensAt(p);
     for (const n in SCREENS) setScreen(n, !!scr[n]);
@@ -934,6 +945,13 @@
       }
     }
     autosave();
+    // {nw} no fim da fala: segue sozinho assim que o texto aparece inteiro (como no Ren'Py)
+    if (/\{nw\}\s*$/.test(st.parts[part])) {
+      $("ctc").hidden = true;
+      const at = pos, atPart = part;
+      setTimeout(function () { if (pos === at && part === atPart && !typing) advance(); }, 30);
+      return;
+    }
     scheduleAuto();
   }
 
@@ -941,7 +959,7 @@
     clearTimeout(autoTimer);
     if (!auto) return;
     const st = story.steps[pos];
-    const len = st ? st.parts[part].length : 0;
+    const len = st && st.parts ? st.parts[part].length : 0;
     autoTimer = setTimeout(advance, 1200 + len * 35);
   }
 
@@ -956,6 +974,7 @@
       return;
     }
     if (movieClick()) return;
+    if (clickWait) { clickWait(); return; }
     if (pos >= story.steps.length) return;
     history.push({ pos: pos, part: part });
     if (history.length > 500) history.shift();

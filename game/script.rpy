@@ -74,6 +74,8 @@ image criacao_enkidu = Movie(play=["videos/barrinho.mp4", "videos/labomba.mp4"])
 # Com nome "bg ...", o vídeo fica dentro da moldura da cena, como um fundo normal, e repete.
 image bg cinema = Movie(play="videos/bg_cinema.mp4")
 image bg jogo = Movie(play="videos/bg_jogo.mp4")
+# TV vermelha: a partir do "Hm?" do Adulto, quando a Criança começa a ficar com raiva.
+image bg tvermelha = Movie(play="videos/bg_tvermelha.mp4")
 
 image bg teatro = Transform("images/bg_teatro.jpg", size=(1920, 1080))
 image bg gilgamesh = Transform("images/bg_gilgamesh.jpg", size=(1920, 1080))
@@ -437,7 +439,7 @@ label start:
     show crianca
     c angry "Eu tô começando a ficar com raiva."
     # Efeito de tremer e coisas começando a quebrar
-    scene bg estatica with dissolve
+    scene bg tvermelha with dissolve
     a chock "Hm?"
     c angry "Sem 'Hm'."
     extend " Eu estou decidindo tudo isso e contando a história inteira de novo."

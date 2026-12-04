@@ -9,10 +9,12 @@
 //   3. Distorção (tanh) para a garganta rasgada, e um passa-baixa para tirar o chiado agudo.
 //   4. Glitch digital em pedaços de 25 a 90 ms: gagueira (repete o pedaço), bitcrush,
 //      trecho ao contrário, queda de oitava, buraco de silêncio e zumbido digital.
+//   5. Estática por cima: chiado que acompanha o grito, rajadas de estática e estalos.
 // O resultado é um AudioBuffer mono. Cada chamada sorteia um grito um pouco diferente;
 // passe uma semente (número) para repetir sempre o mesmo.
 (function () {
   const DUR = 3.0;
+  const NOISE = 1.0;  // quantidade de ruído (rouquidão + estática). 0 = sem, 1 = padrão, 2 = muito
 
   function rng(seed) {
     let s = (seed >>> 0) || 1;
@@ -79,8 +81,9 @@
       let src = (glot * 2 - 1);
       // ar/rasgado: ruído, mais forte no fim (voz falhando)
       lp += ((r() * 2 - 1) - lp) * 0.35;
-      const breath = lerp(0.25, 0.9, (t - 1.8) / 1.0);
-      src = src * (1 - breath * 0.5) + lp * breath;
+      // o ruído pulsa junto com a glote, o que soa como garganta rasgando (rouquidão)
+      const breath = lerp(0.5, 1.0, (t - 1.8) / 1.0) * NOISE;
+      src = src * (1 - Math.min(0.6, breath * 0.4)) + lp * breath * (0.5 + glot);
 
       // vogal "Aaa" o tempo todo, só escurecendo um pouco quando a voz morre
       if ((i & 31) === 0) {
@@ -163,6 +166,24 @@
         if (r() < 0.5) for (let k = 0; k < 24 && i + k < end; k++) res[i + k] *= k / 24;
       }
       i = end;
+    }
+
+    // ---- 5: estática por cima ----
+    // chiado que segue o volume do grito, rajadas de estática de TV e estalos soltos
+    let env2 = 0, hiss = 0, burstEnd = -1, burstAmp = 0;
+    for (let k = 0; k < n; k++) {
+      const a = Math.abs(res[k]);
+      env2 += (a - env2) * (a > env2 ? 0.01 : 0.0005);
+      const w = r() * 2 - 1;
+      const hi = w - hiss; hiss = w;  // ruído puxado para o agudo
+      if (k > burstEnd && r() < 3 * NOISE / sr) {
+        burstEnd = k + Math.floor(sr * (0.02 + r() * 0.07));
+        burstAmp = 0.25 + r() * 0.35;
+      }
+      let st = hi * env2 * 0.35 * NOISE;
+      if (k < burstEnd) st += w * burstAmp * NOISE * (0.4 + env2);
+      if (r() < 25 * NOISE / sr) st += (r() < 0.5 ? -1 : 1) * (0.15 + r() * 0.25);
+      res[k] = Math.tanh((res[k] + st) * 1.4);  // satura um pouco, para os estalos não abaixarem o resto
     }
     // fim limpo: corta o rabo para não estalar
     for (let k = 0; k < 400; k++) res[n - 1 - k] *= k / 400;

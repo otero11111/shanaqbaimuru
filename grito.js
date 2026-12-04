@@ -10,6 +10,7 @@
 //   4. Glitch digital em pedaços de 25 a 90 ms: gagueira (repete o pedaço), bitcrush,
 //      trecho ao contrário, queda de oitava, buraco de silêncio e zumbido digital.
 //   5. Estática por cima: chiado que acompanha o grito, rajadas de estática e estalos.
+//      O ruído (rouquidão + estática) entra e sai: há trechos limpos entre os ruidosos.
 // O resultado é um AudioBuffer mono. Cada chamada sorteia um grito um pouco diferente;
 // passe uma semente (número) para repetir sempre o mesmo.
 (function () {
@@ -53,6 +54,22 @@
   function render(sr, seed) {
     const r = rng(seed == null ? (Math.random() * 4294967296) >>> 0 : seed);
     const n = Math.floor(sr * DUR);
+
+    // Máscara do ruído: trechos limpos alternando com trechos ruidosos (0 = limpo, 1 = ruído).
+    // Troca rápida (5 ms), para soar como interferência entrando e saindo.
+    const mask = new Float32Array(n);
+    {
+      let on = r() < 0.5, k = 0, m = on ? 1 : 0;
+      const ramp = 1 / (sr * 0.005);
+      while (k < n) {
+        const len = Math.floor(sr * (on ? 0.15 + r() * 0.3 : 0.2 + r() * 0.35));
+        for (let e = Math.min(n, k + len); k < e; k++) {
+          m += on ? Math.min(ramp, 1 - m) : -Math.min(ramp, m);
+          mask[k] = m;
+        }
+        on = !on;
+      }
+    }
     const out = new Float32Array(n);
 
     // ---- 1 a 3: voz ----
@@ -82,7 +99,8 @@
       // ar/rasgado: ruído, mais forte no fim (voz falhando)
       lp += ((r() * 2 - 1) - lp) * 0.35;
       // o ruído pulsa junto com a glote, o que soa como garganta rasgando (rouquidão)
-      const breath = lerp(0.5, 1.0, (t - 1.8) / 1.0) * NOISE;
+      // nos trechos limpos fica só um pouco de ar (como antes)
+      const breath = lerp(lerp(0.25, 0.5, mask[i] * NOISE), lerp(0.9, 1.0, mask[i]), (t - 1.8) / 1.0) * lerp(1, NOISE, mask[i]);
       src = src * (1 - Math.min(0.6, breath * 0.4)) + lp * breath * (0.5 + glot);
 
       // vogal "Aaa" o tempo todo, só escurecendo um pouco quando a voz morre
@@ -176,13 +194,14 @@
       env2 += (a - env2) * (a > env2 ? 0.01 : 0.0005);
       const w = r() * 2 - 1;
       const hi = w - hiss; hiss = w;  // ruído puxado para o agudo
-      if (k > burstEnd && r() < 3 * NOISE / sr) {
+      if (k > burstEnd && mask[k] > 0.5 && r() < 6 * NOISE / sr) {
         burstEnd = k + Math.floor(sr * (0.02 + r() * 0.07));
         burstAmp = 0.25 + r() * 0.35;
       }
       let st = hi * env2 * 0.35 * NOISE;
       if (k < burstEnd) st += w * burstAmp * NOISE * (0.4 + env2);
-      if (r() < 25 * NOISE / sr) st += (r() < 0.5 ? -1 : 1) * (0.15 + r() * 0.25);
+      if (r() < 45 * NOISE / sr) st += (r() < 0.5 ? -1 : 1) * (0.15 + r() * 0.25);
+      st *= mask[k];
       res[k] = Math.tanh((res[k] + st) * 1.4);  // satura um pouco, para os estalos não abaixarem o resto
     }
     // fim limpo: corta o rabo para não estalar

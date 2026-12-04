@@ -96,6 +96,11 @@ image bg uruk_distante = Transform("images/bg_uruk_distante.jpg", size=(1920, 10
 image bg uruk_labirinto = Transform("images/bg_uruk_labirinto.jpg", size=(1920, 1080))
 image bg uruk_rua = Transform("images/bg_uruk_rua.jpg", size=(1920, 1080))
 image bigboom = Transform("images/bigboom.jpg", size=(1920, 1080))
+# Imagens que piscam entre os flashes do Big Boom
+image flash_brumadinho = Transform("images/flash_brumadinho.jpg", size=(1920, 1080))
+image flash_motherbomb = Transform("images/flash_motherbomb.jpg", size=(1920, 1080))
+image flash_nagasaki = Transform("images/flash_nagasaki.jpg", size=(1920, 1080))
+image flash_fogueira = Transform("images/flash_fogueira.jpg", size=(1920, 1080))
 
 # The game starts here.
 
@@ -413,22 +418,38 @@ label start:
     i "E portanto."
     i "Você conhecerá a morte."
     hide ishtar
-    # Flashes do Big Boom (0,1 s cada).
+    # Flashes do Big Boom (0,1 s cada), intercalados: Big Boom > outra > Big Boom > outra...
     show bigboom
     pause 0.1
     hide bigboom
+    pause 0.15
+    show flash_brumadinho
+    pause 0.1
+    hide flash_brumadinho
     pause 0.15
     show bigboom
     pause 0.1
     hide bigboom
     pause 0.15
-    show bigboom
+    show flash_motherbomb
     pause 0.1
-    hide bigboom
+    hide flash_motherbomb
     pause 0.15
     show bigboom
     pause 0.1
     hide bigboom
+    pause 0.15
+    show flash_nagasaki
+    pause 0.1
+    hide flash_nagasaki
+    pause 0.15
+    show bigboom
+    pause 0.1
+    hide bigboom
+    pause 0.15
+    show flash_fogueira
+    pause 0.1
+    hide flash_fogueira
     pause 0.15
     show bigboom
     pause 0.1

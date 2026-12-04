@@ -328,6 +328,17 @@
     box.hidden = false;
   }
 
+  // Nome na caixa de nome: os colchetes ficam sempre na fonte dos nomes (Cinzel), na mesma altura.
+  // Texto cuneiforme (deuses) vai num span com a fonte cuneiforme, sem mudar a altura da linha.
+  function setName(ch) {
+    const el = $("name");
+    const inner = ch.name.replace(/^\[|\]$/g, "");
+    const cu = /[\u{12000}-\u{1254F}]/u.test(inner);
+    el.innerHTML = "[<span" + (cu ? ' class="cu"' : "") + ">" + esc(inner) + "</span>]";
+    el.style.color = ch.color || "";
+    el.classList.toggle("cuneiform", cu);
+  }
+
   function charOf(step) {
     if (!step.who || step.who === "centered") return null; // "centered" é o narrador centralizado do Ren'Py
     const ch = story.characters[step.who] || { name: step.who };
@@ -846,9 +857,7 @@
     const nb = $("namebox");
     if (ch) {
       nb.hidden = false;
-      $("name").textContent = ch.name;
-      $("name").style.color = ch.color || "";
-      $("name").classList.toggle("cuneiform", /[\u{12000}-\u{1254F}]/u.test(ch.name));
+      setName(ch);
     } else nb.hidden = true;
 
     const before = st.parts.slice(0, part).join("");
@@ -946,8 +955,7 @@
     const ch = charOf(st);
     $("namebox").hidden = !ch;
     if (ch) {
-      $("name").textContent = ch.name; $("name").style.color = ch.color || "";
-      $("name").classList.toggle("cuneiform", /[\u{12000}-\u{1254F}]/u.test(ch.name));
+      setName(ch);
     }
     $("what").innerHTML = tokensToHTML(tokenize(st.parts.slice(0, part + 1).join("")), 1e9);
     showNotes(st.partNotes[part]);

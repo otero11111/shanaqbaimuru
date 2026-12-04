@@ -10,6 +10,8 @@ próprio `game/script.rpy`, então o roteiro continua sendo escrito no formato d
 | `index.html` | A página do jogo. Abra com dois cliques para testar. |
 | `engine.js` | O leitor de script (entende `define Character`, falas, narração, `extend`, `{i}`, `{b}`, `scene black`, `label start:` e `return`). |
 | `game/script.rpy` | O script corrigido (ver abaixo). |
+| `grito.js` | Grito de agonia com glitch (3 s), sintetizado no navegador. No roteiro: `play sound grito` numa linha antes da fala. |
+| `grito.html` | Página para ouvir o grito, gerar outros e baixar como `.wav`. |
 | `gui/` | Imagens copiadas da interface padrão do seu projeto Ren'Py. |
 | `template.html` + `build.py` | Regeneram o `index.html` depois que você editar o script (só importa para abrir pelo disco). |
 | `.nojekyll` | Faz o GitHub Pages servir os arquivos sem processar. |

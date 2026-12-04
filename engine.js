@@ -269,6 +269,7 @@
   let history = [];     // [{pos, part}]
   let log = [];
   let auto = false, autoTimer = null;
+  let skipping = false, skipTimer = null;  // Skip: avança rápido até clicar de novo, clicar na tela ou o jogo acabar
   let prefs = { cps: 40, dev: false };
 
   try { Object.assign(prefs, JSON.parse(localStorage.getItem(PREF_KEY) || "{}")); } catch (e) {}
@@ -392,7 +393,7 @@
   // ----- lado da TV -----
   function enterHost() {
     hostMode = true;
-    auto = false; updateAutoBtn(); clearTimeout(autoTimer);
+    auto = false; updateAutoBtn(); clearTimeout(autoTimer); stopSkip();
     tvRelease();
     document.body.classList.add("host");
     fitStage();
@@ -941,6 +942,7 @@
 
   function rollback() {
     if (!history.length || busy || hostMode) return;
+    stopSkip();
     stopTyping();
     clearTimeout(autoTimer);
     const h = history.pop();
@@ -985,6 +987,7 @@
 
   function endGame() {
     stopTyping();
+    stopSkip();
     auto = false;
     updateAutoBtn();
     clearTimeout(autoTimer);
@@ -995,6 +998,23 @@
   }
 
   function updateAutoBtn() { $("q-auto").classList.toggle("on", auto); }
+  function updateSkipBtn() { $("q-skip").classList.toggle("on", skipping); }
+  function stopSkip() { skipping = false; clearTimeout(skipTimer); updateSkipBtn(); }
+  function skipTick() {
+    if (!skipping) return;
+    if (hostMode || $("game").hidden) { stopSkip(); return; }
+    // espera pausas, vídeos que não podem ser pulados e janelas abertas
+    if ($("overlay").hidden && $("hostbox").hidden && !busy) {
+      if (typing) advance();  // completa o texto
+      advance();
+    }
+    skipTimer = setTimeout(skipTick, 60);
+  }
+  function toggleSkip() {
+    if (skipping) { stopSkip(); return; }
+    skipping = true; updateSkipBtn();
+    skipTick();
+  }
   function updateBackBtn() { $("q-back").disabled = !history.length; }
   function toggleAuto() {
     auto = !auto;
@@ -1031,7 +1051,7 @@
       "<h2>Preferências</h2>" +
       '<label>Velocidade do texto <input id="pref-cps" type="range" min="10" max="200" step="10" value="' + prefs.cps + '"> <span id="pref-cps-v"></span></label>' +
       '<label><input id="pref-dev" type="checkbox"' + (prefs.dev ? " checked" : "") + "> Modo diretor: mostrar os comentários de direção de arte do script (tecla D)</label>" +
-      "<h3>Atalhos</h3><p>Clique, Espaço ou Enter: avançar · Roda do mouse para cima ou ←: voltar · A: auto · H: histórico · F: tela cheia · Esc: fechar</p>"
+      "<h3>Atalhos</h3><p>Clique, Espaço ou Enter: avançar · Roda do mouse para cima ou ←: voltar · A: auto · S: skip · H: histórico · F: tela cheia · Esc: fechar</p>"
     );
     const r = $("pref-cps"), v = $("pref-cps-v");
     const upd = function () { prefs.cps = +r.value; v.textContent = prefs.cps >= 200 ? "instantâneo" : prefs.cps + " letras/s"; savePrefs(); };
@@ -1056,7 +1076,9 @@
   function wireUI() {
     $("stage").addEventListener("click", function (e) {
       if (e.target.closest("button, #overlay, #hostbox, a, input, label")) return;
-      if (!$("game").hidden) advance();
+      if ($("game").hidden) return;
+      if (skipping) { stopSkip(); return; }  // como no Ren'Py, clicar na tela para o Skip
+      advance();
     });
     $("stage").addEventListener("wheel", function (e) {
       if ($("game").hidden || !$("overlay").hidden) return;
@@ -1075,6 +1097,7 @@
       if (e.key === " " || e.key === "Enter" || e.key === "ArrowRight") { e.preventDefault(); advance(); }
       else if (e.key === "ArrowLeft" || e.key === "PageUp") rollback();
       else if (e.key === "a" || e.key === "A") toggleAuto();
+      else if (e.key === "s" || e.key === "S") toggleSkip();
       else if (e.key === "h" || e.key === "H") showLog();
       else if (e.key === "d" || e.key === "D") { prefs.dev = !prefs.dev; savePrefs(); toast(prefs.dev ? "Modo diretor ligado" : "Modo diretor desligado"); const st = story.steps[pos]; if (st) showNotes(st.partNotes[part]); }
       else if (e.key === "f" || e.key === "F") toggleFS();
@@ -1084,6 +1107,7 @@
     $("q-back").onclick = function () { rollback(); };
     $("q-log").onclick = function () { showLog(); };
     $("q-auto").onclick = function () { toggleAuto(); };
+    $("q-skip").onclick = function () { toggleSkip(); };
     $("q-host").onclick = function () { openHostBox(); };
     $("t-host").onclick = function (ev) { ev.stopPropagation(); openHostBox(); };
     $("host-ok").onclick = submitHost;

@@ -3,11 +3,12 @@
 //
 // Como funciona:
 //   1. Uma "voz" sintética: pulsos de glote (dente de serra suavizado) com a altura subindo
-//      de ~280 Hz até ~900 Hz, tremendo, falhando e caindo no final, mais ar (ruído).
-//   2. Três filtros de formante dão a vogal "Aaa" que vai fechando para "Ooo" no fim.
-//   3. Distorção (tanh) para a garganta rasgada.
+//      de ~200 Hz até ~520 Hz, tremendo, falhando e caindo no final, mais ar (ruído).
+//      (Bem mais agudo que isso a vogal some e soa como "Iii".)
+//   2. Três filtros de formante dão a vogal aberta "Aaa" (F1 alto, F2 perto do F1, F3 fraco).
+//   3. Distorção (tanh) para a garganta rasgada, e um passa-baixa para tirar o chiado agudo.
 //   4. Glitch digital em pedaços de 25 a 90 ms: gagueira (repete o pedaço), bitcrush,
-//      trecho ao contrário, salto de oitava, buraco de silêncio e zumbido digital.
+//      trecho ao contrário, queda de oitava, buraco de silêncio e zumbido digital.
 // O resultado é um AudioBuffer mono. Cada chamada sorteia um grito um pouco diferente;
 // passe uma semente (número) para repetir sempre o mesmo.
 (function () {
@@ -41,10 +42,10 @@
 
   // Altura (Hz) ao longo do grito: ataque subindo, sustentação estrangulada, quebra e queda.
   function pitchAt(t, r) {
-    if (t < 0.18) return lerp(280, 820, Math.pow(t / 0.18, 0.6));
-    if (t < 1.9) return lerp(820, 930, (t - 0.18) / 1.7);
-    if (t < 2.25) return lerp(930, 610, (t - 1.9) / 0.35);
-    return lerp(610, 170, Math.pow((t - 2.25) / 0.75, 0.7));
+    if (t < 0.18) return lerp(200, 470, Math.pow(t / 0.18, 0.6));
+    if (t < 1.9) return lerp(470, 520, (t - 0.18) / 1.7);
+    if (t < 2.25) return lerp(520, 360, (t - 1.9) / 0.35);
+    return lerp(360, 130, Math.pow((t - 2.25) / 0.75, 0.7));
   }
 
   function render(sr, seed) {
@@ -58,6 +59,7 @@
     let crackUntil = -1, crackMul = 1;
     let sobPhase = 0;
     let lp = 0;  // passa-baixa do ruído de ar
+    let tone = 0, hp = 0, hp2 = 0, hp3 = 0;  // passa-baixa depois da distorção
     for (let i = 0; i < n; i++) {
       const t = i / sr;
       // tremor da voz: vibrato irregular + "jitter" sorteado a cada ~15 ms
@@ -67,7 +69,7 @@
       // quebras de voz (a voz "estala" uma oitava acima/abaixo por um instante)
       if (t > 0.4 && i > crackUntil && r() < 2.2 / sr) {
         crackUntil = i + Math.floor(sr * (0.04 + r() * 0.09));
-        crackMul = r() < 0.6 ? 1.9 : 0.55;
+        crackMul = r() < 0.5 ? 1.45 : 0.6;
       }
       const f0 = pitchAt(t, r) * vib * (i < crackUntil ? crackMul : 1);
       phase += f0 / sr;
@@ -80,16 +82,18 @@
       const breath = lerp(0.25, 0.9, (t - 1.8) / 1.0);
       src = src * (1 - breath * 0.5) + lp * breath;
 
-      // vogal: "Aaa" -> "Ooo" no final
+      // vogal "Aaa" o tempo todo, só escurecendo um pouco quando a voz morre
       if ((i & 31) === 0) {
         const v = Math.max(0, Math.min(1, (t - 1.9) / 0.9));
-        F[0].set(lerp(900, 520, v) * (1 + wob), 6);
-        F[1].set(lerp(1450, 900, v), 8);
-        F[2].set(lerp(2900, 2500, v), 10);
+        F[0].set(lerp(950, 760, v) * (1 + wob), 4);
+        F[1].set(lerp(1250, 1100, v), 6);
+        F[2].set(lerp(2650, 2500, v), 8);
       }
       // mais ganho quando a voz desce (com a altura baixa os formantes pegam menos harmônicos)
-      const boost = lerp(1, 4, (t - 1.9) / 0.8);
-      let y = (F[0].run(src) * 1.0 + F[1].run(src) * 0.7 + F[2].run(src) * 0.35) * boost;
+      const boost = lerp(1, 2.5, (t - 1.9) / 0.8);
+      let y = (F[0].run(src) * 1.0 + F[1].run(src) * 0.8 + F[2].run(src) * 0.12) * boost;
+      // passa-alta (~450 Hz) para a fundamental não engolir a vogal
+      hp += (y - hp) * 0.06; y -= hp;
 
       // soluço de agonia: o volume pulsa de forma irregular depois do ataque
       sobPhase += (7 + 4 * Math.sin(t * 1.3)) / sr;
@@ -103,7 +107,12 @@
 
       // distorção (garganta rasgando), mais forte no ápice
       const drive = 2.5 + 4 * Math.sin(Math.PI * Math.min(1, t / 2.2));
-      out[i] = Math.tanh(y * drive) * env * sob;
+      const d = Math.tanh(y * drive);
+      tone += (d - tone) * 0.4;  // passa-baixa (~3,5 kHz a 44,1 kHz)
+      // passa-alta depois da distorção também (ela recria a fundamental)
+      hp2 += (tone - hp2) * 0.07; const h1 = tone - hp2;
+      hp3 += (h1 - hp3) * 0.07;
+      out[i] = (h1 - hp3) * env * sob;
     }
 
     // ---- 4: glitch em pedaços ----
@@ -136,8 +145,8 @@
           // ao contrário
           for (let k = i; k < end; k++) res[k] = out[end - 1 - (k - i)];
         } else if (kind === 3) {
-          // salto de oitava (lê o dobro mais rápido)
-          for (let k = i; k < end; k++) { const j = i + (k - i) * 2; res[k] = j < n ? out[j] : 0; }
+          // queda de oitava (lê na metade da velocidade; para cima viraria "Iii")
+          for (let k = i; k < end; k++) res[k] = out[i + ((k - i) >> 1)];
         } else if (kind === 4) {
           // buraco curto: corta o som com um estalinho
           const gap = i + Math.floor(sr * (0.01 + r() * 0.025));

@@ -8,7 +8,7 @@
 
   // ---------- Parser ----------
   const SFX = {
-    grito: function (ctx) { if (window.GritoGlitch) window.GritoGlitch.play(ctx, { volume: 0.8 }); }
+    grito: function (ctx) { if (window.GritoGlitch) window.GritoGlitch.play(ctx, { volume: 1 }); }
   };
 
   function parseString(src, pos) {

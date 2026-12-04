@@ -418,41 +418,41 @@ label start:
     i "E portanto."
     i "Você conhecerá a morte."
     hide ishtar
-    # Flashes do Big Boom (0,1 s cada, 0,05 s de tela vazia entre eles), intercalados: Big Boom > outra > Big Boom > outra...
+    # Flashes do Big Boom (0,2 s cada, 0,05 s de tela vazia entre eles), intercalados: Big Boom > outra > Big Boom > outra...
     show bigboom
-    pause 0.1
+    pause 0.2
     hide bigboom
     pause 0.05
     show flash_brumadinho
-    pause 0.1
+    pause 0.2
     hide flash_brumadinho
     pause 0.05
     show bigboom
-    pause 0.1
+    pause 0.2
     hide bigboom
     pause 0.05
     show flash_motherbomb
-    pause 0.1
+    pause 0.2
     hide flash_motherbomb
     pause 0.05
     show bigboom
-    pause 0.1
+    pause 0.2
     hide bigboom
     pause 0.05
     show flash_nagasaki
-    pause 0.1
+    pause 0.2
     hide flash_nagasaki
     pause 0.05
     show bigboom
-    pause 0.1
+    pause 0.2
     hide bigboom
     pause 0.05
     show flash_fogueira
-    pause 0.1
+    pause 0.2
     hide flash_fogueira
     pause 0.05
     show bigboom
-    pause 0.1
+    pause 0.2
     hide bigboom
     pause 0.05
     # 3 CGS. Ishtar rindo, Touro dos Céus modo épico, luta épica

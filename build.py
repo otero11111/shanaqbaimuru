@@ -10,5 +10,7 @@ html = (here / "template.html").read_text(encoding="utf-8").replace("%%SCRIPT%%"
 # versão no nome do engine.js para o celular não usar uma cópia velha guardada em cache
 ver = hashlib.sha1((here / "engine.js").read_bytes()).hexdigest()[:8]
 html = html.replace('src="engine.js"', 'src="engine.js?v=' + ver + '"')
+gver = hashlib.sha1((here / "grito.js").read_bytes()).hexdigest()[:8]
+html = html.replace('src="grito.js"', 'src="grito.js?v=' + gver + '"')
 (here / "index.html").write_text(html, encoding="utf-8")
 print("index.html atualizado.")

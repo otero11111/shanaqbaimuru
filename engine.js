@@ -7,6 +7,10 @@
   "use strict";
 
   // ---------- Parser ----------
+  const SFX = {
+    grito: function (ctx) { if (window.GritoGlitch) window.GritoGlitch.play(ctx, { volume: 0.8 }); }
+  };
+
   function parseString(src, pos) {
     // src[pos] é a aspa de abertura (" ou ')
     const q = src[pos];
@@ -137,6 +141,10 @@
       }
       m = line.match(/^pause\s+([\d.]+)\s*$/);
       if (m) { ops.push({ type: "pause", secs: parseFloat(m[1]), notes: notes, line: lineNo }); return; }
+
+      // play sound grito   (efeitos sintetizados na hora; ver SFX no engine.js)
+      m = line.match(/^play\s+sound\s+["']?([A-Za-z_][A-Za-z0-9_]*)["']?\s*$/);
+      if (m && SFX[m[1]]) { ops.push({ type: "sfx", name: m[1], notes: notes, line: lineNo }); return; }
 
       if (/^(with|play|stop|pause|window|queue|voice)\b/.test(line)) {
         ops.push({ type: "ignored", raw: line, notes: notes, line: lineNo });
@@ -540,6 +548,14 @@
     } catch (e) {}
   }
 
+  // Efeitos sonoros do roteiro (play sound NOME). Cada um é uma função que toca o som.
+  //   grito: grito de agonia com glitch, 3 s (grito.js). Cada vez sai um pouco diferente.
+  function playSfx(name) {
+    unlockAudio();
+    if (!audioCtx || !SFX[name]) return;
+    try { SFX[name](audioCtx); } catch (e) { console.warn("som " + name + ":", e); }
+  }
+
   // Música: começa do início (sem repetir) toda vez que aparece a fala
   // "Proclamarei ao mundo os feitos de Gilgamesh." (são três no roteiro).
   // O arquivo já começa nos 40 s do vídeo original.
@@ -747,6 +763,7 @@
       else if (st.type === "screen") setScreen(st.what, st.on);
       else if (st.type === "portrait") applyPortraits(portraitsAt(pos));
       else if (st.type === "return") { pos = story.steps.length; break; }
+      else if (st.type === "sfx") { if (!skipping) playSfx(st.name); }
       else if (st.type === "pause") {
         pos++;
         busy = true;

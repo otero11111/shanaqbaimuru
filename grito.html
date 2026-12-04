@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grito com glitch: teste</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0b0000; color: #f3dede; font-family: system-ui, sans-serif; }
+  main { max-width: 560px; margin: 0 auto; padding: 32px 20px; }
+  h1 { color: #ff2a2a; letter-spacing: .08em; text-transform: uppercase; font-size: 22px; }
+  p { line-height: 1.5; color: #d8b5b5; }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; margin: 20px 0; }
+  button, a.btn { background: #b30000; color: #fff; border: 0; padding: 14px 20px; font-size: 16px; cursor: pointer;
+    text-decoration: none; font-family: inherit; }
+  button:hover, a.btn:hover { background: #ff1f1f; }
+  button.sec, a.btn.sec { background: #2a0606; border: 1px solid #b30000; }
+  canvas { width: 100%; height: 140px; background: #150202; display: block; }
+  code { background: #2a0606; padding: 2px 6px; }
+  label { display: block; margin: 10px 0; }
+  input[type=range] { width: 100%; accent-color: #ff2a2a; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Grito de agonia · glitch</h1>
+  <p>Som sintetizado no navegador (3 s, sem arquivo de áudio). Cada grito novo sai um pouco diferente.
+     No roteiro, escreva <code>play sound grito</code> numa linha antes da fala em que ele deve tocar.</p>
+  <canvas id="wave" width="1040" height="280"></canvas>
+  <label>Volume <input id="vol" type="range" min="0" max="1" step="0.05" value="0.8"></label>
+  <div class="row">
+    <button id="play">▶ Gritar</button>
+    <button id="again" class="sec">↻ Outro grito</button>
+    <a id="dl" class="btn sec" download="grito.wav" href="#">⬇ Baixar .wav</a>
+  </div>
+  <p id="seed"></p>
+</main>
+<script src="grito.js"></script>
+<script>
+(function () {
+  let ctx = null, buf = null, seed = 0, cur = null;
+  function ensure() {
+    if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+    if (ctx.state === "suspended") ctx.resume();
+  }
+  function newScream() {
+    seed = (Math.random() * 4294967296) >>> 0;
+    const sr = ctx ? ctx.sampleRate : 44100;
+    const data = GritoGlitch.render(sr, seed);
+    if (ctx) { buf = ctx.createBuffer(1, data.length, sr); buf.getChannelData(0).set(data); }
+    draw(data); wav(data, sr);
+    document.getElementById("seed").textContent = "Semente deste grito: " + seed;
+    return data;
+  }
+  function play() {
+    ensure();
+    if (!buf) newScream();
+    if (cur) try { cur.stop(); } catch (e) {}
+    cur = GritoGlitch.play(ctx, { buffer: buf, volume: +document.getElementById("vol").value });
+  }
+  function draw(d) {
+    const c = document.getElementById("wave"), g = c.getContext("2d"), W = c.width, H = c.height;
+    g.clearRect(0, 0, W, H); g.fillStyle = "#ff2a2a";
+    const step = Math.floor(d.length / W);
+    for (let x = 0; x < W; x++) {
+      let mn = 0, mx = 0;
+      for (let i = x * step; i < (x + 1) * step; i++) { if (d[i] < mn) mn = d[i]; if (d[i] > mx) mx = d[i]; }
+      g.fillRect(x, H / 2 - mx * H / 2, 1, Math.max(1, (mx - mn) * H / 2));
+    }
+  }
+  let url = null;
+  function wav(d, sr) {
+    const b = new DataView(new ArrayBuffer(44 + d.length * 2));
+    const w = function (o, s) { for (let i = 0; i < s.length; i++) b.setUint8(o + i, s.charCodeAt(i)); };
+    w(0, "RIFF"); b.setUint32(4, 36 + d.length * 2, true); w(8, "WAVEfmt ");
+    b.setUint32(16, 16, true); b.setUint16(20, 1, true); b.setUint16(22, 1, true);
+    b.setUint32(24, sr, true); b.setUint32(28, sr * 2, true); b.setUint16(32, 2, true); b.setUint16(34, 16, true);
+    w(36, "data"); b.setUint32(40, d.length * 2, true);
+    for (let i = 0; i < d.length; i++) b.setInt16(44 + i * 2, Math.max(-1, Math.min(1, d[i])) * 32767, true);
+    if (url) URL.revokeObjectURL(url);
+    url = URL.createObjectURL(new Blob([b], { type: "audio/wav" }));
+    document.getElementById("dl").href = url;
+  }
+  document.getElementById("play").onclick = play;
+  document.getElementById("again").onclick = function () { ensure(); newScream(); play(); };
+  newScream();
+})();
+</script>
+</body>
+</html>

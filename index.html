@@ -31,6 +31,9 @@
      Para subir/descer todos: bottom do "img.sprite". */
   #sprites { position: absolute; left: 48.4px; top: 40px; width: 1823.2px; height: 1004px; clip-path: inset(0 -8.4px); pointer-events: none; }
   #sprites img.sprite { position: absolute; bottom: -182.6px; left: 50%; width: auto; transform: translateX(-50%); }
+  /* show screen escuro: tela inteira preta com fade, por cima de tudo do jogo (não bloqueia o clique) */
+  #escuro { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; transition: opacity .8s ease; z-index: 5; }
+  #stage.escuro #escuro { opacity: 1; }
   /* Vídeos: tela inteira, sem a moldura da cena, atrás da caixa de texto */
   #video { position: absolute; inset: 0; pointer-events: none; display: none; background: #000; }
   #stage.movie #video { display: block; }
@@ -204,6 +207,8 @@
       </div>
     </div>
   </div>
+
+  <div id="escuro"></div>
 
   <div id="title" class="screen" hidden>
     <p id="start-text">Clique para iniciar</p>
@@ -657,8 +662,12 @@ label start:
     g "Sinto muito, mas terei de te rejeitar."
     g "Se eu lhe aceitar, acabarei como Dumuzi, teu amante da juventude, condenado a chorar ano após ano."
     g "Ou como o pássaro Allallu, cuja asa quebraste, deixando-o na floresta para lamentar eternamente."
-    g "Ou como o poderoso leão, que..."
+    g "Ou como o poderoso leão, que...{nw}"
     #Uma pausa aqui
+    # Depois da fala inteira, a tela escurece; no próximo clique o preto some.
+    show screen escuro
+    pause
+    hide screen escuro
     g "Ou como Ishullanu, que foi transformado em anão simplesmente por rejeitar teu leito."
     g "Não serei mais um nome entre seus amantes desgraçados."
     "E, como tal, a deusa do amor foi rejeitada pela primeira vez em sua vida."
@@ -869,7 +878,7 @@ label start:
 
 </script>
 <script src="grito.js?v=7c78badd"></script>
-<script src="engine.js?v=c1813dc1"></script>
+<script src="engine.js?v=58f16ac4"></script>
 <script type="module" src="firebase.js"></script>
 </body>
 </html>

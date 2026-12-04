@@ -31,6 +31,9 @@
      Para subir/descer todos: bottom do "img.sprite". */
   #sprites { position: absolute; left: 48.4px; top: 40px; width: 1823.2px; height: 1004px; clip-path: inset(0 -8.4px); pointer-events: none; }
   #sprites img.sprite { position: absolute; bottom: -182.6px; left: 50%; width: auto; transform: translateX(-50%); }
+  /* show screen escuro: tela inteira preta com fade, por cima de tudo do jogo (não bloqueia o clique) */
+  #escuro { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; transition: opacity .8s ease; z-index: 5; }
+  #stage.escuro #escuro { opacity: 1; }
   /* Vídeos: tela inteira, sem a moldura da cena, atrás da caixa de texto */
   #video { position: absolute; inset: 0; pointer-events: none; display: none; background: #000; }
   #stage.movie #video { display: block; }
@@ -204,6 +207,8 @@
       </div>
     </div>
   </div>
+
+  <div id="escuro"></div>
 
   <div id="title" class="screen" hidden>
     <p id="start-text">Clique para iniciar</p>

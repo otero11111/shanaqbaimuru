@@ -408,8 +408,12 @@ label start:
     g "Sinto muito, mas terei de te rejeitar."
     g "Se eu lhe aceitar, acabarei como Dumuzi, teu amante da juventude, condenado a chorar ano após ano."
     g "Ou como o pássaro Allallu, cuja asa quebraste, deixando-o na floresta para lamentar eternamente."
-    g "Ou como o poderoso leão, que..."
+    g "Ou como o poderoso leão, que...{nw}"
     #Uma pausa aqui
+    # Depois da fala inteira, a tela escurece; no próximo clique o preto some.
+    show screen escuro
+    pause
+    hide screen escuro
     g "Ou como Ishullanu, que foi transformado em anão simplesmente por rejeitar teu leito."
     g "Não serei mais um nome entre seus amantes desgraçados."
     "E, como tal, a deusa do amor foi rejeitada pela primeira vez em sua vida."

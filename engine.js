@@ -604,6 +604,7 @@
   let movieToken = 0;
   let movieGate = null;  // null | "playing" (esperando terminar) | "click" (esperando clique para o próximo)
   let movieNext = null;
+  let movieFinish = null;  // termina o vídeo atual na hora (só o Skip usa)
   function movieClick() {
     // devolve true se o clique foi usado pelo vídeo (e então não avança o texto)
     if (movieGate === "playing") return true;
@@ -617,7 +618,7 @@
     const isBg = !!mv && name.indexOf("bg ") === 0;
     const box = isBg ? $("bg") : $("video");
     const token = ++movieToken;
-    movieGate = null; movieNext = null;
+    movieGate = null; movieNext = null; movieFinish = null;
     $("video").innerHTML = "";
     $("bg").querySelectorAll("video").forEach(function (x) { x.remove(); });
     $("stage").classList.toggle("movie", !!mv && !isBg);
@@ -634,12 +635,19 @@
       const p = v.play();
       if (p && p.catch) p.catch(function () {});
     };
-    v.addEventListener("ended", function () {
+    const onEnded = function () {
       if (token !== movieToken) return;
       if (i < mv.files.length - 1) { i++; movieGate = "click"; movieNext = next; }
       else movieGate = null;
       scheduleAuto();
-    });
+    };
+    v.addEventListener("ended", onEnded);
+    movieFinish = function () {
+      if (token !== movieToken || movieGate !== "playing") return;
+      v.pause();
+      if (isFinite(v.duration)) v.currentTime = v.duration;  // fica no último quadro
+      onEnded();
+    };
     box.appendChild(v);
     next();
   }
@@ -1003,7 +1011,9 @@
   function skipTick() {
     if (!skipping) return;
     if (hostMode || $("game").hidden) { stopSkip(); return; }
-    // espera pausas, vídeos que não podem ser pulados e janelas abertas
+    // o Skip é o único jeito de pular um vídeo que não pode ser pulado (ex.: o Barrinho)
+    if (movieGate === "playing" && movieFinish) movieFinish();
+    // espera pausas e janelas abertas
     if ($("overlay").hidden && $("hostbox").hidden && !busy) {
       if (typing) advance();  // completa o texto
       advance();

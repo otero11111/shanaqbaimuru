@@ -8,7 +8,7 @@
 
   // ---------- Parser ----------
   const SFX = {
-    grito: function (ctx) { if (window.GritoGlitch) window.GritoGlitch.play(ctx, { volume: 1 }); }
+    grito: function (ctx, out) { if (window.GritoGlitch) window.GritoGlitch.play(ctx, { volume: 2, destination: out }); }
   };
 
   function parseString(src, pos) {
@@ -522,13 +522,23 @@
   // Gerado na hora com Web Audio (um estalo curto de ruído filtrado), sem arquivo de áudio.
   // Navegadores só liberam o som depois de um toque/clique, por isso unlockAudio()
   // é chamado nos primeiros toques.
-  let audioCtx = null, clickBuf = null;
+  // Todos os sons gerados passam por um limitador (sfxOut) antes da saída: assim
+  // dá para tocar com o dobro do volume sem estourar/distorcer nos picos.
+  let audioCtx = null, clickBuf = null, sfxOut = null;
+  function makeLimiter(ctx) {
+    const c = ctx.createDynamicsCompressor();
+    c.threshold.value = -3; c.knee.value = 0; c.ratio.value = 20;
+    c.attack.value = 0.002; c.release.value = 0.1;
+    c.connect(ctx.destination);
+    return c;
+  }
   function unlockAudio() {
     try {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
       if (!audioCtx) {
         audioCtx = new AC();
+        sfxOut = makeLimiter(audioCtx);
         const len = Math.floor(audioCtx.sampleRate * 0.03);
         clickBuf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
         const d = clickBuf.getChannelData(0);
@@ -545,8 +555,8 @@
       const f = audioCtx.createBiquadFilter();
       f.type = "bandpass"; f.frequency.value = 2200; f.Q.value = 1.2;
       const g = audioCtx.createGain();
-      g.gain.value = 0.35;
-      src.connect(f); f.connect(g); g.connect(audioCtx.destination);
+      g.gain.value = 0.7;
+      src.connect(f); f.connect(g); g.connect(sfxOut);
       src.start();
     } catch (e) {}
   }
@@ -556,7 +566,7 @@
   function playSfx(name) {
     unlockAudio();
     if (!audioCtx || !SFX[name]) return;
-    try { SFX[name](audioCtx); } catch (e) { console.warn("som " + name + ":", e); }
+    try { SFX[name](audioCtx, sfxOut); } catch (e) { console.warn("som " + name + ":", e); }
   }
 
   // Música: começa do início (sem repetir) toda vez que aparece a fala
@@ -578,7 +588,7 @@
   function tryPlay(m) {
     try {
       m.loop = false;
-      m.volume = 0.8;
+      m.volume = 1; // o tema.mp3 já tem o ganho aplicado (o dobro do antigo volume 0.8)
       const p = m.play();
       if (p && p.then) p.then(function () { musicBlocked = false; }, function (e) {
         musicBlocked = true;

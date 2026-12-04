@@ -35,7 +35,8 @@
     const colors = {};     // define cor_TAG = "#cor": cor de fundo da janela do retrato
     const crops = {};      // define recorte_TAG = "x y largura altura": parte da imagem que aparece na janela
     const movies = {};       // image NOME = Movie(play=[...]): vídeos que ocupam a tela inteira
-    let spriteScale = 0.565;  // define escala_sprites = "0.565": tamanho dos sprites de personagem (1 = tamanho do arquivo)
+    let spriteScale = 0.565;
+    const spriteRaise = {};  // define escala_sprites = "0.565": tamanho dos sprites de personagem (1 = tamanho do arquivo)
     let portraitScale = 0.5;  // define escala_retratos = "0.5": tamanho da imagem na tela (1 = tamanho do arquivo)
     const portraitOrder = [];
     const ops = [];
@@ -72,6 +73,9 @@
         else errors.push("Linha " + lineNo + ": recorte precisa de 4 números: \"x y largura altura\".");
         return;
       }
+      // define subir_ishtar = "260": sobe os sprites desse personagem (pixels da tela). Para desenhos cortados embaixo.
+      m = line.match(/^define\s+subir_(\w+)\s*=\s*["']?(-?[\d.]+)/);
+      if (m) { spriteRaise[m[1]] = parseFloat(m[2]) || 0; return; }
       m = line.match(/^define\s+escala_sprites\s*=\s*["']?([\d.]+)/);
       if (m) { spriteScale = parseFloat(m[1]) || 0.565; return; }
       m = line.match(/^define\s+escala_retratos\s*=\s*["']?([\d.]+)/);
@@ -198,7 +202,7 @@
       const first = Object.keys(images).filter(function (n) { return n.indexOf(tag + " ") === 0; })[0];
       return { tag: tag, color: colors[tag] || "#777", crop: crops[tag] || null, scale: portraitScale, expr: first ? first.slice(tag.length + 1) : null };
     });
-    return { characters: characters, images: images, portraits: portraits, movies: movies, spriteScale: spriteScale, steps: steps, errors: errors, hasStart: "start" in labels };
+    return { characters: characters, images: images, portraits: portraits, movies: movies, spriteScale: spriteScale, spriteRaise: spriteRaise, steps: steps, errors: errors, hasStart: "start" in labels };
   }
 
   // ---------- Texto do Ren'Py -> HTML ----------
@@ -674,6 +678,7 @@
       img.className = "sprite";
       // Todos os sprites usam a mesma escala por pixel do arquivo, então a proporção entre os
       // personagens é a dos desenhos (o Enkidu é mais alto que a Shamhat). Pés na mesma linha.
+      if (story.spriteRaise[tagOf(name)]) img.style.bottom = "calc(-182.6px + " + story.spriteRaise[tagOf(name)] + "px)";
       const fit = function () { img.style.height = (img.naturalHeight * story.spriteScale) + "px"; img.style.visibility = ""; };
       if (img.complete && img.naturalHeight) fit();
       else { img.style.visibility = "hidden"; img.onload = fit; }

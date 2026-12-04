@@ -297,6 +297,11 @@ image crianca true = "images/sprites/crianca_true.png"
 # Tamanho dos sprites na tela (1 = tamanho do arquivo). É o mesmo para todos, então a
 # diferença de altura entre os personagens vem dos próprios desenhos.
 define escala_sprites = "0.565"
+# A foto da Ishtar é cortada nas coxas, então ela sobe (em pixels da tela) para ficar na altura dos outros.
+define subir_ishtar = "260"
+image ishtar neutral = "images/sprites/ishtar_neutral.png"
+image ishtar serious = "images/sprites/ishtar_serious.png"
+image ishtar threatening = "images/sprites/ishtar_threatening.png"
 image shamhat happy = "images/sprites/shamhat_happy.png"
 image shamhat talking = "images/sprites/shamhat_talking.png"
 image shamhat staring = "images/sprites/shamhat_staring.png"
@@ -633,10 +638,13 @@ label start:
     hide crianca
     # Floresta de Cedros, Humbaba, Ishtar (Pessoa de verdade) esticando a mão pra Gilgamesh
     "E a morte de uma besta divina é o bastante para atrair a atenção dos deuses."
+    show ishtar neutral at center
     "Em particular, da pior deusa que poderia aparecer."
     #Ishtar modo foda. Sprite dela é 1 foto de gente de verdade.
+    show ishtar serious
     i "Oh, Gilgamesh, rei e conquistador do brilho terrível, touro selvagem que pilha a montanha, que atravessa o mar, louvado seja;"
     "Mas, infelizmente, o homem em sua frente era sábio, viu coisas misteriosas e conhecia segredos."
+    show ishtar neutral
     g "Sinto muito, mas terei de te rejeitar."
     g "Se eu lhe aceitar, acabarei como Dumuzi, teu amante da juventude, condenado a chorar ano após ano."
     g "Ou como o pássaro Allallu, cuja asa quebraste, deixando-o na floresta para lamentar eternamente."
@@ -647,8 +655,10 @@ label start:
     "E, como tal, a deusa do amor foi rejeitada pela primeira vez em sua vida."
     i "Entendo."
     i "Essa é sua escolha."
+    show ishtar threatening
     i "E portanto."
     i "Você conhecerá a morte."
+    hide ishtar
     # Flashes do Big Boom (0,1 s cada).
     show bigboom
     pause 0.1
@@ -830,7 +840,7 @@ label start:
     return
 
 </script>
-<script src="engine.js?v=ab68d71f"></script>
+<script src="engine.js?v=cbf934cd"></script>
 <script type="module" src="firebase.js"></script>
 </body>
 </html>

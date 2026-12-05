@@ -410,9 +410,9 @@ label start:
     g "Ou como o pássaro Allallu, cuja asa quebraste, deixando-o na floresta para lamentar eternamente."
     g "Ou como o poderoso leão, que...{nw}"
     #Uma pausa aqui
-    # Depois da fala inteira, a tela escurece por 1,5 s e o preto some sozinho.
+    # Depois da fala inteira, a tela escurece por 1,2 s e o preto some sozinho.
     show screen escuro
-    pause 1.5
+    pause 1.2
     hide screen escuro
     g "Ou como Ishullanu, que foi transformado em anão simplesmente por rejeitar teu leito."
     g "Não serei mais um nome entre seus amantes desgraçados."

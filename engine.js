@@ -975,7 +975,7 @@
   function isSprite(name) { return story.images[name].indexOf("sprites/") >= 0; }
   function findTag(name) { return document.querySelectorAll('#fg img[data-tag="' + tagOf(name) + '"], #sprites img[data-tag="' + tagOf(name) + '"]'); }
   function clearImages() { $("fg").innerHTML = ""; $("sprites").innerHTML = ""; }
-  function showImage(name, at) {
+  function showImage(name, at, instant) {
     const old = findTag(name)[0] || null;
     const url = imgURL(name);
     if (!url) return;
@@ -996,6 +996,15 @@
       else { img.style.visibility = "hidden"; img.onload = fit; }
       // sem "at", fica onde estava (ou no centro)
       img.dataset.at = at || (old && old.dataset.at) || "center";
+      // mudou de lugar (ex.: show enkidu base at right): desliza da posição antiga até a nova
+      if (!instant && old && old.dataset.at && old.dataset.at !== img.dataset.at) {
+        const to = img.dataset.at;
+        img.dataset.at = old.dataset.at;
+        requestAnimationFrame(function () { requestAnimationFrame(function () {
+          img.style.transition = "left .6s ease-in-out";
+          img.dataset.at = to;
+        }); });
+      }
     }
     if (old && old.parentNode === layer) layer.replaceChild(img, old);
     else { if (old) old.remove(); layer.appendChild(img); }
@@ -1010,7 +1019,7 @@
     while (k >= 0 && story.steps[k].type !== "scene") k--;
     for (k = k + 1; k < p; k++) {
       const st = story.steps[k];
-      if (st.type === "show") showImage(st.what, st.at);
+      if (st.type === "show") showImage(st.what, st.at, true);
       else if (st.type === "hide") hideImage(st.what);
     }
   }

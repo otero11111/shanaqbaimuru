@@ -424,6 +424,8 @@ label start:
     i "Você conhecerá a morte."
     hide ishtar
     # Flashes do Big Boom (0,2 s cada, 0,05 s de tela vazia entre eles), intercalados: Big Boom > outra > Big Boom > outra...
+    # Som de glitch durante o flicker inteiro
+    play sound "audio/glitch.mp3"
     show bigboom
     pause 0.2
     hide bigboom
@@ -460,6 +462,7 @@ label start:
     pause 0.2
     hide bigboom
     pause 0.05
+    stop sound fadeout 0.2
     # 3 CGS. Ishtar rindo, Touro dos Céus modo épico, luta épica
     show adulto
     show crianca

@@ -431,18 +431,22 @@
     // os fundos crescem até cobrir a tela inteira (sem faixas pretas).
     const rot = isTouch && vh > vw, sw = rot ? vh : vw, sh = rot ? vw : vh;
     const k0 = Math.min(sw / 1920, sh / 1080);
-    $("stage").style.setProperty("--ex", Math.max(0, (sw / k0 - 1920) / 2 + 1).toFixed(1) + "px");
-    $("stage").style.setProperty("--ey", Math.max(0, (sh / k0 - 1080) / 2 + 1).toFixed(1) + "px");
+    // Modo Host: largura e altura do palco em % do tamanho normal (ajustadas pelo Modo Controle).
+    // Fora do 100% × 100% os fundos não crescem até a borda: o que sobra da tela fica preto.
+    const sz = hostMode ? hostSize : { w: 1, h: 1 }, custom = sz.w !== 1 || sz.h !== 1;
+    $("stage").style.setProperty("--ex", custom ? "0px" : Math.max(0, (sw / k0 - 1920) / 2 + 1).toFixed(1) + "px");
+    $("stage").style.setProperty("--ey", custom ? "0px" : Math.max(0, (sh / k0 - 1080) / 2 + 1).toFixed(1) + "px");
+    const scl = function (s) { return custom ? "scale(" + (s * sz.w).toFixed(5) + ", " + (s * sz.h).toFixed(5) + ")" : "scale(" + s + ")"; };
     if (isTouch && vh > vw) { const k = Math.min(vh / 1920, vw / 1080); layoutUI(vh / k, k); }
     else { const k = Math.min(vw / 1920, vh / 1080); layoutUI(vw / k, k); }
     // No celular em pé (ex.: iPhone, que não deixa travar a orientação),
     // o próprio jogo é girado 90° para ficar sempre na horizontal.
     if (isTouch && vh > vw) {
       const s = Math.min(vh / 1920, vw / 1080);
-      $("stage").style.transform = "translate(-50%, -50%) rotate(90deg) scale(" + s + ")";
+      $("stage").style.transform = "translate(-50%, -50%) rotate(90deg) " + scl(s);
     } else {
       const s = Math.min(vw / 1920, vh / 1080);
-      $("stage").style.transform = "translate(-50%, -50%) scale(" + s + ")";
+      $("stage").style.transform = "translate(-50%, -50%) " + scl(s);
     }
   }
 
@@ -495,6 +499,18 @@
     return id;
   })();
   let hostMode = false, tvCtrl = false, tvBeat = 0, tvUnsub = null, tvLast = null, hostRetry = 0;
+  // Ajustes de exibição da TV, vindos do Modo Controle (tv/display): tamanho e volume.
+  const DISPLAY_KEY = "gilgamesh-host-display";
+  let hostSize = { w: 1, h: 1 }, displayUnsub = null;
+  function pct(v, lo, hi) { v = Number(v); return isFinite(v) ? Math.min(hi, Math.max(lo, Math.round(v))) : 100; }
+  function applyDisplay(d) {
+    if (!d) d = {};
+    const w = pct(d.w == null ? 100 : d.w, 10, 200) / 100, h = pct(d.h == null ? 100 : d.h, 10, 200) / 100;
+    const vol = pct(d.vol == null ? 100 : d.vol, 0, 100) / 100;
+    if (w !== hostSize.w || h !== hostSize.h) { hostSize = { w: w, h: h }; fitStage(); }
+    setMasterVolume(vol);
+    try { localStorage.setItem(DISPLAY_KEY, JSON.stringify({ w: w * 100, h: h * 100, vol: vol * 100 })); } catch (e) {}
+  }
 
   function withFB(cb) {
     if (window.gilFirebase) { cb(window.gilFirebase); return; }
@@ -525,6 +541,8 @@
     auto = false; updateAutoBtn(); clearTimeout(autoTimer); stopSkip();
     tvRelease();
     document.body.classList.add("host");
+    // último ajuste conhecido, para valer mesmo antes (ou sem) a conexão com o Firebase
+    try { applyDisplay(JSON.parse(localStorage.getItem(DISPLAY_KEY) || "null")); } catch (e) {}
     fitStage();
     $("host-badge").hidden = false;
     showWaiting();
@@ -538,6 +556,8 @@
       }, BEAT_MS);
       if (tvUnsub) tvUnsub();
       tvUnsub = fb.watchTV(function (st) { tvLast = st; hostApply(st); }, tvErr);
+      if (displayUnsub) displayUnsub();
+      displayUnsub = fb.watchDisplay(function (d) { if (hostMode && d) applyDisplay(d); }, tvErr);
     });
   }
   function exitHost() {
@@ -643,13 +663,27 @@
   // é chamado nos primeiros toques.
   // Todos os sons gerados passam por um limitador (sfxOut) antes da saída: assim
   // dá para tocar com o dobro do volume sem estourar/distorcer nos picos.
-  let audioCtx = null, clickBuf = null, sfxOut = null;
-  function makeLimiter(ctx) {
+  let audioCtx = null, clickBuf = null, sfxOut = null, masterOut = null;
+  function makeLimiter(ctx, out) {
     const c = ctx.createDynamicsCompressor();
     c.threshold.value = -3; c.knee.value = 0; c.ratio.value = 20;
     c.attack.value = 0.002; c.release.value = 0.1;
-    c.connect(ctx.destination);
+    c.connect(out || ctx.destination);
     return c;
+  }
+
+  // Volume geral (0 a 1). Só muda no modo Host, pelo Modo Controle (controle/).
+  // Os <audio> guardam o volume "do roteiro" em a._v; o que toca de fato é a._v × masterVol.
+  // Os sons de Web Audio passam todos pelo nó masterOut.
+  let masterVol = 1;
+  function setVol(a, v) { a._v = v; a.volume = Math.min(1, Math.max(0, v * masterVol)); }
+  function getVol(a) { return a._v == null ? a.volume : a._v; }
+  function setMasterVolume(v) {
+    v = Math.min(1, Math.max(0, v));
+    if (v === masterVol) return;
+    masterVol = v;
+    [$("music")].concat(bgmEls || [$("bgm")]).forEach(function (a) { if (a) setVol(a, getVol(a)); });
+    if (masterOut) { try { masterOut.gain.setTargetAtTime(v, audioCtx.currentTime, 0.03); } catch (e) { masterOut.gain.value = v; } }
   }
   function unlockAudio() {
     try {
@@ -657,7 +691,10 @@
       if (!AC) return;
       if (!audioCtx) {
         audioCtx = new AC();
-        sfxOut = makeLimiter(audioCtx);
+        masterOut = audioCtx.createGain();
+        masterOut.gain.value = masterVol;
+        masterOut.connect(audioCtx.destination);
+        sfxOut = makeLimiter(audioCtx, masterOut);
         if (story) preloadSounds();
         const len = Math.floor(audioCtx.sampleRate * 0.03);
         clickBuf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
@@ -717,7 +754,7 @@
       const src = audioCtx.createBufferSource();
       src.buffer = buf;
       const g = audioCtx.createGain();
-      src.connect(g); g.connect(audioCtx.destination);
+      src.connect(g); g.connect(masterOut || audioCtx.destination);
       src.start();
       token.src = src; token.gain = g;
     });
@@ -750,15 +787,15 @@
   function fadeAudio(a, to, secs) {
     clearInterval(a._fade); a._fade = 0;
     if (!secs || (to === 0 && a.paused)) {
-      a.volume = to;
+      setVol(a, to);
       if (to === 0) { try { a.pause(); } catch (e) {} }
       return;
     }
-    const from = a.volume, steps = Math.max(1, Math.round(secs * 20));
+    const from = getVol(a), steps = Math.max(1, Math.round(secs * 20));
     let i = 0;
     a._fade = setInterval(function () {
       i++;
-      a.volume = Math.min(1, Math.max(0, from + (to - from) * i / steps));
+      setVol(a, Math.min(1, Math.max(0, from + (to - from) * i / steps)));
       if (i >= steps) {
         clearInterval(a._fade); a._fade = 0;
         if (to === 0) { try { a.pause(); } catch (e) {} }
@@ -779,7 +816,7 @@
     try {
       m.loop = false;
       // o tema.mp3 já tem o ganho aplicado (o dobro do antigo volume 0.8)
-      if (fadeIn) { m.volume = 0; fadeAudio(m, 1, XFADE); } else fadeAudio(m, 1, 0);
+      if (fadeIn) { setVol(m, 0); fadeAudio(m, 1, XFADE); } else fadeAudio(m, 1, 0);
       const p = m.play();
       if (p && p.then) p.then(function () { musicBlocked = false; }, function (e) {
         musicBlocked = true;
@@ -856,11 +893,11 @@
     a.loop = true;
     if (delay > 0) {
       // silêncio de N s antes da nova trilha (o texto segue normalmente)
-      a.volume = 1;
+      setVol(a, 1);
       bgmDelayTimer = setTimeout(function () { bgmDelayTimer = 0; if (bgmFile === file) startBgmEl(a); }, delay * 1000);
       return;
     }
-    if (fi && (temaOn || prevOn || bgmFadingOut())) { a.volume = 0; fadeAudio(a, 1, fi); } else a.volume = 1;
+    if (fi && (temaOn || prevOn || bgmFadingOut())) { setVol(a, 0); fadeAudio(a, 1, fi); } else setVol(a, 1);
     startBgmEl(a);
   }
   function startBgmEl(a) {

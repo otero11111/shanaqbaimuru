@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Modo Controle · Writing Gilgamesh</title>
+<link rel="icon" href="../gui/window_icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Spectral:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root { color-scheme: dark; --acc: #cc0066; }
+  body { margin: 0; min-height: 100vh; background: #000; color: #eee; font-family: "Spectral", Georgia, serif;
+         display: flex; justify-content: center; padding: 20px 16px 40px; box-sizing: border-box; }
+  main { width: 100%; max-width: 460px; }
+  h1 { font-family: "Cinzel", serif; font-weight: 600; font-size: 24px; text-align: center; margin: 4px 0 6px; letter-spacing: 1px; }
+  .sub { text-align: center; color: #888; font-size: 14px; margin: 0 0 22px; }
+  #status { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 15px; margin-bottom: 22px; color: #bbb; }
+  #dot { width: 10px; height: 10px; border-radius: 50%; background: #555; }
+  #dot.on { background: #3c3; box-shadow: 0 0 8px #3c3; }
+  #dot.off { background: #c33; }
+  section { border: 1px solid #333; border-radius: 10px; padding: 16px 16px 10px; margin-bottom: 16px; background: #0b0b0b; }
+  h2 { font-family: "Cinzel", serif; font-weight: 400; font-size: 17px; margin: 0 0 10px; letter-spacing: 1px; color: #ddd; }
+  .ctl { margin: 10px 0 14px; }
+  .ctl-top { display: flex; align-items: center; justify-content: space-between; font-size: 15px; color: #bbb; margin-bottom: 6px; }
+  .num { display: flex; align-items: center; gap: 4px; }
+  .num input { width: 64px; padding: 5px 6px; font: inherit; font-size: 16px; text-align: right; color: #fff; background: #111; border: 1px solid #444; border-radius: 6px; }
+  .row { display: flex; align-items: center; gap: 8px; }
+  .row input[type=range] { flex: 1; }
+  input[type=range] { accent-color: var(--acc); height: 28px; margin: 0; }
+  .step { width: 38px; height: 34px; font: 600 18px "Spectral", serif; color: #ddd; background: #1a1a1a; border: 1px solid #444; border-radius: 6px; cursor: pointer; padding: 0; }
+  .step:active { background: #333; }
+  label.chk { display: flex; align-items: center; gap: 8px; font-size: 15px; color: #bbb; margin: 4px 0 8px; cursor: pointer; }
+  label.chk input { accent-color: var(--acc); width: 18px; height: 18px; }
+  .btns { display: flex; gap: 8px; margin: 6px 0 8px; }
+  button.big { flex: 1; padding: 10px; font: inherit; font-family: "Cinzel", serif; font-size: 14px; color: #fff; background: #1d1d1d; border: 1px solid #555; border-radius: 6px; cursor: pointer; }
+  button.big:hover { background: #2a2a2a; }
+  #msg { min-height: 1.4em; font-size: 14px; color: #e8c872; text-align: center; margin-top: 6px; }
+  #lock { display: flex; flex-direction: column; gap: 12px; margin-top: 30px; }
+  #lock input { padding: 12px; font: 24px "Spectral", serif; letter-spacing: 6px; text-align: center; color: #fff; background: #111; border: 1px solid #555; border-radius: 6px; }
+  #lock button { padding: 12px; font: 18px "Cinzel", serif; color: #fff; background: #1d1d1d; border: 1px solid var(--acc); border-radius: 6px; cursor: pointer; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Modo Controle</h1>
+  <p class="sub">Ajusta, em tempo real, a TV que está no modo Host.</p>
+
+  <form id="lock" hidden>
+    <input id="pass" type="password" inputmode="numeric" autocomplete="off" placeholder="Senha">
+    <button type="submit">Entrar</button>
+  </form>
+
+  <div id="panel" hidden>
+    <div id="status"><span id="dot"></span><span id="status-text">Conectando…</span></div>
+
+    <section>
+      <h2>Tela</h2>
+      <label class="chk"><input id="link" type="checkbox" checked> Manter a proporção (largura = altura)</label>
+      <div class="ctl" data-k="w">
+        <div class="ctl-top"><span>Largura</span><span class="num"><input type="number" min="10" max="200" step="1">%</span></div>
+        <div class="row"><button class="step" data-d="-1" type="button">−</button><input type="range" min="10" max="200" step="1"><button class="step" data-d="1" type="button">+</button></div>
+      </div>
+      <div class="ctl" data-k="h">
+        <div class="ctl-top"><span>Altura</span><span class="num"><input type="number" min="10" max="200" step="1">%</span></div>
+        <div class="row"><button class="step" data-d="-1" type="button">−</button><input type="range" min="10" max="200" step="1"><button class="step" data-d="1" type="button">+</button></div>
+      </div>
+      <div class="btns"><button class="big" id="reset-size" type="button">Tela 100%</button></div>
+    </section>
+
+    <section>
+      <h2>Áudio</h2>
+      <div class="ctl" data-k="vol">
+        <div class="ctl-top"><span>Volume</span><span class="num"><input type="number" min="0" max="100" step="1">%</span></div>
+        <div class="row"><button class="step" data-d="-1" type="button">−</button><input type="range" min="0" max="100" step="1"><button class="step" data-d="1" type="button">+</button></div>
+      </div>
+      <div class="btns">
+        <button class="big" id="mute" type="button">Mudo</button>
+        <button class="big" id="reset-vol" type="button">Volume 100%</button>
+      </div>
+    </section>
+
+    <div id="msg"></div>
+  </div>
+</main>
+
+<script type="module">
+  import fb from "../firebase.js";
+
+  // Mesma trava simples do botão Host do jogo (a senha fica no código; é só para evitar curiosos).
+  const PASSWORD = "123";
+  const KEY = "gilgamesh-controle";
+  const ALIVE_MS = 90000;           // igual ao engine.js: sem sinal da TV por 90 s = desligada
+  const LIMITS = { w: [10, 200], h: [10, 200], vol: [0, 100] };
+  const $ = (id) => document.getElementById(id);
+
+  const val = { w: 100, h: 100, vol: 100 };
+  let lastVol = 100, dirty = {}, sendTimer = 0, lastSend = 0, editing = {}, hostSeen = 0;
+
+  const ctl = {};
+  document.querySelectorAll(".ctl").forEach((el) => {
+    const k = el.dataset.k;
+    ctl[k] = { range: el.querySelector("input[type=range]"), num: el.querySelector("input[type=number]") };
+    ctl[k].range.addEventListener("input", () => set(k, ctl[k].range.value));
+    ctl[k].range.addEventListener("pointerdown", () => { editing[k] = true; });
+    ctl[k].range.addEventListener("change", () => { editing[k] = false; flush(); });
+    ctl[k].num.addEventListener("change", () => { set(k, ctl[k].num.value); flush(); });
+    el.querySelectorAll(".step").forEach((b) => b.addEventListener("click", () => { set(k, val[k] + Number(b.dataset.d)); flush(); }));
+  });
+
+  function clamp(k, v) { const [lo, hi] = LIMITS[k]; v = Math.round(Number(v)); return isFinite(v) ? Math.min(hi, Math.max(lo, v)) : val[k]; }
+  function show() {
+    for (const k in ctl) { ctl[k].range.value = val[k]; if (document.activeElement !== ctl[k].num) ctl[k].num.value = val[k]; }
+    $("mute").textContent = val.vol === 0 ? "Tirar do mudo" : "Mudo";
+  }
+  function set(k, v) {
+    v = clamp(k, v);
+    val[k] = v; dirty[k] = true;
+    if ($("link").checked && (k === "w" || k === "h")) { const o = k === "w" ? "h" : "w"; val[o] = v; dirty[o] = true; }
+    if (k === "vol" && v > 0) lastVol = v;
+    show();
+    queue();
+  }
+  // Manda no máximo ~5 vezes por segundo enquanto arrasta; ao soltar, manda na hora.
+  function queue() {
+    if (sendTimer) return;
+    const wait = Math.max(0, 200 - (Date.now() - lastSend));
+    sendTimer = setTimeout(flush, wait);
+  }
+  function flush() {
+    clearTimeout(sendTimer); sendTimer = 0;
+    const patch = {};
+    for (const k in dirty) patch[k] = val[k];
+    dirty = {};
+    if (!Object.keys(patch).length) return;
+    lastSend = Date.now();
+    fb.setDisplay(patch).then(() => { $("msg").textContent = ""; }).catch((e) => {
+      console.warn(e);
+      $("msg").textContent = e && e.code === "permission-denied"
+        ? "O Firebase recusou a gravação: as regras novas (firestore.rules) ainda não foram publicadas."
+        : "Não consegui gravar no Firebase: " + (e.message || e);
+    });
+  }
+
+  $("link").addEventListener("change", () => { if ($("link").checked && val.h !== val.w) { set("h", val.w); flush(); } });
+  $("reset-size").onclick = () => { val.w = val.h = 100; dirty.w = dirty.h = true; show(); flush(); };
+  $("reset-vol").onclick = () => { set("vol", 100); flush(); };
+  $("mute").onclick = () => { set("vol", val.vol === 0 ? (lastVol || 100) : 0); flush(); };
+
+  function start() {
+    $("lock").hidden = true; $("panel").hidden = false;
+    show();
+    // valores atuais (e mudanças feitas em outro aparelho de controle)
+    fb.watchDisplay((d) => {
+      if (!d) return;
+      for (const k in LIMITS) if (d[k] != null && !dirty[k] && !editing[k] && !sendTimer) val[k] = clamp(k, d[k]);
+      $("link").checked = val.w === val.h;
+      if (val.vol > 0) lastVol = val.vol;
+      show();
+    }, (e) => { $("msg").textContent = "Sem conexão com o Firebase: " + (e.message || e); });
+    // a TV manda sinal de vida a cada 20 s em tv/state
+    fb.watchTV((st) => { hostSeen = st && st.hostSeen && st.hostSeen.toMillis ? st.hostSeen.toMillis() : 0; status(); }, () => {});
+    setInterval(status, 5000);
+  }
+  function status() {
+    const on = hostSeen && Date.now() - hostSeen < ALIVE_MS;
+    $("dot").className = on ? "on" : "off";
+    $("status-text").textContent = on ? "TV (Host) ligada" : "Nenhuma TV no modo Host agora";
+  }
+
+  let ok = false;
+  try { ok = localStorage.getItem(KEY) === "1"; } catch (e) {}
+  if (ok) start();
+  else {
+    $("lock").hidden = false;
+    $("pass").focus();
+    $("lock").addEventListener("submit", (ev) => {
+      ev.preventDefault();
+      if ($("pass").value.trim() !== PASSWORD) { $("pass").value = ""; $("pass").placeholder = "Senha errada"; return; }
+      try { localStorage.setItem(KEY, "1"); } catch (e) {}
+      start();
+    });
+  }
+</script>
+</body>
+</html>

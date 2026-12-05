@@ -9,9 +9,9 @@
   // ---------- Parser ----------
   const SFX = {
     grito: function (ctx, out) { if (window.GritoGlitch) window.GritoGlitch.play(ctx, { volume: 2, destination: out }); },
-    // Buzina aguda: duas notas dissonantes (como buzina de carro, só que mais aguda), curta e seca (0,45 s).
+    // Buzina aguda: duas notas dissonantes (como buzina de carro, só que mais aguda), seca (1,45 s).
     buzina: function (ctx, out) {
-      const t0 = ctx.currentTime + 0.01, d = 0.45, end = t0 + d;
+      const t0 = ctx.currentTime + 0.01, d = 1.45, end = t0 + d;
       const g = ctx.createGain();
       g.gain.setValueAtTime(0, t0);
       g.gain.linearRampToValueAtTime(0.5, t0 + 0.008);
@@ -173,12 +173,13 @@
       m = line.match(/^stop\s+sound(?:\s+fadeout\s+([\d.]+))?\s*$/);
       if (m) { ops.push({ type: "sfxstop", fade: m[1] ? parseFloat(m[1]) : 0, notes: notes, line: lineNo }); return; }
 
-      // play music "audio/x.mp3" [fadeout 0] [fadein 0]   (trilha em loop; sem fadeout/fadein = crossfade de 1 s)
+      // play music "audio/x.mp3" [fadeout 0] [fadein 0] [delay 2.0]   (trilha em loop; sem fadeout/fadein = crossfade de 1 s;
+      //   delay = a nova só começa N s depois, sem segurar o texto)
       //   /   stop music [fadeout 2.0]
-      m = line.match(/^play\s+music\s+(["'])(.+?\.(?:mp3|ogg|wav|m4a|opus))\1((?:\s+fade(?:in|out)\s+[\d.]+)*)\s*$/i);
+      m = line.match(/^play\s+music\s+(["'])(.+?\.(?:mp3|ogg|wav|m4a|opus))\1((?:\s+(?:fadein|fadeout|delay)\s+[\d.]+)*)\s*$/i);
       if (m) {
-        const fo = m[3].match(/fadeout\s+([\d.]+)/i), fi = m[3].match(/fadein\s+([\d.]+)/i);
-        ops.push({ type: "bgm", file: m[2], fadeout: fo ? parseFloat(fo[1]) : null, fadein: fi ? parseFloat(fi[1]) : null, notes: notes, line: lineNo });
+        const fo = m[3].match(/fadeout\s+([\d.]+)/i), fi = m[3].match(/fadein\s+([\d.]+)/i), dl = m[3].match(/delay\s+([\d.]+)/i);
+        ops.push({ type: "bgm", file: m[2], fadeout: fo ? parseFloat(fo[1]) : null, fadein: fi ? parseFloat(fi[1]) : null, delay: dl ? parseFloat(dl[1]) : 0, notes: notes, line: lineNo });
         return;
       }
       m = line.match(/^stop\s+music(?:\s+fadeout\s+([\d.]+))?\s*$/);
@@ -749,7 +750,9 @@
     const els = bgmEls || [];
     return els.some(function (a) { return a._fade && !a.paused; });
   }
-  function playBgm(file, fadeOut, fadeIn) {
+  let bgmDelayTimer = 0;
+  function playBgm(file, fadeOut, fadeIn, delay) {
+    clearTimeout(bgmDelayTimer); bgmDelayTimer = 0;
     const fo = fadeOut == null ? XFADE : fadeOut, fi = fadeIn == null ? XFADE : fadeIn;
     const els = bgmPair();
     if (!els) return;
@@ -768,7 +771,16 @@
     bgmFile = file;
     try { a.currentTime = 0; } catch (e) {}
     a.loop = true;
+    if (delay > 0) {
+      // silêncio de N s antes da nova trilha (o texto segue normalmente)
+      a.volume = 1;
+      bgmDelayTimer = setTimeout(function () { bgmDelayTimer = 0; if (bgmFile === file) startBgmEl(a); }, delay * 1000);
+      return;
+    }
     if (fi && (temaOn || prevOn || bgmFadingOut())) { a.volume = 0; fadeAudio(a, 1, fi); } else a.volume = 1;
+    startBgmEl(a);
+  }
+  function startBgmEl(a) {
     try {
       const p = a.play();
       if (p && p.then) p.then(function () { bgmBlocked = false; }, function (e) {
@@ -785,6 +797,7 @@
     try { const p = a.play(); if (p && p.catch) p.catch(function () { bgmBlocked = true; }); } catch (e) {}
   }
   function stopBgm(fade) {
+    clearTimeout(bgmDelayTimer); bgmDelayTimer = 0;
     bgmBlocked = false;
     const els = bgmEls;
     if (!els) return;
@@ -1030,7 +1043,7 @@
       else if (st.type === "sfx" && st.file) { if (!skipping) playSoundFile(st.file); }
       else if (st.type === "sfx") { if (!skipping) playSfx(st.name); }
       else if (st.type === "sfxstop") stopSound(st.fade);
-      else if (st.type === "bgm") playBgm(st.file, st.fadeout, st.fadein);
+      else if (st.type === "bgm") playBgm(st.file, st.fadeout, st.fadein, st.delay);
       else if (st.type === "bgmstop") stopBgm(st.fade);
       else if (st.type === "pause" && st.secs === null) {
         pos++;

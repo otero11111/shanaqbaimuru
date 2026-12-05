@@ -125,6 +125,7 @@ label start:
     # Retratos do Adulto e da Criança. Para tirar: hide adulto / hide crianca
     show adulto
     show crianca
+    play music "audio/geffen.mp3"
     c tired "{i}De novo{/i} essa história?"
     a happy "Claro."
     c neutral "Por quê?"
@@ -276,6 +277,7 @@ label start:
     # Retratos escondidos durante a abertura
     hide adulto
     hide crianca
+    stop music fadeout 2.0
     scene black with fade
     centered "''Proclamarei ao mundo os feitos de Gilgamesh.''"
     centered "''Eis o homem para quem todas as coisas eram conhecidas;"

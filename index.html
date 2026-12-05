@@ -232,6 +232,7 @@
       <dl>
         <dt>Música</dt><dd>“The Epic of Gilgamesh”, de Peter Pringle</dd>
         <dt>Música</dt><dd>“Lingering Ice”, de Keita Haga</dd>
+  <dt>Música</dt><dd>“Theme of Geffen”, de SoundTeMP</dd>
   <dt>Fundos</dt><dd>Nicolas Moraes (@Sheshy)</dd>
       </dl>
     </div>
@@ -390,6 +391,7 @@ label start:
     # Retratos do Adulto e da Criança. Para tirar: hide adulto / hide crianca
     show adulto
     show crianca
+    play music "audio/geffen.mp3"
     c tired "{i}De novo{/i} essa história?"
     a happy "Claro."
     c neutral "Por quê?"
@@ -541,6 +543,7 @@ label start:
     # Retratos escondidos durante a abertura
     hide adulto
     hide crianca
+    stop music fadeout 2.0
     scene black with fade
     centered "''Proclamarei ao mundo os feitos de Gilgamesh.''"
     centered "''Eis o homem para quem todas as coisas eram conhecidas;"
@@ -894,7 +897,7 @@ label start:
 
 </script>
 <script src="grito.js?v=7c78badd"></script>
-<script src="engine.js?v=69484b10"></script>
+<script src="engine.js?v=72f06f7e"></script>
 <script type="module" src="firebase.js"></script>
 </body>
 </html>

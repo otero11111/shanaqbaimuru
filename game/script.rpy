@@ -418,7 +418,9 @@ label start:
     "Em particular, da pior deusa que poderia aparecer."
     #Ishtar modo foda. Sprite dela é 1 foto de gente de verdade.
     show ishtar serious
-    i "Oh, Gilgamesh, rei e conquistador do brilho terrível, touro selvagem que pilha a montanha, que atravessa o mar, louvado seja;"
+    i "Oh, Gilgamesh, rei e conquistador do brilho terrível,"
+    extend " touro selvagem que pilha a montanha, que atravessa o mar,"
+    extend " louvado seja;"
     "Mas, infelizmente, o homem em sua frente era sábio, viu coisas misteriosas e conhecia segredos."
     show ishtar neutral
     g "Sinto muito, mas terei de te rejeitar."

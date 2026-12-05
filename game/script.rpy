@@ -166,6 +166,7 @@ label start:
     a blink "Mas não foi exatamente a versão que você ouviu."
     c tired "Lá vem..."
     a neutro "Se você não gosta da versão que eu te contei..."
+    play music "audio/slight_disturbance.mp3"
     a happy "Por que não tentamos contar de novo? Até você gostar da história."
     c null "..."
     extend "................................................................"

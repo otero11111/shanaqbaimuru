@@ -153,6 +153,12 @@
       m = line.match(/^stop\s+sound(?:\s+fadeout\s+([\d.]+))?\s*$/);
       if (m) { ops.push({ type: "sfxstop", fade: m[1] ? parseFloat(m[1]) : 0, notes: notes, line: lineNo }); return; }
 
+      // play music "audio/x.mp3"   (trilha em loop)   /   stop music [fadeout 2.0]
+      m = line.match(/^play\s+music\s+(["'])(.+?\.(?:mp3|ogg|wav|m4a|opus))\1(?:\s+fadein\s+[\d.]+)?\s*$/i);
+      if (m) { ops.push({ type: "bgm", file: m[2], notes: notes, line: lineNo }); return; }
+      m = line.match(/^stop\s+music(?:\s+fadeout\s+([\d.]+))?\s*$/);
+      if (m) { ops.push({ type: "bgmstop", fade: m[1] ? parseFloat(m[1]) : 0, notes: notes, line: lineNo }); return; }
+
       if (/^(with|play|stop|pause|window|queue|voice)\b/.test(line)) {
         ops.push({ type: "ignored", raw: line, notes: notes, line: lineNo });
         return;
@@ -668,8 +674,55 @@
   function stopMusic() {
     const m = $("music");
     musicStarted = false; musicBlocked = false;
+    stopBgm(0);
     if (!m) return;
     try { m.pause(); m.currentTime = 0; } catch (e) {}
+  }
+
+  // Trilhas do roteiro: play music "audio/x.mp3" toca em loop desde o início;
+  // stop music fadeout 2.0 para com fade. Voltar/carregar restaura a trilha certa.
+  // Se o navegador bloquear o som, ela toca no próximo toque/tecla.
+  let bgmFile = null, bgmBlocked = false, bgmFadeTimer = 0;
+  function playBgm(file) {
+    const a = $("bgm");
+    if (!a) return;
+    if (bgmFile === file && !a.paused && !bgmFadeTimer) return; // já está tocando
+    clearInterval(bgmFadeTimer); bgmFadeTimer = 0;
+    const m = $("music");
+    if (m && !m.paused) { musicStarted = false; musicBlocked = false; try { m.pause(); } catch (e) {} }
+    const url = "game/" + file;
+    if (bgmFile !== file) { a.src = url; bgmFile = file; }
+    try { a.currentTime = 0; } catch (e) {}
+    a.loop = true;
+    a.volume = 1;
+    try {
+      const p = a.play();
+      if (p && p.then) p.then(function () { bgmBlocked = false; }, function (e) {
+        bgmBlocked = true;
+        console.warn("trilha:", e);
+      });
+    } catch (e) {}
+  }
+  function retryBgm() {
+    const a = $("bgm");
+    if (!bgmBlocked || !a || !bgmFile) return;
+    bgmBlocked = false;
+    try { const p = a.play(); if (p && p.catch) p.catch(function () { bgmBlocked = true; }); } catch (e) {}
+  }
+  function stopBgm(fade) {
+    const a = $("bgm");
+    clearInterval(bgmFadeTimer); bgmFadeTimer = 0;
+    bgmBlocked = false;
+    if (!a || !bgmFile) return;
+    bgmFile = null;
+    if (!fade || a.paused) { try { a.pause(); } catch (e) {} return; }
+    const steps = Math.max(1, Math.round(fade * 20)), v0 = a.volume;
+    let i = 0;
+    bgmFadeTimer = setInterval(function () {
+      i++;
+      a.volume = Math.max(0, v0 * (1 - i / steps));
+      if (i >= steps) { clearInterval(bgmFadeTimer); bgmFadeTimer = 0; try { a.pause(); } catch (e) {} a.volume = 1; }
+    }, 50);
   }
 
   // ---------- Imagens ----------
@@ -908,6 +961,8 @@
       else if (st.type === "sfx" && st.file) { if (!skipping) playSoundFile(st.file); }
       else if (st.type === "sfx") { if (!skipping) playSfx(st.name); }
       else if (st.type === "sfxstop") stopSound(st.fade);
+      else if (st.type === "bgm") playBgm(st.file);
+      else if (st.type === "bgmstop") stopBgm(st.fade);
       else if (st.type === "pause" && st.secs === null) {
         pos++;
         clickWait = function () { clickWait = null; runThen(notes, done); };
@@ -943,6 +998,16 @@
     $("stage").classList.toggle(cls, on);
     if (on && !was) requestAnimationFrame(fitStage);
   }
+  // Trilha (play music) que deve estar tocando na posição p
+  function bgmAt(p) {
+    let f = null;
+    for (let k = 0; k < Math.min(p, story.steps.length); k++) {
+      const s = story.steps[k];
+      if (s.type === "bgm") f = s.file; else if (s.type === "bgmstop") f = null;
+    }
+    return f;
+  }
+
   function screensAt(p) {
     const on = {};
     for (let k = 0; k < Math.min(p, story.steps.length); k++) {
@@ -1013,6 +1078,8 @@
   function jumpScene(p) {
     clickWait = null;
     stopSound(0);
+    const bgm = bgmAt(p);
+    if (bgm) playBgm(bgm); else stopBgm(0);
     applyPortraits(portraitsAt(p));
     const scr = screensAt(p);
     for (const n in SCREENS) setScreen(n, !!scr[n]);
@@ -1274,7 +1341,7 @@
     }, { passive: true });
 
     ["pointerdown", "touchend", "keydown"].forEach(function (ev) {
-      document.addEventListener(ev, function () { unlockAudio(); retryMusic(); }, { capture: true, passive: true });
+      document.addEventListener(ev, function () { unlockAudio(); retryMusic(); retryBgm(); }, { capture: true, passive: true });
     });
     document.addEventListener("keydown", function (e) {
       if (e.target.tagName === "INPUT") return;

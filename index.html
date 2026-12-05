@@ -193,6 +193,7 @@
 </head>
 <body>
 <audio id="music" src="game/audio/tema.mp3?v=2" preload="auto"></audio>
+<audio id="bgm" preload="none"></audio>
 <div id="stage">
   <div id="bg"></div>
   <div id="fg"></div>
@@ -230,7 +231,8 @@
       <h3>Créditos</h3>
       <dl>
         <dt>Música</dt><dd>“The Epic of Gilgamesh”, de Peter Pringle</dd>
-        <dt>Fundos</dt><dd>Nicolas Moraes (@Sheshy)</dd>
+        <dt>Música</dt><dd>“Lingering Ice”, de Keita Haga</dd>
+  <dt>Fundos</dt><dd>Nicolas Moraes (@Sheshy)</dd>
       </dl>
     </div>
     <div class="menu">
@@ -770,6 +772,7 @@ label start:
     scene bg sol with fade
     show enkidu final at left
     show shamhat staring at right
+    play music "audio/lingering_ice.mp3"
     e "Mulher."
     "Seu corpo, antes capaz de enfrentar os animais mais poderosos da terra, agora mal conseguia se mover."
     e "Foi você."
@@ -826,6 +829,7 @@ label start:
     "Por um dia inteiro, e por mais um."
     "Até que finalmente compreendeu que seu amigo não voltaria."
     "Então o rei de Uruk chorou."
+    stop music fadeout 2.0
     scene bg jogo with dissolve
     show adulto
     show crianca
@@ -890,7 +894,7 @@ label start:
 
 </script>
 <script src="grito.js?v=7c78badd"></script>
-<script src="engine.js?v=f9d9d32b"></script>
+<script src="engine.js?v=69484b10"></script>
 <script type="module" src="firebase.js"></script>
 </body>
 </html>

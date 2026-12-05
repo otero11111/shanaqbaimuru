@@ -507,6 +507,7 @@ label start:
     scene bg sol with fade
     show enkidu final at left
     show shamhat staring at right
+    play music "audio/lingering_ice.mp3"
     e "Mulher."
     "Seu corpo, antes capaz de enfrentar os animais mais poderosos da terra, agora mal conseguia se mover."
     e "Foi você."
@@ -563,6 +564,7 @@ label start:
     "Por um dia inteiro, e por mais um."
     "Até que finalmente compreendeu que seu amigo não voltaria."
     "Então o rei de Uruk chorou."
+    stop music fadeout 2.0
     scene bg jogo with dissolve
     show adulto
     show crianca

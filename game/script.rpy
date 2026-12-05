@@ -346,10 +346,6 @@ label start:
     scene bg floresta with dissolve
     show enkidu base at center
     "Mas um dia, ele se viu frente a frente a uma criatura que nunca tinha visto antes."
-    # Shamhat entra à esquerda e o Enkidu desliza para a direita
-    show enkidu base at right
-    show shamhat happy at left
-    "Uma mulher."
     c pensive "Enkidu é definido pela mudança. Então sua aparência estar em constante transição é uma boa ideia."
     a neutro "Mas para Shamhat. O que você pensa?"
     play sound "audio/mola.mp3"
@@ -371,7 +367,11 @@ label start:
     c angry "Alguma objeção?"
     a neutro "Claro que não. Essa história é-"
     c happy "Essa história é minha. 'Pois bem.'"
-    show shamhat shocked
+    # Shamhat entra à esquerda e o Enkidu desliza para a direita
+    show enkidu base at right
+    show shamhat happy at left
+    "Enkidu se via frente a frente com uma criatura desconhecida."
+    "Uma mulher."
     # O olhar deles se cruza. Aquela coisa de duas pngs pra isso.
     "Então Enkidu encontra Shamhat."
     show shamhat happy

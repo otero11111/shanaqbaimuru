@@ -1193,7 +1193,6 @@
       l.sway = Math.random() * Math.PI * 2;
       l.swaySpd = 0.8 + Math.random() * 1.4;
       l.flip = Math.random() * Math.PI * 2;
-      l.alpha = 0.35 + Math.random() * 0.55;
       if (first) { l.x = Math.random() * W; l.y = Math.random() * H; }
       else if (Math.random() < W / (W + H)) { l.x = Math.random() * W * 0.9 - W * 0.15; l.y = -30; }
       else { l.x = -30; l.y = Math.random() * H * 0.9 - H * 0.15; }
@@ -1203,14 +1202,12 @@
       ctx.translate(l.x, l.y);
       ctx.rotate(l.rot);
       ctx.scale(1, 0.35 + 0.65 * Math.abs(Math.cos(l.flip)));  // folha girando em 3D
-      ctx.globalAlpha = l.alpha;
       const r = l.size;
       ctx.beginPath();
       ctx.moveTo(-r, 0);
       ctx.quadraticCurveTo(-r * 0.2, -r * 0.62, r, 0);
       ctx.quadraticCurveTo(-r * 0.2, r * 0.62, -r, 0);
       ctx.fill();
-      ctx.globalAlpha = l.alpha * 0.5;
       ctx.beginPath(); ctx.moveTo(-r * 1.25, 0); ctx.lineTo(r * 0.8, 0); ctx.stroke();  // talo/nervura
       ctx.restore();
     }

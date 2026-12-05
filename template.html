@@ -51,6 +51,12 @@
   /* Sem a moldura da cena (show screen interface): fundo, imagens, vídeos e o escuro passam do palco
      e cobrem a tela inteira, sem faixas pretas em cima/embaixo nem dos lados (--ex/--ey vêm do fitStage). */
   #stage { --ex: 0px; --ey: 0px; }
+  @keyframes vpunch { 0%,100% { translate: 0 0; } 12% { translate: 0 -10px; } 25% { translate: 0 10px; } 37% { translate: 0 -10px; } 50% { translate: 0 10px; } 62% { translate: 0 -10px; } 75% { translate: 0 10px; } 87% { translate: 0 -5px; } }
+  @keyframes hpunch { 0%,100% { translate: 0 0; } 12% { translate: -10px 0; } 25% { translate: 10px 0; } 37% { translate: -10px 0; } 50% { translate: 10px 0; } 62% { translate: -10px 0; } 75% { translate: 10px 0; } 87% { translate: -5px 0; } }
+  #stage.vpunch { animation: vpunch .3s linear; }
+  #stage.hpunch { animation: hpunch .3s linear; }
+  @keyframes pulo { 0%,100% { translate: 0 0; animation-timing-function: ease-out; } 40% { translate: 0 -28px; animation-timing-function: ease-in; } 80% { translate: 0 0; } 90% { translate: 0 -5px; } }
+  #portraits .pt.pulo { animation: pulo .4s; }
   #stage:not(.ui) #bg, #stage:not(.ui) #fg, #video, #escuro { inset: calc(-1 * var(--ey)) calc(-1 * var(--ex)); }
   /* Imagens/vídeos com borda desenhada no próprio arquivo (classe framed, detectada no engine.js):
      ampliados 8% na altura e 4% na largura (com cover), o que esconde a borda preta e a linha branca. */

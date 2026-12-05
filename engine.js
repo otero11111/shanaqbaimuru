@@ -255,7 +255,13 @@
         const s = parseString(line, qpos);
         const who = m[1] || null;
         const attrs = (m[2] || "").trim();
-        if (who === "extend") ops.push({ type: "extend", text: s.value, notes: notes, line: lineNo });
+        // c "Texto" with vpunch / hpunch: a tela treme quando a fala aparece (como no Ren'Py)
+        // a "Texto" with pulo: o retrato de quem fala dá um pulinho
+        const tail = line.slice(s.end).trim();
+        const pm = tail.match(/^with\s+(vpunch|hpunch|pulo)$/);
+        if (tail && !pm) errors.push("Linha " + lineNo + ": não entendi o fim da fala: " + tail);
+        const punch = pm ? pm[1] : null;
+        if (who === "extend") ops.push({ type: "extend", text: s.value, punch: punch, notes: notes, line: lineNo });
         else {
           if (who && who !== "centered" && !characters[who]) errors.push("Linha " + lineNo + ": personagem '" + who + "' não definido.");
           let expr = null;
@@ -264,7 +270,7 @@
             if (!ch || !ch.image) errors.push("Linha " + lineNo + ": '" + who + "' não tem retrato (falta image=\"...\" no define), então não dá para usar '" + attrs + "'.");
             else expr = attrs;
           }
-          ops.push({ type: "say", who: who, text: s.value, expr: expr, notes: notes, line: lineNo });
+          ops.push({ type: "say", who: who, text: s.value, expr: expr, punch: punch, notes: notes, line: lineNo });
         }
         return;
       }
@@ -289,6 +295,7 @@
         if (prev && prev.type === "say") {
           prev.parts.push(op.text);
           prev.partNotes.push(op.notes);
+          (prev.partPunch = prev.partPunch || []).push(op.punch);
           if (heldPortraits.length) {
             prev.partPortraits = prev.partPortraits || {};
             prev.partPortraits[prev.parts.length - 1] = heldPortraits;
@@ -298,7 +305,7 @@
         return;
       }
       if (op.type === "say") {
-        steps.push({ type: "say", who: op.who, expr: op.expr, parts: [op.text], partNotes: [op.notes], line: op.line });
+        steps.push({ type: "say", who: op.who, expr: op.expr, parts: [op.text], partNotes: [op.notes], partPunch: [op.punch], line: op.line });
         return;
       }
       steps.push(op);
@@ -1265,6 +1272,20 @@
     applyBg(bgName);
   }
 
+  // vpunch / hpunch: tremor rápido da tela inteira (usa "translate", que soma com o transform de escala do palco)
+  function punch(kind, st) {
+    let el = $("stage");
+    if (kind === "pulo") {
+      const ch = st && st.who ? story.characters[st.who] : null;
+      el = ch && ch.image ? $("portraits").querySelector('.pt[data-tag="' + ch.image + '"]') : null;
+      if (!el) return;
+    }
+    el.classList.remove("vpunch", "hpunch", "pulo");
+    void el.offsetWidth;
+    el.classList.add(kind);
+    setTimeout(function () { el.classList.remove(kind); }, 450);
+  }
+
   function display(extraNotes) {
     if (pos >= story.steps.length) { endGame(); return; }
     const st = story.steps[pos];
@@ -1272,6 +1293,7 @@
     tvSend();
     playClick();
     if (part === 0 && st.parts[0].indexOf(MUSIC_CUE) >= 0) playMusic();
+    if (st.partPunch && st.partPunch[part] && !skipping) punch(st.partPunch[part], st);
     $("game").classList.toggle("centered", st.who === "centered");
     const ch = charOf(st);
     const nb = $("namebox");

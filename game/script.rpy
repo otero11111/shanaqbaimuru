@@ -14,6 +14,8 @@ define g = Character("Gilgamesh")
 # Retratos do Adulto e da Criança: aparecem em janelas quadradas em cima da caixa de diálogo.
 #   show adulto / show crianca        mostra a janela (com a última expressão usada)
 #   show adulto happy                 mostra e já troca a expressão
+#   c "Texto" with vpunch             a tela treme quando a fala aparece (ou hpunch, para os lados)
+#   a "Texto" with pulo               o retrato de quem fala dá um pulinho
 #   hide adulto / hide crianca        esconde a janela
 #   a happy "fala"                    troca a expressão do Adulto junto com a fala
 #   c pensive "fala"                  troca a expressão da Criança junto com a fala
@@ -128,7 +130,7 @@ label start:
     show crianca
     # Exceção: o tema acaba de repente e o Geffen entra direto (sem crossfade)
     play music "audio/geffen.mp3" fadeout 0 fadein 0 delay 2.0
-    c tired "{i}De novo{/i} essa história?"
+    c tired "{i}De novo{/i} essa história?" with vpunch
     a happy "Claro."
     c neutral "Por quê?"
     c tired "Você não conhece nada mais novo, não?"
@@ -171,7 +173,7 @@ label start:
     extend "................................................................"
     extend "................................................................................................................................................................................................................................................................"
     c tired "Você não vai me deixar dizer não, né?"
-    a happy "Que bom que você concordou!"
+    a happy "Que bom que você concordou!" with pulo
     a "Vamos ao começo!"
     # UI do Renpy basica começando.
     a neutro "Primeiro, temos que decidir como contar a história."

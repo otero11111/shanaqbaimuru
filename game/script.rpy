@@ -269,7 +269,7 @@ label start:
     c pensive "Então..."
     c neutral "Acho que é isso de personagens."
     a neutro "..."
-    a chock "{i}E quanto aos deuses?{/i} Nem mesmo Ishtar aparece nessa história?"
+    a chock "E quanto aos deuses? Nem mesmo Ishtar aparece nessa história?"
     c tired "Tem deuses demais. A maioria aparece, faz alguma coisa pequena e some depois."
     c neutral "Só Ishtar é relevante de verdade. Os outros nem precisam de nome."
     a neutro "Pois bem. Os outros deuses vão ser cortados."

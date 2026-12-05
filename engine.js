@@ -9,75 +9,83 @@
   // ---------- Parser ----------
   const SFX = {
     grito: function (ctx, out) { if (window.GritoGlitch) window.GritoGlitch.play(ctx, { volume: 2, destination: out }); },
-    // Buzina aguda (1,45 s), com camadas para soar como uma buzina de verdade:
-    //  - duas notas dissonantes (~880 e ~1108 Hz), cada uma com 3 osciladores levemente desafinados;
-    //  - afinação que "sobe" no ataque, vibrato/oscilação lenta e uma leve queda no fim;
-    //  - saturação + ressonâncias (corneta metálica) + um eco curto de corpo;
-    //  - ruído de ar no ataque e chiado baixo durante a nota.
-    // Cada vez sai um pouco diferente (afinação, vibrato e timbre variam).
+    // Buzina aguda (1,45 s), modelada como uma buzina elétrica de carro de verdade:
+    //  - o diafragma bate num contato e gera um trem de pulsos estreitos (não uma onda "de sintetizador"),
+    //    rico em harmônicos, em duas cornetas afinadas numa terça (~470 e ~590 Hz, um par agudo);
+    //  - esses pulsos excitam as ressonâncias da corneta (formantes ~1,7 / 2,6 / 3,5 kHz), que dão o timbre metálico;
+    //  - o contato não é perfeito: a afinação treme um pouco de forma irregular e o volume "rasga" levemente;
+    //  - no ataque o diafragma engasga (começa mais grave e falhando) antes de firmar.
+    // Cada vez sai um pouco diferente.
     buzina: function (ctx, out) {
       const rnd = function (a, b) { return a + Math.random() * (b - a); };
-      const t0 = ctx.currentTime + 0.01, d = 1.45, end = t0 + d;
-      // saída: envelope geral (ataque rápido com leve "estalo", sustentação com tremolo, soltura curta)
+      const t0 = ctx.currentTime + 0.01, d = 1.45, end = t0 + d, stopAt = end + 0.03;
+      // pulso estreito: harmônicos com envelope sinc (largura ~14% do ciclo)
+      const N = 48, re = new Float32Array(N + 1), im = new Float32Array(N + 1), w = rnd(0.12, 0.16);
+      for (let n = 1; n <= N; n++) im[n] = Math.sin(Math.PI * n * w) / (Math.PI * n * w) * Math.pow(n, -0.15);
+      const wave = ctx.createPeriodicWave(re, im);
+      // ruído de base (tremor do contato e chiado)
+      const nlen = Math.ceil(ctx.sampleRate * (d + 0.05));
+      const nbuf = ctx.createBuffer(1, nlen, ctx.sampleRate), nx = nbuf.getChannelData(0);
+      for (let i = 0; i < nlen; i++) nx[i] = Math.random() * 2 - 1;
+      // soma das duas cornetas
+      const mix = ctx.createGain(); mix.gain.value = 1;
+      [rnd(462, 478), rnd(582, 598)].forEach(function (f, n) {
+        const o = ctx.createOscillator(); o.setPeriodicWave(wave); o.frequency.value = f;
+        // engasgo no ataque: começa ~1 semitom abaixo e sobe em ~50 ms
+        o.detune.setValueAtTime(-rnd(80, 130), t0);
+        o.detune.linearRampToValueAtTime(rnd(-4, 4), t0 + rnd(0.04, 0.06));
+        o.detune.setValueAtTime(0, end - 0.06);
+        o.detune.linearRampToValueAtTime(-rnd(20, 40), end);
+        // tremor irregular de afinação (ruído filtrado bem grave)
+        const jn = ctx.createBufferSource(); jn.buffer = nbuf; jn.loop = true;
+        const jl = ctx.createBiquadFilter(); jl.type = "lowpass"; jl.frequency.value = rnd(18, 30);
+        const jg = ctx.createGain(); jg.gain.value = rnd(60, 90); // ~±6–9 cents depois do filtro
+        jn.connect(jl); jl.connect(jg); jg.connect(o.detune);
+        jn.start(t0, rnd(0, d)); jn.stop(stopAt);
+        // aspereza do contato: volume oscilando de forma irregular e rápida
+        const g = ctx.createGain(); g.gain.value = n === 0 ? 0.55 : 0.45;
+        const rn = ctx.createBufferSource(); rn.buffer = nbuf; rn.loop = true;
+        const rl = ctx.createBiquadFilter(); rl.type = "bandpass"; rl.frequency.value = rnd(60, 110); rl.Q.value = 0.7;
+        const rg = ctx.createGain(); rg.gain.value = 0.18;
+        rn.connect(rl); rl.connect(rg); rg.connect(g.gain);
+        rn.start(t0, rnd(0, d)); rn.stop(stopAt);
+        o.connect(g); g.connect(mix);
+        o.start(t0); o.stop(stopAt);
+      });
+      // corneta: formantes em paralelo + um pouco do som direto
+      const body = ctx.createGain(); body.gain.value = 0.3;
+      [[rnd(1600, 1800), 6, 1.0], [rnd(2500, 2750), 7, 0.8], [rnd(3350, 3650), 6, 0.5]].forEach(function (p) {
+        const bp = ctx.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = p[0]; bp.Q.value = p[1];
+        const bg = ctx.createGain(); bg.gain.value = p[2] * 2.2;
+        mix.connect(bp); bp.connect(bg); bg.connect(body);
+      });
+      const dry = ctx.createBiquadFilter(); dry.type = "lowpass"; dry.frequency.value = 2200;
+      const dg = ctx.createGain(); dg.gain.value = 0.35;
+      mix.connect(dry); dry.connect(dg); dg.connect(body);
+      // saturação leve do alto-falante e corte de graves (a buzina não tem grave)
+      const sh = ctx.createWaveShaper(), curve = new Float32Array(2048);
+      for (let i = 0; i < 2048; i++) { const x = i / 1023.5 - 1; curve[i] = Math.tanh(1.8 * x) / Math.tanh(1.8); }
+      sh.curve = curve; sh.oversample = "2x";
+      const hp = ctx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 380; hp.Q.value = 0.7;
+      const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 6000;
+      body.connect(sh); sh.connect(hp); hp.connect(lp);
+      // envelope: engasgo (falha rápida) no ataque, sustentação, soltura curta
       const env = ctx.createGain();
       env.gain.setValueAtTime(0, t0);
-      env.gain.linearRampToValueAtTime(0.28, t0 + 0.012);
-      env.gain.exponentialRampToValueAtTime(0.22, t0 + 0.09);
-      env.gain.setValueAtTime(0.22, end - 0.18);
-      env.gain.linearRampToValueAtTime(0.19, end - 0.05);
+      env.gain.linearRampToValueAtTime(1.4, t0 + 0.006);
+      env.gain.linearRampToValueAtTime(0.5, t0 + 0.02);
+      env.gain.linearRampToValueAtTime(1.6, t0 + 0.035);
+      env.gain.linearRampToValueAtTime(1.3, t0 + 0.08);
+      env.gain.setValueAtTime(1.3, end - 0.04);
       env.gain.linearRampToValueAtTime(0, end);
-      const trem = ctx.createOscillator(), tremG = ctx.createGain();
-      trem.frequency.value = rnd(5, 8); tremG.gain.value = 0.012;
-      trem.connect(tremG); tremG.connect(env.gain);
-      // corpo: ressonâncias da corneta e um eco curto metálico
-      const sh = ctx.createWaveShaper(), curve = new Float32Array(2048), drive = rnd(2.5, 3.5);
-      for (let i = 0; i < 2048; i++) { const x = i / 1023.5 - 1; curve[i] = Math.tanh(drive * x) / Math.tanh(drive); }
-      sh.curve = curve; sh.oversample = "2x";
-      const hp = ctx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 500;
-      const f1 = ctx.createBiquadFilter(); f1.type = "peaking"; f1.frequency.value = rnd(1500, 1800); f1.Q.value = 3; f1.gain.value = 7;
-      const f2 = ctx.createBiquadFilter(); f2.type = "peaking"; f2.frequency.value = rnd(2900, 3400); f2.Q.value = 4; f2.gain.value = 5;
-      const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = rnd(5500, 6500); lp.Q.value = 0.7;
-      sh.connect(hp); hp.connect(f1); f1.connect(f2); f2.connect(lp); lp.connect(env);
-      const dl = ctx.createDelay(0.05), fb = ctx.createGain(), wet = ctx.createGain();
-      dl.delayTime.value = rnd(0.006, 0.009); fb.gain.value = 0.35; wet.gain.value = 0.25;
-      lp.connect(dl); dl.connect(fb); fb.connect(dl); dl.connect(wet); wet.connect(env);
+      lp.connect(env);
+      // ar/chiado do contato, bem baixo
+      const ns = ctx.createBufferSource(); ns.buffer = nbuf;
+      const nb = ctx.createBiquadFilter(); nb.type = "bandpass"; nb.frequency.value = 3000; nb.Q.value = 0.8;
+      const ng = ctx.createGain(); ng.gain.value = 0.03;
+      ns.connect(nb); nb.connect(ng); ng.connect(env);
+      ns.start(t0); ns.stop(stopAt);
       env.connect(out);
-      // vibrato lento compartilhado (a buzina inteira oscila um pouco junto)
-      const vib = ctx.createOscillator(), vibG = ctx.createGain();
-      vib.frequency.value = rnd(4.5, 6.5); vibG.gain.value = rnd(4, 9); // em cents
-      vib.connect(vibG);
-      const stopAt = end + 0.03;
-      [rnd(870, 890), rnd(1100, 1116)].forEach(function (f, n) {
-        [-7, 0, 6].forEach(function (cents, k) {
-          const o = ctx.createOscillator();
-          o.type = k === 1 ? "square" : "sawtooth";
-          o.frequency.value = f;
-          // ataque: começa um pouco abaixo e sobe; no fim cai levemente
-          o.detune.setValueAtTime(cents + rnd(-3, 3) - rnd(60, 110), t0);
-          o.detune.linearRampToValueAtTime(cents + rnd(-3, 3), t0 + rnd(0.035, 0.06));
-          o.detune.setValueAtTime(cents, end - 0.08);
-          o.detune.linearRampToValueAtTime(cents - rnd(15, 30), end);
-          vibG.connect(o.detune);
-          const g = ctx.createGain(); g.gain.value = (n === 0 ? 0.26 : 0.22) * (k === 1 ? 1 : 0.7);
-          o.connect(g); g.connect(sh);
-          o.start(t0); o.stop(stopAt);
-        });
-      });
-      // ar: estouro de ruído no ataque + chiado baixo na nota
-      const len = Math.ceil(ctx.sampleRate * (d + 0.05));
-      const buf = ctx.createBuffer(1, len, ctx.sampleRate), x = buf.getChannelData(0);
-      for (let i = 0; i < len; i++) x[i] = Math.random() * 2 - 1;
-      const nz = ctx.createBufferSource(); nz.buffer = buf;
-      const nbp = ctx.createBiquadFilter(); nbp.type = "bandpass"; nbp.frequency.value = rnd(2200, 3000); nbp.Q.value = 1.2;
-      const ng = ctx.createGain();
-      ng.gain.setValueAtTime(0, t0);
-      ng.gain.linearRampToValueAtTime(0.22, t0 + 0.006);
-      ng.gain.exponentialRampToValueAtTime(0.025, t0 + 0.08);
-      ng.gain.setValueAtTime(0.025, end - 0.05);
-      ng.gain.linearRampToValueAtTime(0, end);
-      nz.connect(nbp); nbp.connect(ng); ng.connect(env);
-      nz.start(t0); nz.stop(stopAt);
-      vib.start(t0); vib.stop(stopAt); trem.start(t0); trem.stop(stopAt);
     }
   };
 

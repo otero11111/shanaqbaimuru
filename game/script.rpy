@@ -293,8 +293,6 @@ label start:
     extend " eis o rei que percorreu as nações do mundo."
     extend " Ele era sábio, ele viu coisas misteriosas e conheceu segredos."
     extend " Ele nos trouxe uma história dos dias que antecederam o dilúvio.''"
-    # O tema some em 3 s nesta fala; silêncio até Rag All Night Long
-    stop music fadeout 3.0
     "''Partiu numa longa jornada, cansou-se, exauriu-se em trabalhos e, ao retornar, descansou e gravou na pedra toda a sua história.''"
     scene bg gilgamesh with dissolve
     show screen interface
@@ -302,6 +300,8 @@ label start:
     show crianca
     a happy "E então? Se orgulha do seu Gilgamesh?"
     c happy "Por enquanto sim."
+    # O tema some em 3 s depois desta fala; silêncio até Rag All Night Long
+    stop music fadeout 3.0
     a blink "Eu gostei da versão C.E.O. de Uruk."
     c tired "Quando for sua vez de contar a história você usa ele, então."
     a neutro "Pois bem. Se você mudar de ideia-"

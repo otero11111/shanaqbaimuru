@@ -147,6 +147,11 @@
       // play sound grito   (efeitos sintetizados na hora; ver SFX no engine.js)
       m = line.match(/^play\s+sound\s+["']?([A-Za-z_][A-Za-z0-9_]*)["']?\s*$/);
       if (m && SFX[m[1]]) { ops.push({ type: "sfx", name: m[1], notes: notes, line: lineNo }); return; }
+      // play sound "audio/glitch.mp3"   (arquivo de som)   /   stop sound [fadeout 0.2]
+      m = line.match(/^play\s+sound\s+(["'])(.+?\.(?:mp3|ogg|wav|m4a|opus))\1\s*$/i);
+      if (m) { ops.push({ type: "sfx", file: m[2], notes: notes, line: lineNo }); return; }
+      m = line.match(/^stop\s+sound(?:\s+fadeout\s+([\d.]+))?\s*$/);
+      if (m) { ops.push({ type: "sfxstop", fade: m[1] ? parseFloat(m[1]) : 0, notes: notes, line: lineNo }); return; }
 
       if (/^(with|play|stop|pause|window|queue|voice)\b/.test(line)) {
         ops.push({ type: "ignored", raw: line, notes: notes, line: lineNo });
@@ -539,6 +544,7 @@
       if (!audioCtx) {
         audioCtx = new AC();
         sfxOut = makeLimiter(audioCtx);
+        if (story) preloadSounds();
         const len = Math.floor(audioCtx.sampleRate * 0.03);
         clickBuf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
         const d = clickBuf.getChannelData(0);
@@ -567,6 +573,53 @@
     unlockAudio();
     if (!audioCtx || !SFX[name]) return;
     try { SFX[name](audioCtx, sfxOut); } catch (e) { console.warn("som " + name + ":", e); }
+  }
+
+  // Sons de arquivo (play sound "audio/x.mp3" / stop sound fadeout 0.2): carregados uma vez
+  // com Web Audio, tocam no canal "sound" (um de cada vez, como no Ren'Py).
+  const soundBufs = {};
+  let soundNow = null;
+  function loadSound(file) {
+    if (!audioCtx) return null;
+    if (!soundBufs[file]) {
+      soundBufs[file] = fetch("game/" + file).then(function (r) { return r.arrayBuffer(); })
+        .then(function (ab) { return new Promise(function (ok, bad) { audioCtx.decodeAudioData(ab, ok, bad); }); })
+        .catch(function (e) { console.warn("som " + file + ":", e); delete soundBufs[file]; return null; });
+    }
+    return soundBufs[file];
+  }
+  function preloadSounds() {
+    story.steps.forEach(function (s) { if (s.type === "sfx" && s.file) loadSound(s.file); });
+  }
+  function playSoundFile(file) {
+    unlockAudio();
+    stopSound(0);
+    const p = loadSound(file);
+    if (!p) return;
+    const token = {};
+    soundNow = token;
+    p.then(function (buf) {
+      if (!buf || soundNow !== token || audioCtx.state !== "running") return;
+      const src = audioCtx.createBufferSource();
+      src.buffer = buf;
+      const g = audioCtx.createGain();
+      src.connect(g); g.connect(audioCtx.destination);
+      src.start();
+      token.src = src; token.gain = g;
+    });
+  }
+  function stopSound(fade) {
+    const t = soundNow;
+    soundNow = null;
+    if (!t || !t.src) return;
+    try {
+      const now = audioCtx.currentTime;
+      if (fade > 0) {
+        t.gain.gain.setValueAtTime(t.gain.gain.value, now);
+        t.gain.gain.linearRampToValueAtTime(0, now + fade);
+        t.src.stop(now + fade + 0.02);
+      } else t.src.stop();
+    } catch (e) {}
   }
 
   // Música: começa do início (sem repetir) toda vez que aparece a fala
@@ -777,7 +830,9 @@
       else if (st.type === "screen") setScreen(st.what, st.on);
       else if (st.type === "portrait") applyPortraits(portraitsAt(pos));
       else if (st.type === "return") { pos = story.steps.length; break; }
+      else if (st.type === "sfx" && st.file) { if (!skipping) playSoundFile(st.file); }
       else if (st.type === "sfx") { if (!skipping) playSfx(st.name); }
+      else if (st.type === "sfxstop") stopSound(st.fade);
       else if (st.type === "pause" && st.secs === null) {
         pos++;
         clickWait = function () { clickWait = null; runThen(notes, done); };
@@ -882,6 +937,7 @@
 
   function jumpScene(p) {
     clickWait = null;
+    stopSound(0);
     applyPortraits(portraitsAt(p));
     const scr = screensAt(p);
     for (const n in SCREENS) setScreen(n, !!scr[n]);

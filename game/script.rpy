@@ -190,6 +190,7 @@ label start:
     c tired "Nunca mais. Muito cansativo."
     scene bg podia_jogo with dissolve
     a "Um videogame?"
+    play sound "audio/mola.mp3"
     c angry "Você tem noção de quanto trabalho dá fazer um videogame do zero?"
     scene bg cinema with dissolve
     a blink "Você é exigente demais..."

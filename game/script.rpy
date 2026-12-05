@@ -295,7 +295,6 @@ label start:
     show screen interface
     show adulto
     show crianca
-    play music "audio/rag_all_night_long.mp3"
     a happy "E então? Se orgulha do seu Gilgamesh?"
     c happy "Por enquanto sim."
     a blink "Eu gostei da versão C.E.O. de Uruk."
@@ -306,6 +305,7 @@ label start:
     #Fade
     #Esse texto aparece em cima
     scene bg uruk_distante with fade
+    play music "audio/rag_all_night_long.mp3"
     "Arredores de Uruk, 2700 a.C."
     #Aqui começa a cena. Arredores de cidade épico
     "O rei Gilgamesh era sem dúvidas um tirano."

@@ -128,7 +128,7 @@ label start:
     show adulto
     show crianca
     # Exceção: o tema acaba de repente e o Geffen entra direto (sem crossfade)
-    play music "audio/geffen.mp3" fadeout 0 fadein 0
+    play music "audio/geffen.mp3" fadeout 0 fadein 0 delay 2.0
     c tired "{i}De novo{/i} essa história?"
     a happy "Claro."
     c neutral "Por quê?"

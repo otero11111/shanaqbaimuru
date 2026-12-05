@@ -238,6 +238,7 @@
         <dt>Música</dt><dd>“The Epic of Gilgamesh”, de Peter Pringle</dd>
         <dt>Música</dt><dd>“Lingering Ice”, de Keita Haga</dd>
   <dt>Música</dt><dd>“Theme of Geffen”, de SoundTeMP</dd>
+  <dt>Música</dt><dd>“Rag All Night Long”, de SoundTeMP</dd>
   <dt>Música</dt><dd>“A Slight Disturbance”, de Electronic Orange Ash</dd>
   <dt>Fundos</dt><dd>Nicolas Moraes (@Sheshy)</dd>
       </dl>
@@ -567,6 +568,7 @@ label start:
     show screen interface
     show adulto
     show crianca
+    play music "audio/rag_all_night_long.mp3"
     a happy "E então? Se orgulha do seu Gilgamesh?"
     c happy "Por enquanto sim."
     a blink "Eu gostei da versão C.E.O. de Uruk."
@@ -590,6 +592,7 @@ label start:
     "E, portanto, inigualado abaixo dos céus."
     "O povo de Uruk clamou aos deuses, na busca de algo que pudesse impedi-lo."
     "E assim, Gilgamesh não estava mais inigualado."
+    stop music fadeout 1.0
     #  Ilustrações de Enkidu modo kaiju na selvagem
     #Floresta modo eden
     scene criacao_enkidu with dissolve

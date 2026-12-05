@@ -278,14 +278,17 @@ label start:
     hide adulto
     hide crianca
     stop music fadeout 2.0
+    # Só a caixa de texto, sem a moldura da cena
+    hide screen interface
     scene black with fade
-    centered "''Proclamarei ao mundo os feitos de Gilgamesh.''"
-    centered "''Eis o homem para quem todas as coisas eram conhecidas;"
+    "''Proclamarei ao mundo os feitos de Gilgamesh.''"
+    "''Eis o homem para quem todas as coisas eram conhecidas;"
     extend " eis o rei que percorreu as nações do mundo."
     extend " Ele era sábio, ele viu coisas misteriosas e conheceu segredos."
     extend " Ele nos trouxe uma história dos dias que antecederam o dilúvio.''"
-    centered "''Partiu numa longa jornada, cansou-se, exauriu-se em trabalhos e, ao retornar, descansou e gravou na pedra toda a sua história.''"
+    "''Partiu numa longa jornada, cansou-se, exauriu-se em trabalhos e, ao retornar, descansou e gravou na pedra toda a sua história.''"
     scene bg gilgamesh with dissolve
+    show screen interface
     show adulto
     show crianca
     a happy "E então? Se orgulha do seu Gilgamesh?"
@@ -619,6 +622,9 @@ label start:
     a happy "É claro."
     hide adulto
     hide crianca
+    # Só o texto no fundo preto, como no começo
+    hide screen interface
+    hide screen caixas
     scene black with fade
     centered "''Proclamarei ao mundo os feitos de Gilgamesh.''"
     centered "''Eis o homem para quem todas as coisas eram conhecidas;"

@@ -45,6 +45,23 @@ service cloud.firestore {
       allow create, update: if validTV();
     }
 
+    // Modo Controle: tamanho da tela (w, h: 10 a 200 %) e volume (vol: 0 a 100 %) da TV.
+    // Aberto como o tv/state, mas só com estes campos e dentro destes limites.
+    function pctIn(d, k, lo, hi) {
+      return !(k in d) || (d[k] is int && d[k] >= lo && d[k] <= hi);
+    }
+    function validDisplay() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['w', 'h', 'vol', 'updatedAt'])
+        && pctIn(d, 'w', 10, 200) && pctIn(d, 'h', 10, 200) && pctIn(d, 'vol', 0, 100)
+        && ms(d, 'updatedAt');
+    }
+
+    match /tv/display {
+      allow read: if true;
+      allow create, update: if validDisplay();
+    }
+
     // Qualquer outro caminho: negado.
     match /{document=**} {
       allow read, write: if false;

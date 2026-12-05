@@ -29,6 +29,7 @@ const db = getFirestore(app);
 
 // Dados de cada jogador ficam em users/{uid}. Só o próprio jogador lê e escreve.
 const tvRef = doc(db, "tv", "state");
+const displayRef = doc(db, "tv", "display");
 function profileRef(uid) { return doc(db, "users", uid || auth.currentUser.uid); }
 
 const gilFirebase = {
@@ -56,6 +57,11 @@ const gilFirebase = {
     return onSnapshot(tvRef, (s) => cb(s.exists() ? s.data({ serverTimestamps: "estimate" }) : null), onErr);
   },
   setTV(data) { return setDoc(tvRef, { ...data, updatedAt: serverTimestamp() }, { merge: true }); },
+  // Modo Controle: ajustes de exibição da TV em tv/display { w, h, vol } (inteiros, em %).
+  watchDisplay(cb, onErr) {
+    return onSnapshot(displayRef, (s) => cb(s.exists() ? s.data() : null), onErr);
+  },
+  setDisplay(data) { return setDoc(displayRef, { ...data, updatedAt: serverTimestamp() }, { merge: true }); },
   // fn recebe o estado atual (ou null) e devolve os campos a gravar, ou null para não gravar.
   tvTransaction(fn) {
     return runTransaction(db, async (tx) => {

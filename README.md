@@ -84,6 +84,7 @@ O site está ligado ao projeto Firebase `shanaqbaimuru-2018d` (app web "Writing 
 | Arquivo | Para que serve |
 |---|---|
 | `firebase.js` | Inicia o Firebase (Authentication e Firestore) e expõe `window.gilFirebase` para o jogo. A `firebaseConfig` ali é pública por natureza; quem protege os dados são as regras. |
+| `controle/` | Modo Controle: muda tamanho da tela e volume da TV (modo Host) em tempo real. |
 | `conta/` | Página de teste de login: criar conta, entrar, sair e trocar senha. Abre em `https://otero11111.github.io/shanaqbaimuru/conta/`. |
 | `firestore.rules` | Regras de segurança do Firestore. Tudo fechado, e cada jogador só lê e escreve o próprio `users/{uid}`. |
 | `firebase.json`, `.firebaserc` | Configuração do Firebase CLI. `firebase deploy --only firestore:rules` publica as regras deste arquivo. |
@@ -111,3 +112,17 @@ No Raspberry, para não precisar desse toque, abra o Chromium com `--autoplay-po
 (por exemplo, `chromium-browser --kiosk --autoplay-policy=no-user-gesture-required https://otero11111.github.io/shanaqbaimuru/`).
 
 O estado fica no documento `tv/state` do Firestore. A senha fica no código do site, então é só uma trava simples.
+
+### Modo Controle
+
+`https://otero11111.github.io/shanaqbaimuru/controle/` (senha `123`, a mesma do Host) ajusta a TV em tempo real,
+de qualquer outro aparelho:
+
+- **Largura** e **Altura** da tela, de 10 % a 200 % do tamanho normal. Com "Manter a proporção" marcado, as duas
+  andam juntas; desmarcado, dá para esticar ou encolher só uma. Abaixo de 100 % o resto da tela fica preto
+  (bom para projetor ou TV que corta as bordas). **Tela 100%** volta ao normal.
+- **Volume** de 0 % a 100 % (música, trilhas e efeitos). **Mudo** zera e volta ao volume anterior.
+
+A bolinha no topo mostra se há uma TV no modo Host ligada. Os ajustes ficam no documento `tv/display`
+do Firestore e a TV também os guarda no próprio aparelho, então continuam valendo depois de reabrir a página.
+Celulares jogando normalmente não são afetados.

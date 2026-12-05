@@ -481,6 +481,43 @@ label start:
     pause 0.2
     hide bigboom
     pause 0.05
+    # Segunda vez da mesma sequência (o flicker roda duas vezes)
+    show bigboom
+    pause 0.2
+    hide bigboom
+    pause 0.05
+    show flash_brumadinho
+    pause 0.2
+    hide flash_brumadinho
+    pause 0.05
+    show bigboom
+    pause 0.2
+    hide bigboom
+    pause 0.05
+    show flash_motherbomb
+    pause 0.2
+    hide flash_motherbomb
+    pause 0.05
+    show bigboom
+    pause 0.2
+    hide bigboom
+    pause 0.05
+    show flash_nagasaki
+    pause 0.2
+    hide flash_nagasaki
+    pause 0.05
+    show bigboom
+    pause 0.2
+    hide bigboom
+    pause 0.05
+    show flash_fogueira
+    pause 0.2
+    hide flash_fogueira
+    pause 0.05
+    show bigboom
+    pause 0.2
+    hide bigboom
+    pause 0.05
     stop sound fadeout 0.2
     # 3 CGS. Ishtar rindo, Touro dos Céus modo épico, luta épica
     show adulto

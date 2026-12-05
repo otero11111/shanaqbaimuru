@@ -277,12 +277,23 @@
 
     // Agrupa say + extends num só "passo" com vários pedaços
     const steps = [];
-    ops.forEach(function (op) {
+    let heldPortraits = [];   // show adulto happy entre uma fala e um extend: troca a cara nesse clique
+    ops.forEach(function (op, i) {
+      if (op.type === "portrait" && steps.length && steps[steps.length - 1].type === "say") {
+        let j = i + 1;
+        while (j < ops.length && ops[j].type === "portrait") j++;
+        if (j < ops.length && ops[j].type === "extend") { heldPortraits.push(op); return; }
+      }
       if (op.type === "extend") {
         const prev = steps[steps.length - 1];
         if (prev && prev.type === "say") {
           prev.parts.push(op.text);
           prev.partNotes.push(op.notes);
+          if (heldPortraits.length) {
+            prev.partPortraits = prev.partPortraits || {};
+            prev.partPortraits[prev.parts.length - 1] = heldPortraits;
+            heldPortraits = [];
+          }
         } else errors.push("Linha " + op.line + ": extend sem fala anterior.");
         return;
       }
@@ -1206,16 +1217,23 @@
       box.appendChild(d);
     });
   }
-  function portraitsAt(p) {
+  function portraitsAt(p, pt) {
     const state = {};
     story.portraits.forEach(function (pt) { state[pt.tag] = { on: false, expr: pt.expr }; });
+    function apply(s) {
+      state[s.tag].on = s.on;
+      if (s.expr) state[s.tag].expr = s.expr;
+    }
     for (let k = 0; k <= Math.min(p, story.steps.length - 1); k++) {
       const s = story.steps[k];
-      if (s.type === "portrait") {
-        state[s.tag].on = s.on;
-        if (s.expr) state[s.tag].expr = s.expr;
-      } else if (s.type === "say" && s.expr) {
-        state[story.characters[s.who].image].expr = s.expr;
+      if (s.type === "portrait") apply(s);
+      else if (s.type === "say") {
+        if (s.expr) state[story.characters[s.who].image].expr = s.expr;
+        // trocas de retrato presas a um extend: até o pedaço atual (ou todos, em falas já passadas)
+        if (s.partPortraits) {
+          const upto = k === p ? (pt || 0) : s.parts.length - 1;
+          for (let q = 1; q <= upto; q++) (s.partPortraits[q] || []).forEach(apply);
+        }
       }
     }
     return state;
@@ -1250,7 +1268,7 @@
   function display(extraNotes) {
     if (pos >= story.steps.length) { endGame(); return; }
     const st = story.steps[pos];
-    applyPortraits(portraitsAt(pos));
+    applyPortraits(portraitsAt(pos, part));
     tvSend();
     playClick();
     if (part === 0 && st.parts[0].indexOf(MUSIC_CUE) >= 0) playMusic();

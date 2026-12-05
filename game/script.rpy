@@ -246,6 +246,8 @@ label start:
     c "A versão original tem gente demais."
     a neutro "Uma pena, eu gosto de todos."
     c neutral "Até dos homens-escorpião aleatórios?"
+    show adulto happy
+    extend ""
     #Shit eating grin.
     c violent "{i}Tá.{/i} Vamos ver..."
     c neutral "Gilgamesh e Enkidu são necessários."

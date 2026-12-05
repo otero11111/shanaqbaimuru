@@ -527,7 +527,7 @@ label start:
     scene bg sol with fade
     show enkidu final at left
     show shamhat staring at right
-    play music "audio/lingering_ice.mp3"
+    play music "audio/seven_days_seven_nights.mp3"
     e "Mulher."
     "Seu corpo, antes capaz de enfrentar os animais mais poderosos da terra, agora mal conseguia se mover."
     e "Foi você."
@@ -584,10 +584,11 @@ label start:
     "Por um dia inteiro, e por mais um."
     "Até que finalmente compreendeu que seu amigo não voltaria."
     "Então o rei de Uruk chorou."
-    stop music fadeout 2.0
     scene bg jogo with dissolve
     show adulto
     show crianca
+    # Último diálogo da Criança e do Adulto
+    play music "audio/lingering_ice.mp3"
     c tired "Que melodrama."
     a happy "Até eu gosto de ser dramático às vezes."
     c pensive "Você... Parece uma cena meio específica."
@@ -637,6 +638,7 @@ label start:
     a happy "É claro."
     hide adulto
     hide crianca
+    stop music fadeout 1.0
     # Só o texto no fundo preto, como no começo
     hide screen interface
     hide screen caixas

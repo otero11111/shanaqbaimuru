@@ -1164,14 +1164,91 @@
 
   // Telas (show screen / hide screen): "interface" (moldura + caixas) e "caixas" (só caixa de texto e de nome).
   // escuro: tela inteira preta com fade (show screen escuro / hide screen escuro)
-  const SCREENS = { interface: "ui", caixas: "uibox", escuro: "escuro" };
+  // folhas: folhas brancas caindo na diagonal (canvas animado; show screen folhas / hide screen folhas)
+  const SCREENS = { interface: "ui", caixas: "uibox", escuro: "escuro", folhas: "folhas" };
   function setScreen(name, on) {
     const cls = SCREENS[name];
     if (!cls) return;
     const was = $("stage").classList.contains(cls);
     $("stage").classList.toggle(cls, on);
     if (on && !was) requestAnimationFrame(fitStage);
+    if (name === "folhas") { if (on) Folhas.start(); else Folhas.stop(); }
   }
+
+  // Partículas de folhas brancas caindo do canto superior esquerdo para o inferior direito
+  const Folhas = (function () {
+    let raf = 0, last = 0, leaves = [], offTimer = null, W = 0, H = 0;
+    const N = 46;
+    function cv() { return $("folhas"); }
+    function resize() {
+      const c = cv(), w = c.clientWidth, h = c.clientHeight;
+      if (w && h && (w !== W || h !== H)) { W = c.width = w; H = c.height = h; }
+    }
+    function spawn(l, first) {
+      l.size = 9 + Math.random() * 16;
+      l.speed = 70 + Math.random() * 90;          // px/s ao longo da diagonal
+      l.dir = 0.55 + (Math.random() - 0.5) * 0.35; // ângulo (rad): para a direita e para baixo
+      l.rot = Math.random() * Math.PI * 2;
+      l.spin = (Math.random() - 0.5) * 2.2;
+      l.sway = Math.random() * Math.PI * 2;
+      l.swaySpd = 0.8 + Math.random() * 1.4;
+      l.flip = Math.random() * Math.PI * 2;
+      l.alpha = 0.35 + Math.random() * 0.55;
+      if (first) { l.x = Math.random() * W; l.y = Math.random() * H; }
+      else if (Math.random() < W / (W + H)) { l.x = Math.random() * W * 0.9 - W * 0.15; l.y = -30; }
+      else { l.x = -30; l.y = Math.random() * H * 0.9 - H * 0.15; }
+    }
+    function draw(ctx, l) {
+      ctx.save();
+      ctx.translate(l.x, l.y);
+      ctx.rotate(l.rot);
+      ctx.scale(1, 0.35 + 0.65 * Math.abs(Math.cos(l.flip)));  // folha girando em 3D
+      ctx.globalAlpha = l.alpha;
+      const r = l.size;
+      ctx.beginPath();
+      ctx.moveTo(-r, 0);
+      ctx.quadraticCurveTo(-r * 0.2, -r * 0.62, r, 0);
+      ctx.quadraticCurveTo(-r * 0.2, r * 0.62, -r, 0);
+      ctx.fill();
+      ctx.globalAlpha = l.alpha * 0.5;
+      ctx.beginPath(); ctx.moveTo(-r * 1.25, 0); ctx.lineTo(r * 0.8, 0); ctx.stroke();  // talo/nervura
+      ctx.restore();
+    }
+    function frame(t) {
+      raf = requestAnimationFrame(frame);
+      const dt = Math.min(0.05, (t - (last || t)) / 1000); last = t;
+      resize();
+      const ctx = cv().getContext("2d");
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = "rgb(255, 255, 255)";
+      ctx.strokeStyle = "rgb(255, 255, 255)";
+      ctx.lineWidth = 1.2;
+      leaves.forEach(function (l) {
+        l.sway += l.swaySpd * dt; l.flip += l.swaySpd * 1.3 * dt; l.rot += l.spin * dt;
+        const v = l.speed * dt, w = Math.sin(l.sway) * 28 * dt;
+        l.x += Math.cos(l.dir) * v - Math.sin(l.dir) * w;
+        l.y += Math.sin(l.dir) * v + Math.cos(l.dir) * w;
+        if (l.x > W + 40 || l.y > H + 40) spawn(l, false);
+        draw(ctx, l);
+      });
+    }
+    return {
+      start: function () {
+        clearTimeout(offTimer);
+        if (raf) return;
+        resize();
+        if (!leaves.length) for (let k = 0; k < N; k++) { const l = {}; spawn(l, true); leaves.push(l); }
+        last = 0; raf = requestAnimationFrame(frame);
+      },
+      stop: function () {
+        clearTimeout(offTimer);
+        offTimer = setTimeout(function () {  // espera o fade do CSS terminar
+          cancelAnimationFrame(raf); raf = 0; leaves = [];
+          const c = cv(); c.getContext("2d").clearRect(0, 0, c.width, c.height);
+        }, 1300);
+      }
+    };
+  })();
   // Trilha (play music) que deve estar tocando na posição p
   function bgmAt(p) {
     let f = null;

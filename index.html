@@ -35,6 +35,8 @@
   /* show screen escuro: tela inteira preta com fade, por cima de tudo do jogo (não bloqueia o clique) */
   #escuro { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; transition: opacity .8s ease; z-index: 5; }
   #stage.escuro #escuro { opacity: 1; }
+  #folhas { position: absolute; inset: calc(-1 * var(--ey)) calc(-1 * var(--ex)); width: calc(100% + 2 * var(--ex)); height: calc(100% + 2 * var(--ey)); opacity: 0; pointer-events: none; transition: opacity 1.2s ease; }
+  #stage.folhas #folhas { opacity: 1; }
   /* Vídeos: tela inteira, sem a moldura da cena, atrás da caixa de texto */
   #video { position: absolute; inset: 0; pointer-events: none; display: none; background: #000; }
   #stage.movie #video { display: block; }
@@ -216,6 +218,7 @@
   <div id="ui-window"></div>
   <div id="sprites"></div>
   <div id="video"></div>
+  <canvas id="folhas"></canvas>
 
   <div id="game" hidden>
     <div id="notes" hidden></div>
@@ -404,6 +407,8 @@ label start:
     scene black
 
     # Começar com algo como os flocos de neve do começo da ZATO. Fundo preto e alguns detalhes.
+    # Folhas brancas caindo na diagonal até o "Partiu numa longa jornada..."
+    show screen folhas
 
 
 
@@ -415,6 +420,7 @@ label start:
     centered "''Partiu numa longa jornada, cansou-se, exauriu-se em trabalhos e, ao retornar, descansou e gravou na pedra toda a sua história.''"
     # Buzina aguda junto com o corte seco do tema; o Geffen entra direto
     play sound buzina
+    hide screen folhas
     scene bg cinema with dissolve
     # Só a caixa de texto e a caixa de nome da interface nova. Para tirar: hide screen caixas
     show screen caixas
@@ -1008,7 +1014,7 @@ label start:
 
 </script>
 <script src="grito.js?v=7c78badd"></script>
-<script src="engine.js?v=2de0f3a0"></script>
+<script src="engine.js?v=c66ecd72"></script>
 <script type="module" src="firebase.js"></script>
 </body>
 </html>

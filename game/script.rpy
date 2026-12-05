@@ -111,6 +111,8 @@ label start:
     scene black
 
     # Começar com algo como os flocos de neve do começo da ZATO. Fundo preto e alguns detalhes.
+    # Folhas brancas caindo na diagonal até o "Partiu numa longa jornada..."
+    show screen folhas
 
 
 
@@ -122,6 +124,7 @@ label start:
     centered "''Partiu numa longa jornada, cansou-se, exauriu-se em trabalhos e, ao retornar, descansou e gravou na pedra toda a sua história.''"
     # Buzina aguda junto com o corte seco do tema; o Geffen entra direto
     play sound buzina
+    hide screen folhas
     scene bg cinema with dissolve
     # Só a caixa de texto e a caixa de nome da interface nova. Para tirar: hide screen caixas
     show screen caixas

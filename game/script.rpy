@@ -337,6 +337,9 @@ label start:
     scene bg floresta with dissolve
     show enkidu base at center
     "Mas um dia, ele se viu frente a frente a uma criatura que nunca tinha visto antes."
+    # Shamhat entra à esquerda e o Enkidu desliza para a direita
+    show enkidu base at right
+    show shamhat happy at left
     "Uma mulher."
     c pensive "Enkidu é definido pela mudança. Então sua aparência estar em constante transição é uma boa ideia."
     a neutro "Mas para Shamhat. O que você pensa?"
@@ -351,10 +354,6 @@ label start:
     c happy "Tá bom. Tá bom."
     c "Eu rabisquei um pouco e ficou..."
     extend " assim!"
-    #Mostrar shamhat.
-    # Shamhat entra à esquerda e o Enkidu desliza para a direita
-    show enkidu base at right
-    show shamhat happy at left
     show shamhat shocked
     a chock "De onde vem essa ideia?"
     c tired "Eu não quero gastar tempo pensando numa personagem que nem briga."

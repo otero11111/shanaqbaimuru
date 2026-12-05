@@ -326,9 +326,11 @@ label start:
     "Aruru, a deusa de criação, mergulhou as mãos na água e pegou um pedaço de barro."
     scene bg barro_enkidu with dissolve
     "Quando ele foi largado na floresta, lá nasceu Enkidu."
+    show enkidu base at left
     c happy "E agora os moradores de Uruk tinham {i}dois{/i} semideuses irritadiços para lidar."
     ". . ."
     scene bg floresta_enkidu with dissolve
+    show enkidu base at left
     "Enkidu vivia entre as feras, comia grama nas colinas junto das gazelas e rondava os poços de água como os animais da floresta."
     "Junto com os rebanhos de animais de caça, ele se alegrava com a água."
     #CG do kaiju alegre no meio dos bichinhos.

@@ -40,6 +40,15 @@
   #stage.movie #ui-window { display: none !important; }
   #bg video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
   #video video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  /* Sem a moldura da cena (show screen interface): fundo, imagens, vídeos e o escuro passam do palco
+     e cobrem a tela inteira, sem faixas pretas em cima/embaixo nem dos lados (--ex/--ey vêm do fitStage). */
+  #stage { --ex: 0px; --ey: 0px; }
+  #stage:not(.ui) #bg, #stage:not(.ui) #fg, #video, #escuro { inset: calc(-1 * var(--ey)) calc(-1 * var(--ex)); }
+  /* Imagens/vídeos com borda desenhada no próprio arquivo (classe framed, detectada no engine.js):
+     ampliados 8% na altura e 4% na largura (com cover), o que esconde a borda preta e a linha branca. */
+  #stage:not(.ui) #bg.framed { background-size: 0 0; }
+  #stage:not(.ui) #bg.framed::before { content: ""; position: absolute; left: -2%; top: -4%; width: 104%; height: 108%; background-image: inherit; background-position: center; background-size: cover; background-repeat: no-repeat; }
+  #stage:not(.ui) #bg video.framed, #stage:not(.ui) #fg img.framed, #video video.framed { position: absolute; left: -2%; top: -4%; width: 104%; height: 108%; }
   #sprites img.sprite[data-at="left"] { left: 25%; }
   #sprites img.sprite[data-at="right"] { left: 75%; }
 

@@ -9,28 +9,25 @@
   // ---------- Parser ----------
   const SFX = {
     grito: function (ctx, out) { if (window.GritoGlitch) window.GritoGlitch.play(ctx, { volume: 2, destination: out }); },
-    // Quick reverse sweep: ruído e um tom que sobem de volume e de altura e cortam seco no pico (0,35 s).
-    reverse_sweep: function (ctx, out) {
-      const t0 = ctx.currentTime + 0.01, d = 0.35, end = t0 + d;
-      const len = Math.ceil(ctx.sampleRate * (d + 0.05));
-      const buf = ctx.createBuffer(1, len, ctx.sampleRate), x = buf.getChannelData(0);
-      for (let i = 0; i < len; i++) x[i] = Math.random() * 2 - 1;
-      const noise = ctx.createBufferSource(); noise.buffer = buf;
-      const bp = ctx.createBiquadFilter(); bp.type = "bandpass"; bp.Q.value = 1.4;
-      bp.frequency.setValueAtTime(400, t0); bp.frequency.exponentialRampToValueAtTime(9000, end);
-      const gn = ctx.createGain();
-      gn.gain.setValueAtTime(0.0001, t0); gn.gain.exponentialRampToValueAtTime(1.3, end);
-      gn.gain.setValueAtTime(0, end);
-      noise.connect(bp); bp.connect(gn); gn.connect(out);
-      const osc = ctx.createOscillator(); osc.type = "sawtooth";
-      osc.frequency.setValueAtTime(110, t0); osc.frequency.exponentialRampToValueAtTime(1760, end);
-      const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 3000;
-      const go = ctx.createGain();
-      go.gain.setValueAtTime(0.0001, t0); go.gain.exponentialRampToValueAtTime(0.35, end);
-      go.gain.setValueAtTime(0, end);
-      osc.connect(lp); lp.connect(go); go.connect(out);
-      noise.start(t0); noise.stop(end + 0.02);
-      osc.start(t0); osc.stop(end + 0.02);
+    // Buzina aguda: duas notas dissonantes (como buzina de carro, só que mais aguda), curta e seca (0,45 s).
+    buzina: function (ctx, out) {
+      const t0 = ctx.currentTime + 0.01, d = 0.45, end = t0 + d;
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0, t0);
+      g.gain.linearRampToValueAtTime(0.5, t0 + 0.008);
+      g.gain.setValueAtTime(0.5, end - 0.03);
+      g.gain.linearRampToValueAtTime(0, end);
+      const bp = ctx.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 2200; bp.Q.value = 0.8;
+      const sh = ctx.createWaveShaper(), curve = new Float32Array(1024);
+      for (let i = 0; i < 1024; i++) { const x = i / 511.5 - 1; curve[i] = Math.tanh(3 * x); }
+      sh.curve = curve;
+      sh.connect(bp); bp.connect(g); g.connect(out);
+      [880, 1108].forEach(function (f) {
+        const o = ctx.createOscillator(); o.type = "square"; o.frequency.value = f;
+        const og = ctx.createGain(); og.gain.value = 0.35;
+        o.connect(og); og.connect(sh);
+        o.start(t0); o.stop(end + 0.02);
+      });
     }
   };
 

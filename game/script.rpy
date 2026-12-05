@@ -502,6 +502,8 @@ label start:
     a "Tudo que você vai saber é que a história existe."
     extend " Te resta acreditar que em algum lugar, alguém leu e entendeu."
     show screen interface
+    # Teatro até "Vamos ter que pular um pouco pra frente."
+    scene bg teatro with dissolve
     c tired "Parece... Fútil."
     a blink "Como procurar a imortalidade?"
     extend " Ou visitar o fim do mundo para achar a erva da vida eterna, para perder tudo isso por causa de uma cobra qualquer?"

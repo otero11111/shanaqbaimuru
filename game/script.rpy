@@ -56,7 +56,6 @@ image ishtar serious = "images/sprites/ishtar_serious.png"
 image ishtar threatening = "images/sprites/ishtar_threatening.png"
 image shamhat happy = "images/sprites/shamhat_happy.png"
 image shamhat talking = "images/sprites/shamhat_talking.png"
-image shamhat staring = "images/sprites/shamhat_staring.png"
 image shamhat shocked = "images/sprites/shamhat_shocked.png"
 image shamhat tired = "images/sprites/shamhat_tired.png"
 # Enkidu muda com o tempo: base (selvagem) -> intermediate_1 -> intermediate_2 -> final.
@@ -362,7 +361,7 @@ label start:
     c angry "Alguma objeção?"
     a neutro "Claro que não. Essa história é-"
     c happy "Essa história é minha. 'Pois bem.'"
-    show shamhat staring
+    show shamhat shocked
     # O olhar deles se cruza. Aquela coisa de duas pngs pra isso.
     "Então Enkidu encontra Shamhat."
     show shamhat happy
@@ -571,7 +570,7 @@ label start:
     #Enkidu moribundo.
     scene bg sol with fade
     show enkidu final at left
-    show shamhat staring at right
+    show shamhat shocked at right
     play music "audio/seven_days_seven_nights.mp3"
     e "Mulher."
     "Seu corpo, antes capaz de enfrentar os animais mais poderosos da terra, agora mal conseguia se mover."

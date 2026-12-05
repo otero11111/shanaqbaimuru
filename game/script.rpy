@@ -484,6 +484,8 @@ label start:
     c angry "Eu tô começando a ficar com raiva."
     # Efeito de tremer e coisas começando a quebrar
     scene bg tvermelha with dissolve
+    # Sem a moldura da cena até "...alguém leu e entendeu."
+    hide screen interface
     a chock "Hm?"
     c angry "Sem 'Hm'."
     extend " Eu estou decidindo tudo isso e contando a história inteira de novo."
@@ -499,6 +501,7 @@ label start:
     a "Você não vai saber se o leitor vai entender também. Isso é com ele."
     a "Tudo que você vai saber é que a história existe."
     extend " Te resta acreditar que em algum lugar, alguém leu e entendeu."
+    show screen interface
     c tired "Parece... Fútil."
     a blink "Como procurar a imortalidade?"
     extend " Ou visitar o fim do mundo para achar a erva da vida eterna, para perder tudo isso por causa de uma cobra qualquer?"

@@ -119,9 +119,8 @@ label start:
     extend " Ele era sábio, ele viu coisas misteriosas e conheceu segredos."
     extend " Ele nos trouxe uma história dos dias que antecederam o dilúvio.''"
     centered "''Partiu numa longa jornada, cansou-se, exauriu-se em trabalhos e, ao retornar, descansou e gravou na pedra toda a sua história.''"
-    # Quick reverse sweep subindo por cima do tema; no pico o tema corta e o Geffen entra
-    play sound reverse_sweep
-    pause 0.35
+    # Buzina aguda junto com o corte seco do tema; o Geffen entra direto
+    play sound buzina
     scene bg cinema with dissolve
     # Só a caixa de texto e a caixa de nome da interface nova. Para tirar: hide screen caixas
     show screen caixas

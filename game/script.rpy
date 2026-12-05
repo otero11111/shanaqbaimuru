@@ -169,7 +169,7 @@ label start:
     a neutro "Se você não gosta da versão que eu te contei. . ."
     play music "audio/slight_disturbance.mp3"
     a happy "Por que não tentamos contar de novo? Até você gostar da história."
-    c null ". . ."
+    c null "..."
     extend "................................................................"
     extend "................................................................................................................................................................................................................................................................"
     c tired "Você não vai me deixar dizer não, né?"

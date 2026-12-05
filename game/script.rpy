@@ -326,16 +326,16 @@ label start:
     "Aruru, a deusa de criação, mergulhou as mãos na água e pegou um pedaço de barro."
     scene bg barro_enkidu with dissolve
     "Quando ele foi largado na floresta, lá nasceu Enkidu."
-    show enkidu base at left
+    show enkidu base at center
     c happy "E agora os moradores de Uruk tinham {i}dois{/i} semideuses irritadiços para lidar."
     ". . ."
     scene bg floresta_enkidu with dissolve
-    show enkidu base at left
+    show enkidu base at center
     "Enkidu vivia entre as feras, comia grama nas colinas junto das gazelas e rondava os poços de água como os animais da floresta."
     "Junto com os rebanhos de animais de caça, ele se alegrava com a água."
     #CG do kaiju alegre no meio dos bichinhos.
     scene bg floresta with dissolve
-    show enkidu base at left
+    show enkidu base at center
     "Mas um dia, ele se viu frente a frente a uma criatura que nunca tinha visto antes."
     "Uma mulher."
     c pensive "Enkidu é definido pela mudança. Então sua aparência estar em constante transição é uma boa ideia."
@@ -352,7 +352,9 @@ label start:
     c "Eu rabisquei um pouco e ficou..."
     extend " assim!"
     #Mostrar shamhat.
-    show shamhat happy at right
+    # Shamhat entra à esquerda e o Enkidu desliza para a direita
+    show enkidu base at right
+    show shamhat happy at left
     show shamhat shocked
     a chock "De onde vem essa ideia?"
     c tired "Eu não quero gastar tempo pensando numa personagem que nem briga."
@@ -374,8 +376,8 @@ label start:
     extend " O ensinou a se vestir como eles."
     scene bg uruk_labirinto with dissolve
     # Daqui em diante o Enkidu já está "civilizado": só o sprite final.
-    show enkidu final at left
-    show shamhat talking at right
+    show enkidu final at right
+    show shamhat talking at left
     "Ela lhe falou sobre uma cidade de muralhas imensas."
     "Falou sobre um rei que não conhecia limites."
     "Falou sobre homens que viviam sob suas ordens."

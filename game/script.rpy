@@ -295,6 +295,7 @@ label start:
     show screen interface
     show adulto
     show crianca
+    play music "audio/rag_all_night_long.mp3"
     a happy "E então? Se orgulha do seu Gilgamesh?"
     c happy "Por enquanto sim."
     a blink "Eu gostei da versão C.E.O. de Uruk."
@@ -318,6 +319,7 @@ label start:
     "E, portanto, inigualado abaixo dos céus."
     "O povo de Uruk clamou aos deuses, na busca de algo que pudesse impedi-lo."
     "E assim, Gilgamesh não estava mais inigualado."
+    stop music fadeout 1.0
     #  Ilustrações de Enkidu modo kaiju na selvagem
     #Floresta modo eden
     scene criacao_enkidu with dissolve

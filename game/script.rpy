@@ -440,8 +440,9 @@ label start:
     "E, como tal, a deusa do amor foi rejeitada pela primeira vez em sua vida."
     i "Entendo."
     i "Essa é sua escolha."
-    show ishtar threatening
+    show ishtar serious
     i "E portanto."
+    show ishtar threatening
     i "Você conhecerá a morte."
     hide ishtar
     stop music fadeout 1.0

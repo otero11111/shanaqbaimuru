@@ -779,6 +779,13 @@
     try { m.currentTime = t; } catch (e) {}
     tryPlay(m);
   }
+  // stop music também para o tema, se ele estiver tocando (com fade)
+  function stopTema(fade) {
+    const m = $("music");
+    if (!m || m.paused) return;
+    musicStarted = false; musicBlocked = false;
+    fadeAudio(m, 0, fade || 0);
+  }
   function stopMusic() {
     const m = $("music");
     musicStarted = false; musicBlocked = false;
@@ -1111,7 +1118,7 @@
       else if (st.type === "sfx") { if (!skipping) playSfx(st.name); }
       else if (st.type === "sfxstop") stopSound(st.fade);
       else if (st.type === "bgm") playBgm(st.file, st.fadeout, st.fadein, st.delay);
-      else if (st.type === "bgmstop") stopBgm(st.fade);
+      else if (st.type === "bgmstop") { stopBgm(st.fade); stopTema(st.fade); }
       else if (st.type === "pause" && st.secs === null) {
         pos++;
         clickWait = function () { clickWait = null; runThen(notes, done); };

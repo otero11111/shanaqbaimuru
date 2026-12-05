@@ -642,19 +642,42 @@
   // já adiantada para acompanhar o jogador.
   let musicStarted = false, musicT0 = 0, musicBlocked = false;
   const MUSIC_CUE = "Proclamarei ao mundo os feitos de Gilgamesh";
+  // Toda troca de música é feita com crossfade: a que sai abaixa enquanto a que entra sobe.
+  const XFADE = 2.0;
+  // Fade de volume de um <audio>; ao chegar em 0 ele pausa.
+  function fadeAudio(a, to, secs) {
+    clearInterval(a._fade); a._fade = 0;
+    if (!secs || (to === 0 && a.paused)) {
+      a.volume = to;
+      if (to === 0) { try { a.pause(); } catch (e) {} }
+      return;
+    }
+    const from = a.volume, steps = Math.max(1, Math.round(secs * 20));
+    let i = 0;
+    a._fade = setInterval(function () {
+      i++;
+      a.volume = Math.min(1, Math.max(0, from + (to - from) * i / steps));
+      if (i >= steps) {
+        clearInterval(a._fade); a._fade = 0;
+        if (to === 0) { try { a.pause(); } catch (e) {} }
+      }
+    }, 50);
+  }
   function playMusic() {
     const m = $("music");
     if (!m) return;
-    if (bgmFile) stopBgm(0); // se a trilha já está em fade, deixa terminar
+    const fadeIn = !!bgmFile; // entrando no lugar de uma trilha: crossfade
+    stopBgm(XFADE);
     musicStarted = true;
     musicT0 = Date.now();
     try { m.currentTime = 0; } catch (e) {}
-    tryPlay(m);
+    tryPlay(m, fadeIn || bgmFadingOut());
   }
-  function tryPlay(m) {
+  function tryPlay(m, fadeIn) {
     try {
       m.loop = false;
-      m.volume = 1; // o tema.mp3 já tem o ganho aplicado (o dobro do antigo volume 0.8)
+      // o tema.mp3 já tem o ganho aplicado (o dobro do antigo volume 0.8)
+      if (fadeIn) { m.volume = 0; fadeAudio(m, 1, XFADE); } else fadeAudio(m, 1, 0);
       const p = m.play();
       if (p && p.then) p.then(function () { musicBlocked = false; }, function (e) {
         musicBlocked = true;
@@ -677,25 +700,49 @@
     musicStarted = false; musicBlocked = false;
     stopBgm(0);
     if (!m) return;
-    try { m.pause(); m.currentTime = 0; } catch (e) {}
+    fadeAudio(m, 0, 0);
+    try { m.currentTime = 0; } catch (e) {}
   }
 
   // Trilhas do roteiro: play music "audio/x.mp3" toca em loop desde o início;
   // stop music fadeout 2.0 para com fade. Voltar/carregar restaura a trilha certa.
+  // Dois <audio> se alternam para a trilha nova subir enquanto a anterior abaixa.
   // Se o navegador bloquear o som, ela toca no próximo toque/tecla.
-  let bgmFile = null, bgmBlocked = false, bgmFadeTimer = 0;
+  let bgmFile = null, bgmBlocked = false, bgmEls = null, bgmCur = 0;
+  function bgmPair() {
+    if (!bgmEls) {
+      const a = $("bgm");
+      if (!a) return null;
+      const b = document.createElement("audio");
+      b.preload = "none";
+      a.parentNode.insertBefore(b, a.nextSibling);
+      bgmEls = [a, b];
+    }
+    return bgmEls;
+  }
+  function bgmFadingOut() {
+    const els = bgmEls || [];
+    return els.some(function (a) { return a._fade && !a.paused; });
+  }
   function playBgm(file) {
-    const a = $("bgm");
-    if (!a) return;
-    if (bgmFile === file && !a.paused && !bgmFadeTimer) return; // já está tocando
-    clearInterval(bgmFadeTimer); bgmFadeTimer = 0;
+    const els = bgmPair();
+    if (!els) return;
+    const cur = els[bgmCur];
+    if (bgmFile === file && !cur.paused) { if (cur._fade) fadeAudio(cur, 1, XFADE); return; } // já está tocando
+    // a que está tocando (trilha ou tema) sai com fade
     const m = $("music");
-    if (m && !m.paused) { musicStarted = false; musicBlocked = false; try { m.pause(); } catch (e) {} }
-    const url = "game/" + file;
-    if (bgmFile !== file) { a.src = url; bgmFile = file; }
+    const temaOn = m && !m.paused;
+    if (temaOn) { musicStarted = false; musicBlocked = false; fadeAudio(m, 0, XFADE); }
+    const prevOn = !cur.paused;
+    if (prevOn) fadeAudio(cur, 0, XFADE);
+    bgmCur = 1 - bgmCur;
+    const a = els[bgmCur];
+    clearInterval(a._fade); a._fade = 0;
+    a.src = "game/" + file;
+    bgmFile = file;
     try { a.currentTime = 0; } catch (e) {}
     a.loop = true;
-    a.volume = 1;
+    if (temaOn || prevOn || bgmFadingOut()) { a.volume = 0; fadeAudio(a, 1, XFADE); } else a.volume = 1;
     try {
       const p = a.play();
       if (p && p.then) p.then(function () { bgmBlocked = false; }, function (e) {
@@ -705,27 +752,20 @@
     } catch (e) {}
   }
   function retryBgm() {
-    const a = $("bgm");
-    if (!bgmBlocked || !a || !bgmFile) return;
+    const els = bgmEls;
+    if (!bgmBlocked || !els || !bgmFile) return;
     bgmBlocked = false;
+    const a = els[bgmCur];
     try { const p = a.play(); if (p && p.catch) p.catch(function () { bgmBlocked = true; }); } catch (e) {}
   }
   function stopBgm(fade) {
-    const a = $("bgm");
-    const fading = !!bgmFadeTimer;
-    clearInterval(bgmFadeTimer); bgmFadeTimer = 0;
     bgmBlocked = false;
-    if (a && fading) { try { a.pause(); } catch (e) {} a.volume = 1; }
-    if (!a || !bgmFile) return;
+    const els = bgmEls;
+    if (!els) return;
+    if (!fade) { els.forEach(function (a) { fadeAudio(a, 0, 0); }); bgmFile = null; return; }
+    if (!bgmFile) return; // já está saindo
     bgmFile = null;
-    if (!fade || a.paused) { try { a.pause(); } catch (e) {} return; }
-    const steps = Math.max(1, Math.round(fade * 20)), v0 = a.volume;
-    let i = 0;
-    bgmFadeTimer = setInterval(function () {
-      i++;
-      a.volume = Math.max(0, v0 * (1 - i / steps));
-      if (i >= steps) { clearInterval(bgmFadeTimer); bgmFadeTimer = 0; try { a.pause(); } catch (e) {} a.volume = 1; }
-    }, 50);
+    fadeAudio(els[bgmCur], 0, fade);
   }
 
   // ---------- Imagens ----------

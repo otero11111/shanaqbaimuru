@@ -319,6 +319,12 @@
   function fitStage() {
     const vw = window.visualViewport ? window.visualViewport.width : window.innerWidth;
     const vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+    // Sobra da tela fora do palco 1920x1080 (em px do palco): sem a moldura da cena,
+    // os fundos crescem até cobrir a tela inteira (sem faixas pretas).
+    const rot = isTouch && vh > vw, sw = rot ? vh : vw, sh = rot ? vw : vh;
+    const k0 = Math.min(sw / 1920, sh / 1080);
+    $("stage").style.setProperty("--ex", Math.max(0, (sw / k0 - 1920) / 2 + 1).toFixed(1) + "px");
+    $("stage").style.setProperty("--ey", Math.max(0, (sh / k0 - 1080) / 2 + 1).toFixed(1) + "px");
     if (isTouch && vh > vw) { const k = Math.min(vh / 1920, vw / 1080); layoutUI(vh / k, k); }
     else { const k = Math.min(vw / 1920, vh / 1080); layoutUI(vw / k, k); }
     // No celular em pé (ex.: iPhone, que não deixa travar a orientação),
@@ -677,6 +683,68 @@
     return p ? "game/" + p : null;
   }
 
+  // Muitas imagens e vídeos já vêm com uma borda desenhada no arquivo (preto + linha branca fina
+  // a ~38px de cima/baixo e ~33px dos lados, em 1920x1080). Sem a moldura da cena, essa borda
+  // virava faixas pretas; então o jogo detecta a borda e amplia a imagem só o bastante para
+  // escondê-la (classe "framed"). Com a moldura da cena (show screen interface) nada muda.
+  const framedCache = {};  // url -> true/false
+  let frameCanvas = null;
+  function hasDrawnFrame(src, w, h) {
+    if (!w || !h) return null;
+    try {
+      if (!frameCanvas) frameCanvas = document.createElement("canvas");
+      const c = frameCanvas, W = 160, H = 90;
+      c.width = W; c.height = H;
+      const g = c.getContext("2d", { willReadFrequently: true });
+      const lum = function (d, i) { return (d[i] + d[i + 1] + d[i + 2]) / 3; };
+      // linha branca de cima (procura entre 3% e 4,2% da altura) com preto acima dela
+      const rowLine = function (y0, y1) {
+        const sy = Math.round(h * y0), sh = Math.max(1, Math.round(h * y1) - sy);
+        g.clearRect(0, 0, W, H);
+        g.drawImage(src, Math.round(w * 0.15), sy, Math.round(w * 0.7), sh, 0, 0, W, sh);
+        const d = g.getImageData(0, 0, W, sh).data;
+        for (let y = 0; y < sh; y++) {
+          let ok = true;
+          for (let x = 0; x < W; x += 8) if (lum(d, (y * W + x) * 4) < 170) { ok = false; break; }
+          if (ok) return true;
+        }
+        return false;
+      };
+      const rowDark = function (yf) {
+        const sy = Math.round(h * yf);
+        g.clearRect(0, 0, W, H);
+        g.drawImage(src, Math.round(w * 0.15), sy, Math.round(w * 0.7), 1, 0, 0, W, 1);
+        const d = g.getImageData(0, 0, W, 1).data;
+        for (let x = 0; x < W; x += 8) if (lum(d, x * 4) > 40) return false;
+        return true;
+      };
+      return rowDark(0.012) && rowLine(0.030, 0.042) && rowDark(0.985) && rowLine(0.958, 0.970);
+    } catch (e) { return null; }
+  }
+  function checkImageFrame(url, cb) {
+    if (!url) { cb(false); return; }
+    if (url in framedCache) { cb(framedCache[url]); return; }
+    const i = new Image();
+    i.onload = function () { const r = hasDrawnFrame(i, i.naturalWidth, i.naturalHeight); framedCache[url] = !!r; cb(!!r); };
+    i.onerror = function () { cb(false); };
+    i.src = url;
+  }
+  // Vídeos: o primeiro quadro pode ser preto, então confere alguns quadros até achar a borda.
+  function watchVideoFrame(v, url) {
+    if (framedCache[url]) { v.classList.add("framed"); return; }
+    if (framedCache[url] === false) return;
+    let tries = 0;
+    const check = function () {
+      if (v.classList.contains("framed") || tries > 12) { v.removeEventListener("timeupdate", check); return; }
+      tries++;
+      const r = hasDrawnFrame(v, v.videoWidth, v.videoHeight);
+      if (r) { framedCache[url] = true; v.classList.add("framed"); v.removeEventListener("timeupdate", check); }
+      else if (tries > 12) { framedCache[url] = false; v.removeEventListener("timeupdate", check); }
+    };
+    v.addEventListener("loadeddata", check);
+    v.addEventListener("timeupdate", check);
+  }
+
   // Vídeos (scene NOME de um image ... = Movie(...)): tela inteira, sem a moldura da cena,
   // atrás da caixa de texto. Sem som, então tocam sozinhos também no celular.
   // Numa sequência de vídeos:
@@ -715,6 +783,8 @@
       v.loop = (i === mv.files.length - 1) && mv.loop;
       movieGate = v.loop ? null : "playing";
       v.src = "game/" + mv.files[i];
+      v.classList.remove("framed");
+      watchVideoFrame(v, v.src);
       const p = v.play();
       if (p && p.catch) p.catch(function () {});
     };
@@ -737,9 +807,12 @@
 
   function applyBg(name) {
     playMovie(name);
-    if (story.movies[name]) { $("bg").style.backgroundImage = "none"; return; }
+    if (story.movies[name]) { $("bg").style.backgroundImage = "none"; $("bg").classList.remove("framed"); return; }
     const url = name === "black" ? null : imgURL(name);
-    $("bg").style.backgroundImage = url ? 'url("' + url + '")' : "none";
+    const bg = $("bg");
+    bg.style.backgroundImage = url ? 'url("' + url + '")' : "none";
+    bg.classList.toggle("framed", !!(url && framedCache[url]));
+    if (url && !(url in framedCache)) checkImageFrame(url, function (f) { if (bgName === name) bg.classList.toggle("framed", f); });
   }
 
   function setScene(name, trans) {
@@ -773,6 +846,7 @@
     if (!url) return;
     const img = document.createElement("img");
     img.src = url;
+    if (!isSprite(name)) checkImageFrame(url, function (f) { img.classList.toggle("framed", f); });
     img.dataset.name = name;
     img.dataset.tag = tagOf(name);
     img.alt = "";
@@ -815,6 +889,7 @@
       const i = new Image();
       i.src = imgURL(n);
       if (i.decode) i.decode().catch(function () {});
+      if (story.images[n].indexOf("sprites/") < 0) checkImageFrame(imgURL(n), function () {});
     });
   }
 

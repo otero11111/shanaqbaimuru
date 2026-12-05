@@ -119,13 +119,17 @@ label start:
     extend " Ele era sábio, ele viu coisas misteriosas e conheceu segredos."
     extend " Ele nos trouxe uma história dos dias que antecederam o dilúvio.''"
     centered "''Partiu numa longa jornada, cansou-se, exauriu-se em trabalhos e, ao retornar, descansou e gravou na pedra toda a sua história.''"
+    # Quick reverse sweep subindo por cima do tema; no pico o tema corta e o Geffen entra
+    play sound reverse_sweep
+    pause 0.35
     scene bg cinema with dissolve
     # Só a caixa de texto e a caixa de nome da interface nova. Para tirar: hide screen caixas
     show screen caixas
     # Retratos do Adulto e da Criança. Para tirar: hide adulto / hide crianca
     show adulto
     show crianca
-    play music "audio/geffen.mp3"
+    # Exceção: o tema acaba de repente e o Geffen entra direto (sem crossfade)
+    play music "audio/geffen.mp3" fadeout 0 fadein 0
     c tired "{i}De novo{/i} essa história?"
     a happy "Claro."
     c neutral "Por quê?"
@@ -277,7 +281,7 @@ label start:
     # Retratos escondidos durante a abertura
     hide adulto
     hide crianca
-    stop music fadeout 2.0
+    stop music fadeout 1.0
     # Só a caixa de texto, sem a moldura da cena
     hide screen interface
     scene black with fade

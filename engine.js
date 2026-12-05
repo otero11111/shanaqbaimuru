@@ -8,7 +8,30 @@
 
   // ---------- Parser ----------
   const SFX = {
-    grito: function (ctx, out) { if (window.GritoGlitch) window.GritoGlitch.play(ctx, { volume: 2, destination: out }); }
+    grito: function (ctx, out) { if (window.GritoGlitch) window.GritoGlitch.play(ctx, { volume: 2, destination: out }); },
+    // Quick reverse sweep: ruído e um tom que sobem de volume e de altura e cortam seco no pico (0,35 s).
+    reverse_sweep: function (ctx, out) {
+      const t0 = ctx.currentTime + 0.01, d = 0.35, end = t0 + d;
+      const len = Math.ceil(ctx.sampleRate * (d + 0.05));
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate), x = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) x[i] = Math.random() * 2 - 1;
+      const noise = ctx.createBufferSource(); noise.buffer = buf;
+      const bp = ctx.createBiquadFilter(); bp.type = "bandpass"; bp.Q.value = 1.4;
+      bp.frequency.setValueAtTime(400, t0); bp.frequency.exponentialRampToValueAtTime(9000, end);
+      const gn = ctx.createGain();
+      gn.gain.setValueAtTime(0.0001, t0); gn.gain.exponentialRampToValueAtTime(1.3, end);
+      gn.gain.setValueAtTime(0, end);
+      noise.connect(bp); bp.connect(gn); gn.connect(out);
+      const osc = ctx.createOscillator(); osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(110, t0); osc.frequency.exponentialRampToValueAtTime(1760, end);
+      const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 3000;
+      const go = ctx.createGain();
+      go.gain.setValueAtTime(0.0001, t0); go.gain.exponentialRampToValueAtTime(0.35, end);
+      go.gain.setValueAtTime(0, end);
+      osc.connect(lp); lp.connect(go); go.connect(out);
+      noise.start(t0); noise.stop(end + 0.02);
+      osc.start(t0); osc.stop(end + 0.02);
+    }
   };
 
   function parseString(src, pos) {
@@ -153,9 +176,14 @@
       m = line.match(/^stop\s+sound(?:\s+fadeout\s+([\d.]+))?\s*$/);
       if (m) { ops.push({ type: "sfxstop", fade: m[1] ? parseFloat(m[1]) : 0, notes: notes, line: lineNo }); return; }
 
-      // play music "audio/x.mp3"   (trilha em loop)   /   stop music [fadeout 2.0]
-      m = line.match(/^play\s+music\s+(["'])(.+?\.(?:mp3|ogg|wav|m4a|opus))\1(?:\s+fadein\s+[\d.]+)?\s*$/i);
-      if (m) { ops.push({ type: "bgm", file: m[2], notes: notes, line: lineNo }); return; }
+      // play music "audio/x.mp3" [fadeout 0] [fadein 0]   (trilha em loop; sem fadeout/fadein = crossfade de 1 s)
+      //   /   stop music [fadeout 2.0]
+      m = line.match(/^play\s+music\s+(["'])(.+?\.(?:mp3|ogg|wav|m4a|opus))\1((?:\s+fade(?:in|out)\s+[\d.]+)*)\s*$/i);
+      if (m) {
+        const fo = m[3].match(/fadeout\s+([\d.]+)/i), fi = m[3].match(/fadein\s+([\d.]+)/i);
+        ops.push({ type: "bgm", file: m[2], fadeout: fo ? parseFloat(fo[1]) : null, fadein: fi ? parseFloat(fi[1]) : null, notes: notes, line: lineNo });
+        return;
+      }
       m = line.match(/^stop\s+music(?:\s+fadeout\s+([\d.]+))?\s*$/);
       if (m) { ops.push({ type: "bgmstop", fade: m[1] ? parseFloat(m[1]) : 0, notes: notes, line: lineNo }); return; }
 
@@ -643,7 +671,7 @@
   let musicStarted = false, musicT0 = 0, musicBlocked = false;
   const MUSIC_CUE = "Proclamarei ao mundo os feitos de Gilgamesh";
   // Toda troca de música é feita com crossfade: a que sai abaixa enquanto a que entra sobe.
-  const XFADE = 2.0;
+  const XFADE = 1.0;
   // Fade de volume de um <audio>; ao chegar em 0 ele pausa.
   function fadeAudio(a, to, secs) {
     clearInterval(a._fade); a._fade = 0;
@@ -724,7 +752,8 @@
     const els = bgmEls || [];
     return els.some(function (a) { return a._fade && !a.paused; });
   }
-  function playBgm(file) {
+  function playBgm(file, fadeOut, fadeIn) {
+    const fo = fadeOut == null ? XFADE : fadeOut, fi = fadeIn == null ? XFADE : fadeIn;
     const els = bgmPair();
     if (!els) return;
     const cur = els[bgmCur];
@@ -732,9 +761,9 @@
     // a que está tocando (trilha ou tema) sai com fade
     const m = $("music");
     const temaOn = m && !m.paused;
-    if (temaOn) { musicStarted = false; musicBlocked = false; fadeAudio(m, 0, XFADE); }
+    if (temaOn) { musicStarted = false; musicBlocked = false; fadeAudio(m, 0, fo); }
     const prevOn = !cur.paused;
-    if (prevOn) fadeAudio(cur, 0, XFADE);
+    if (prevOn) fadeAudio(cur, 0, fo);
     bgmCur = 1 - bgmCur;
     const a = els[bgmCur];
     clearInterval(a._fade); a._fade = 0;
@@ -742,7 +771,7 @@
     bgmFile = file;
     try { a.currentTime = 0; } catch (e) {}
     a.loop = true;
-    if (temaOn || prevOn || bgmFadingOut()) { a.volume = 0; fadeAudio(a, 1, XFADE); } else a.volume = 1;
+    if (fi && (temaOn || prevOn || bgmFadingOut())) { a.volume = 0; fadeAudio(a, 1, fi); } else a.volume = 1;
     try {
       const p = a.play();
       if (p && p.then) p.then(function () { bgmBlocked = false; }, function (e) {
@@ -1004,7 +1033,7 @@
       else if (st.type === "sfx" && st.file) { if (!skipping) playSoundFile(st.file); }
       else if (st.type === "sfx") { if (!skipping) playSfx(st.name); }
       else if (st.type === "sfxstop") stopSound(st.fade);
-      else if (st.type === "bgm") playBgm(st.file);
+      else if (st.type === "bgm") playBgm(st.file, st.fadeout, st.fadein);
       else if (st.type === "bgmstop") stopBgm(st.fade);
       else if (st.type === "pause" && st.secs === null) {
         pos++;

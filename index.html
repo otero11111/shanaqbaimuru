@@ -40,11 +40,13 @@
   #stage.movie #ui-window { display: none !important; }
   #bg video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
   #video video { width: 100%; height: 100%; object-fit: cover; display: block; }
-  /* Vídeo de fundo bg_jogo (a TV): no arquivo a TV fica 98px acima do meio (em 1080), então o vídeo desce
-     esse tanto para a TV ficar no meio da cena, com e sem a moldura. Em volta é preto, então descer não abre faixa.
-     O vídeo tem o tamanho de "cover" do #bg (cqw/cqh) e é deslocado em % do próprio tamanho (98 / 1080 = 9,07%). */
+  /* Vídeo de fundo bg_jogo (a TV): no arquivo (1920x1080) a frente da TV tem o meio em x=885, y=442
+     (a lateral da TV fica à direita e não conta). O vídeo anda 75px para a direita e 98px para baixo para a
+     frente da TV ficar no meio da cena, com e sem a moldura. Em volta é preto, então mover não abre faixa.
+     O vídeo tem o tamanho de "cover" do #bg (cqw/cqh) e é deslocado em % do próprio tamanho
+     (75 / 1920 = 3,906%; 98 / 1080 = 9,07%). */
   #bg { container-type: size; }
-  #bg video[src*="bg_jogo"] { inset: auto; left: 50%; top: 50%; width: max(100cqw, 177.778cqh); height: auto; aspect-ratio: 16 / 9; object-fit: fill; transform: translate(-50%, -40.93%); }
+  #bg video[src*="bg_jogo"] { inset: auto; left: 50%; top: 50%; width: max(100cqw, 177.778cqh); height: auto; aspect-ratio: 16 / 9; object-fit: fill; transform: translate(-46.094%, -40.93%); }
   /* Sem a moldura da cena (show screen interface): fundo, imagens, vídeos e o escuro passam do palco
      e cobrem a tela inteira, sem faixas pretas em cima/embaixo nem dos lados (--ex/--ey vêm do fitStage). */
   #stage { --ex: 0px; --ey: 0px; }

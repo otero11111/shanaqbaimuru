@@ -694,6 +694,7 @@ label start:
     extend " eis o rei que percorreu as nações do mundo."
     extend " Ele era sábio, ele viu coisas misteriosas e conheceu segredos."
     extend " Ele nos trouxe uma história dos dias que antecederam o dilúvio.''"
+    centered "''Partiu numa longa jornada, cansou-se, exauriu-se em trabalhos e, ao retornar, descansou e gravou na pedra toda a sua história.''"
 
 
     return

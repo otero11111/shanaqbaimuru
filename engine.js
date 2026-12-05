@@ -645,6 +645,7 @@
   function playMusic() {
     const m = $("music");
     if (!m) return;
+    if (bgmFile) stopBgm(0); // se a trilha já está em fade, deixa terminar
     musicStarted = true;
     musicT0 = Date.now();
     try { m.currentTime = 0; } catch (e) {}
@@ -711,8 +712,10 @@
   }
   function stopBgm(fade) {
     const a = $("bgm");
+    const fading = !!bgmFadeTimer;
     clearInterval(bgmFadeTimer); bgmFadeTimer = 0;
     bgmBlocked = false;
+    if (a && fading) { try { a.pause(); } catch (e) {} a.volume = 1; }
     if (!a || !bgmFile) return;
     bgmFile = null;
     if (!fade || a.paused) { try { a.pause(); } catch (e) {} return; }

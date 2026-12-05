@@ -413,6 +413,7 @@ label start:
     hide crianca
     # Floresta de Cedros, Humbaba, Ishtar (Pessoa de verdade) esticando a mão pra Gilgamesh
     "E a morte de uma besta divina é o bastante para atrair a atenção dos deuses."
+    play music "audio/limits_of_darkness.mp3"
     show ishtar neutral at center
     "Em particular, da pior deusa que poderia aparecer."
     #Ishtar modo foda. Sprite dela é 1 foto de gente de verdade.
@@ -438,6 +439,7 @@ label start:
     i "E portanto."
     i "Você conhecerá a morte."
     hide ishtar
+    stop music fadeout 1.0
     # Flashes do Big Boom (0,2 s cada, 0,05 s de tela vazia entre eles), intercalados: Big Boom > outra > Big Boom > outra...
     # Som de glitch durante o flicker inteiro
     play sound "audio/glitch.mp3"

@@ -730,7 +730,9 @@ label start:
     show ishtar serious
     i "E portanto."
     show ishtar threatening
-    i "Você conhecerá a morte."
+    # {nw}: o flicker começa sozinho (0,8 s depois do texto aparecer inteiro), sem clique
+    i "Você conhecerá a morte.{nw}"
+    pause 0.8
     hide ishtar
     stop music fadeout 1.0
     # Flashes do Big Boom (0,2 s cada, 0,05 s de tela vazia entre eles), intercalados: Big Boom > outra > Big Boom > outra...

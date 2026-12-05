@@ -193,7 +193,7 @@ label start:
     scene bg podia_jogo with dissolve
     a "Um videogame?"
     play sound "audio/mola.mp3"
-    c angry "Você tem noção de quanto trabalho dá fazer um videogame do zero?"
+    c angry "Você tem noção de quanto trabalho dá fazer um videogame do zero?" with vpunch
     scene bg cinema with dissolve
     a blink "Você é exigente demais. . ."
     extend " Temo que não tenha muitas outras opções."
@@ -204,7 +204,7 @@ label start:
     a "Algum tipo de filho bastardo dos videogames com os quadrinhos. . ."
     c ". . ."
     c tired "Uma visual novel. Tá bom."
-    a happy "Perfeito!"
+    a happy "Perfeito!" with pulo
     #Palmas e a UI aparece inteira aqui.
     a "Agora vamos-"
     a blink "Agora {i}você{/i} vai decidir os detalhes."
@@ -241,7 +241,7 @@ label start:
     c violent "Mesmo se for verdade, dane-se! Esse tá bom!"
     a happy "Concordo."
     scene bg jogo with dissolve
-    c happy "Então foi a interface. Agora vamos pros personagens!"
+    c happy "Então foi a interface. Agora vamos pros personagens!" with pulo
     a blink "E eu nem precisei pedir."
     #Cara de raiva.
     c angry "Vamos começar decidindo quem cortar."
@@ -544,7 +544,7 @@ label start:
     c pensive "Uma pessoa."
     a "Sim. E aí vai ter um propósito em você ter escrito isso."
     c angry "Você fica falando todo filosófico, mas qual que é o ponto?"
-    c violent "Todo esse esforço pra {i}uma{/i} pessoa? Que eu nem sei quem é? Que eu nem sei se {i}existe{/i}?"
+    c violent "Todo esse esforço pra {i}uma{/i} pessoa? Que eu nem sei quem é? Que eu nem sei se {i}existe{/i}?" with vpunch
     a neutro "Correto."
     a "Você não pode garantir que vão ler sua história até o fim."
     a "Você não vai saber se o leitor vai entender também. Isso é com ele."
@@ -599,7 +599,7 @@ label start:
     e "Você me ensinou a comer o pão deles. A beber o vinho deles. Falar a língua deles."
     e "Você me mostrou Uruk. Você me mostrou Gilgamesh."
     e "E agora. . . Agora, olhe só para mim! Meu corpo outrora formidável sofre para levantar um músculo!"
-    e "Aqui, diante a todos os deuses: EU A AMALDIÇOO!"
+    e "Aqui, diante a todos os deuses: EU A AMALDIÇOO!" with vpunch
     e "Que os caminhos que você percorre sejam amaldiçoados!"
     e "Que suas roupas sejam rasgadas e seus adornos apodreçam!"
     e "Que você não encontre abrigo nas cidades, nem descanso nas estradas!"
@@ -693,7 +693,7 @@ label start:
     a happy "Alguém vai entender alguma coisa."
     a neutro "Talvez não o que nós pensamos."
     a happy "Mas isso também tem seu valor."
-    c happy "Eu tive algumas ideias novas."
+    c happy "Eu tive algumas ideias novas." with pulo
     c "Podemos voltar do começo?"
     a happy "É claro."
     hide adulto

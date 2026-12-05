@@ -548,10 +548,9 @@ label start:
     a "Você não vai saber se o leitor vai entender também. Isso é com ele."
     a "Tudo que você vai saber é que a história existe."
     extend " Te resta acreditar que em algum lugar, alguém leu e entendeu."
-    # A tela escurece e a moldura volta junto com o teatro, saindo do preto.
+    # A tela escurece e o teatro aparece saindo do preto (sem a moldura até "Vamos ter que pular um pouco pra frente.")
     show screen escuro
     pause 1.0
-    show screen interface
     # Teatro até "Vamos ter que pular um pouco pra frente."
     scene bg teatro
     hide screen escuro
@@ -572,13 +571,18 @@ label start:
     a neutro "Talvez te sirva de algo."
     c neutral "Tá. Pode ser."
     a blink "Vamos ter que pular um pouco pra frente."
+    #Enkidu moribundo.
+    # A tela escurece e a moldura volta junto com a cena, saindo do preto.
+    show screen escuro
+    pause 1.0
     # Retratos escondidos na morte de Enkidu
     hide adulto
     hide crianca
-    #Enkidu moribundo.
-    scene bg sol with fade
+    show screen interface
+    scene bg sol
     show enkidu final at left
     show shamhat shocked at right
+    hide screen escuro
     play music "audio/seven_days_seven_nights.mp3"
     e "Mulher."
     "Seu corpo, antes capaz de enfrentar os animais mais poderosos da terra, agora mal conseguia se mover."

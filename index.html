@@ -628,6 +628,10 @@ label start:
     scene bg floresta with dissolve
     show enkidu base at center
     "Mas um dia, ele se viu frente a frente a uma criatura que nunca tinha visto antes."
+    # Shamhat entra à esquerda e o Enkidu desliza para a direita
+    show enkidu base at right
+    show shamhat happy at left
+    "Uma mulher."
     c pensive "Enkidu é definido pela mudança. Então sua aparência estar em constante transição é uma boa ideia."
     a neutro "Mas para Shamhat. O que você pensa?"
     c violent "Por que não cabelo preto e um piercing de septo?"
@@ -648,11 +652,6 @@ label start:
     c angry "Alguma objeção?"
     a neutro "Claro que não. Essa história é-"
     c happy "Essa história é minha. 'Pois bem.'"
-    "Enkidu se viu frente a frente a uma criatura desconhecida."
-    # Shamhat entra à esquerda e o Enkidu desliza para a direita
-    show enkidu base at right
-    show shamhat happy at left
-    "Uma mulher."
     show shamhat shocked
     # O olhar deles se cruza. Aquela coisa de duas pngs pra isso.
     "Então Enkidu encontra Shamhat."
@@ -728,8 +727,9 @@ label start:
     "E, como tal, a deusa do amor foi rejeitada pela primeira vez em sua vida."
     i "Entendo."
     i "Essa é sua escolha."
-    show ishtar threatening
+    show ishtar serious
     i "E portanto."
+    show ishtar threatening
     i "Você conhecerá a morte."
     hide ishtar
     stop music fadeout 1.0

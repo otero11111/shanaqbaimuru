@@ -1519,7 +1519,7 @@
       d.len = 30 + Math.random() * 45;           // comprimento da linha
       d.speed = 1500 + Math.random() * 900;      // px/s
       d.alpha = 0.18 + Math.random() * 0.32;
-      d.width = 0.8 + Math.random() * 0.8;
+      d.width = 1.8 + Math.random() * 0.8;          // espessura da linha
       d.x = Math.random() * (W + H * Math.tan(ANG)) - H * Math.tan(ANG);
       d.y = first ? Math.random() * H : -d.len - Math.random() * H * 0.5;
     }
@@ -1529,6 +1529,8 @@
       resize();
       const ctx = cv().getContext("2d");
       ctx.clearRect(0, 0, W, H);
+      ctx.save();
+      clipOutsideWindows(ctx);
       ctx.lineCap = "round";
       const sx = Math.sin(ANG), sy = Math.cos(ANG);
       drops.forEach(function (d) {
@@ -1538,6 +1540,23 @@
         ctx.lineWidth = d.width;
         ctx.beginPath(); ctx.moveTo(d.x, d.y); ctx.lineTo(d.x - sx * d.len, d.y - sy * d.len); ctx.stroke();
       });
+      ctx.restore();
+    }
+    // A chuva só aparece na parte preta: recorta a janela da imagem, a caixa de texto e a caixa de nome
+    function clipOutsideWindows(ctx) {
+      const c = cv(), cr = c.getBoundingClientRect();
+      if (!cr.width || !cr.height) return;
+      const kx = W / cr.width, ky = H / cr.height;
+      ctx.beginPath();
+      ctx.rect(0, 0, W, H);
+      ["ui-window", "textbox", "namebox"].forEach(function (id) {
+        const el = $(id);
+        if (!el || el.hidden || !el.offsetParent && getComputedStyle(el).position !== "fixed") return;
+        const r = el.getBoundingClientRect();
+        if (!r.width || !r.height) return;
+        ctx.rect((r.left - cr.left) * kx, (r.top - cr.top) * ky, r.width * kx, r.height * ky);
+      });
+      ctx.clip("evenodd");
     }
     return {
       start: function () {

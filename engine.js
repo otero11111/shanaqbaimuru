@@ -1508,8 +1508,9 @@
 
   // Chuva: poucas gotas finas, desenhadas como linhas, caindo rápido e um pouco inclinadas
   const Chuva = (function () {
-    let raf = 0, last = 0, drops = [], offTimer = null, W = 0, H = 0;
+    let raf = 0, last = 0, t0 = 0, drops = [], offTimer = null, W = 0, H = 0;
     const N = 70, ANG = 0.12;                    // quantidade de gotas; inclinação (rad) para a direita
+    const RAMP = 6;                              // segundos até chegar na quantidade máxima (começa com poucas gotas)
     function cv() { return $("chuva"); }
     function resize() {
       const c = cv(), w = c.clientWidth, h = c.clientHeight;
@@ -1518,10 +1519,9 @@
     function spawn(d, first) {
       d.len = 30 + Math.random() * 45;           // comprimento da linha
       d.speed = 1500 + Math.random() * 900;      // px/s
-      d.alpha = 0.18 + Math.random() * 0.32;
-      d.width = 1.8 + Math.random() * 0.8;          // espessura da linha
+      d.width = 2.8 + Math.random() * 0.8;          // espessura da linha
       d.x = Math.random() * (W + H * Math.tan(ANG)) - H * Math.tan(ANG);
-      d.y = first ? Math.random() * H : -d.len - Math.random() * H * 0.5;
+      d.y = first ? -d.len - Math.random() * 40 : -d.len - Math.random() * H * 0.5;
     }
     function frame(t) {
       raf = requestAnimationFrame(frame);
@@ -1533,10 +1533,13 @@
       clipOutsideWindows(ctx);
       ctx.lineCap = "round";
       const sx = Math.sin(ANG), sy = Math.cos(ANG);
-      drops.forEach(function (d) {
+      if (!t0) t0 = t;
+      const ramp = Math.min(1, (t - t0) / 1000 / RAMP), active = Math.ceil(N * ramp * ramp);
+      drops.forEach(function (d, i) {
+        if (i >= active) return;
         d.x += sx * d.speed * dt; d.y += sy * d.speed * dt;
         if (d.y - d.len > H) spawn(d, false);
-        ctx.strokeStyle = "rgba(220, 230, 255, " + d.alpha + ")";
+        ctx.strokeStyle = "#fff";
         ctx.lineWidth = d.width;
         ctx.beginPath(); ctx.moveTo(d.x, d.y); ctx.lineTo(d.x - sx * d.len, d.y - sy * d.len); ctx.stroke();
       });
@@ -1564,7 +1567,7 @@
         if (raf) return;
         resize();
         if (!drops.length) for (let k = 0; k < N; k++) { const d = {}; spawn(d, true); drops.push(d); }
-        last = 0; raf = requestAnimationFrame(frame);
+        last = 0; t0 = 0; raf = requestAnimationFrame(frame);
       },
       stop: function () {
         clearTimeout(offTimer);

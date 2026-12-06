@@ -424,6 +424,7 @@ image silhueta_enkidu = "images/sprites/enkidu_silhueta.png"
 image silhueta_shamhat = "images/sprites/shamhat_silhueta.png"
 image silhueta_esposa = "images/sprites/esposa_silhueta.png"
 image silhueta_siduri = "images/sprites/siduri_silhueta.png"
+image silhueta_atrahasis = "images/sprites/atrahasis_silhueta.png"
 # Humbaba: arquivo reduzido a 80% do desenho original (inteiro passava da cena); fica atrás das outras silhuetas, com as garras no chão
 define subir_silhueta_humbaba = "182"
 image silhueta_humbaba = "images/sprites/humbaba_silhueta.png"
@@ -659,8 +660,9 @@ label start:
     a chock ". . ."
     c angry "Por que essa cara? É óbvio que precisamos do monstro gigante!"
     a blink "Certamente."
-    show silhueta_esposa at x68
-    show silhueta_siduri at x85
+    show silhueta_atrahasis at x66
+    show silhueta_esposa at x79
+    show silhueta_siduri at x91
     c neutral "Aí. . . No final, tem Atrahasis, sua esposa e depois Siduri."
     a anger "Utnapishtim, não Atrahasis."
     c angry "A história é minha."
@@ -676,6 +678,7 @@ label start:
     hide silhueta_esposa
     hide silhueta_siduri
     hide silhueta_humbaba
+    hide silhueta_atrahasis
     a neutro ". . ."
     a chock "E quanto aos deuses? Nem mesmo Ishtar aparece nessa história?"
     c tired "Tem deuses demais. A maioria aparece, faz alguma coisa pequena e some depois."

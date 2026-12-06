@@ -262,7 +262,7 @@ label start:
     # Shit eating grin
     c violent "Antiga. Ha!"
     # interface babilonica sci fi aparece inteira
-    c "Ainda parece antiga?!"
+    c "Essa interface parece antiga?!"
     a blink "Temo que sim. Já é o terceiro projeto que vejo que faz isso."
     c angry "Para de mentir."
     #Shit eating grin

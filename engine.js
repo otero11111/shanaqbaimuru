@@ -1524,9 +1524,9 @@
       // Giro 3D: a folha dá voltas completas (360°) em torno de um eixo inclinado que
       // muda devagar, então ora mostra a face, ora fica de lado (fininha), ora mostra o verso.
       l.flip = Math.random() * Math.PI * 2;
-      l.flipSpd = (2.4 + Math.random() * 2.6) * (Math.random() < 0.5 ? -1 : 1);  // rad/s (~1,2 a 2,6 s por volta)
+      l.flipSpd = (0.9 + Math.random() * 0.7) * (Math.random() < 0.5 ? -1 : 1);  // rad/s (~4 a 7 s por volta)
       l.axis = Math.random() * Math.PI * 2;        // direção do eixo no plano da tela
-      l.axisSpd = (Math.random() - 0.5) * 0.9;
+      l.axisSpd = (Math.random() - 0.5) * 0.4;
       l.tilt = 0.15 + Math.random() * 0.35;        // quanto o eixo aponta para fora da tela
       if (first) { l.x = Math.random() * W; l.y = Math.random() * H; }
       else if (Math.random() < W / (W + H)) { l.x = Math.random() * W * 0.9 - W * 0.15; l.y = -30; }
@@ -1546,8 +1546,6 @@
         const n2 = xx * xx + xy * xy || 1, add = ((det < 0 ? -MIN : MIN) - det) / n2;
         yx += -xy * add; yy += xx * add; det = det < 0 ? -MIN : MIN;
       }
-      const shade = Math.round((det < 0 ? 150 : 185) + 70 * Math.abs(det));  // face mais clara, verso e lado mais escuros
-      ctx.fillStyle = ctx.strokeStyle = "rgb(" + shade + "," + shade + "," + shade + ")";
       ctx.translate(l.x, l.y);
       ctx.rotate(l.rot);
       ctx.transform(xx, xy, yx, yy, 0, 0);

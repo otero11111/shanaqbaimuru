@@ -202,6 +202,7 @@
     const crops = {};      // define recorte_TAG = "x y largura altura": parte da imagem que aparece na janela
     const movies = {};       // image NOME = Movie(play=[...]): vídeos que ocupam a tela inteira
     let spriteScale = 0.565;
+    const punchSounds = {};  // define som_vpunch = "audio/x.mp3": som de cada tremor
     const ambients = {};     // define ambiente_FUNDO = "som": som contínuo enquanto o fundo estiver na tela
     const spriteRaise = {};  // define escala_sprites = "0.565": tamanho dos sprites de personagem (1 = tamanho do arquivo)
     let portraitScale = 0.5;  // define escala_retratos = "0.5": tamanho da imagem na tela (1 = tamanho do arquivo)
@@ -244,6 +245,9 @@
       // toca baixinho, em loop, a versão contínua desse som (ver AMBIENTES no engine.js).
       m = line.match(/^define\s+ambiente_(\w+)\s*=\s*["']?(\w+)/);
       if (m) { ambients[m[1]] = m[2]; return; }
+      // define som_vpunch = "audio/thud.mp3": som que toca junto com todo "with vpunch" (vale para hpunch e pulo)
+      m = line.match(/^define\s+som_(vpunch|hpunch|pulo)\s*=\s*(["'])(.+?)\2/);
+      if (m) { punchSounds[m[1]] = m[3]; return; }
       // define subir_ishtar = "260": sobe os sprites desse personagem (pixels da tela). Para desenhos cortados embaixo.
       m = line.match(/^define\s+subir_(\w+)\s*=\s*["']?(-?[\d.]+)/);
       if (m) { spriteRaise[m[1]] = parseFloat(m[2]) || 0; return; }
@@ -426,7 +430,7 @@
       const first = Object.keys(images).filter(function (n) { return n.indexOf(tag + " ") === 0; })[0];
       return { tag: tag, color: colors[tag] || "#777", crop: crops[tag] || null, scale: portraitScale, expr: first ? first.slice(tag.length + 1) : null };
     });
-    return { characters: characters, images: images, portraits: portraits, movies: movies, spriteScale: spriteScale, spriteRaise: spriteRaise, ambients: ambients, steps: steps, errors: errors, hasStart: "start" in labels };
+    return { characters: characters, images: images, portraits: portraits, movies: movies, spriteScale: spriteScale, spriteRaise: spriteRaise, ambients: ambients, punchSounds: punchSounds, steps: steps, errors: errors, hasStart: "start" in labels };
   }
 
   // ---------- Texto do Ren'Py -> HTML ----------
@@ -909,6 +913,20 @@
   }
   function preloadSounds() {
     story.steps.forEach(function (s) { if (s.type === "sfx" && s.file) loadSound(s.file); });
+    for (const k in story.punchSounds || {}) loadSound(story.punchSounds[k]);
+  }
+  // Som avulso (não usa o canal "sound", então não corta a mola nem outro som que esteja tocando)
+  function playOneShot(file) {
+    unlockAudio();
+    const p = loadSound(file);
+    if (!p) return;
+    p.then(function (buf) {
+      if (!buf || audioCtx.state !== "running") return;
+      const src = audioCtx.createBufferSource();
+      src.buffer = buf;
+      src.connect(masterOut || audioCtx.destination);
+      src.start();
+    });
   }
   function playSoundFile(file) {
     unlockAudio();
@@ -1570,6 +1588,7 @@
 
   // vpunch / hpunch: tremor rápido da tela inteira (usa "translate", que soma com o transform de escala do palco)
   function punch(kind, st) {
+    if (story.punchSounds && story.punchSounds[kind]) playOneShot(story.punchSounds[kind]);
     let el = $("stage");
     if (kind === "pulo") {
       const ch = st && st.who ? story.characters[st.who] : null;

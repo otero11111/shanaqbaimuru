@@ -83,6 +83,8 @@ image bg cinema = Movie(play="videos/bg_cinema.mp4")
 image bg jogo = Movie(play="videos/bg_jogo.mp4")
 # TV vermelha: a partir do "Hm?" do Adulto, quando a Criança começa a ficar com raiva.
 image bg tvermelha = Movie(play="videos/bg_tvermelha.mp4")
+# Som de pancada (dramatic thud stinger) em toda fala com vpunch
+define som_vpunch = "audio/thud.mp3"
 # Rumor com rachadura fraco, em loop, enquanto a TV vermelha estiver na tela
 define ambiente_tvermelha = "rumor"
 # Olho de Shamash: o vídeo já está a 1/4 da velocidade; toca uma vez e fica parado no último quadro

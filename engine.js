@@ -746,7 +746,7 @@
     const alive = st && st.ctrlId && Date.now() - msOf(st.ctrlSeen) < ALIVE_MS;
     if (!alive) { if ($("title").hidden) showWaiting(); return; }
     if (st.ended) {
-      if ($("end").hidden) { stopTyping(); setWaiting(false); setAmbient(null); $("game").hidden = true; $("title").hidden = true; $("end").hidden = false; }
+      if ($("end").hidden) { stopTyping(); setWaiting(false); setAmbient(null); somChuva(false); $("game").hidden = true; $("title").hidden = true; $("end").hidden = false; }
       return;
     }
     hostGoto(Math.min(st.pos | 0, story.steps.length - 1), st.part | 0);
@@ -944,6 +944,37 @@
       ambNow = { name: name, gain: g, stop: AMBIENTES[name](audioCtx, g) };
     } catch (e) { console.warn("ambiente " + name + ":", e); }
   }
+  // Som da chuva (show screen chuva): audio/chuva.mp3 em loop, com fade-in ao começar e fade-out ao parar
+  const CHUVA_SOM = "audio/chuva.mp3", CHUVA_FADE_IN = 4, CHUVA_FADE_OUT = 2.5;
+  let chuvaSom = null;
+  function somChuva(on) {
+    if (on) {
+      if (chuvaSom) return;
+      unlockAudio();
+      const p = loadSound(CHUVA_SOM);
+      if (!p) return;
+      const token = {};
+      chuvaSom = token;
+      p.then(function (buf) {
+        if (!buf || chuvaSom !== token) return;
+        const src = audioCtx.createBufferSource(), g = audioCtx.createGain(), now = audioCtx.currentTime;
+        src.buffer = buf; src.loop = true;
+        g.gain.setValueAtTime(0, now); g.gain.linearRampToValueAtTime(1, now + CHUVA_FADE_IN);
+        src.connect(g); g.connect(masterOut || audioCtx.destination);
+        src.start();
+        token.src = src; token.gain = g;
+      });
+    } else if (chuvaSom) {
+      const t = chuvaSom; chuvaSom = null;
+      if (!t.src) return;
+      try {
+        const now = audioCtx.currentTime;
+        t.gain.gain.cancelScheduledValues(now); t.gain.gain.setValueAtTime(t.gain.gain.value, now);
+        t.gain.gain.linearRampToValueAtTime(0, now + CHUVA_FADE_OUT);
+        t.src.stop(now + CHUVA_FADE_OUT + 0.1);
+      } catch (e) {}
+    }
+  }
   // O som contínuo do fundo que está na tela agora (ou nenhum)
   function updateAmbient() {
     const amb = story && story.ambients ? story.ambients[String(bgName).split(" ").pop()] : null;
@@ -966,6 +997,7 @@
   function preloadSounds() {
     story.steps.forEach(function (s) { if (s.type === "sfx" && s.file) loadSound(s.file); });
     for (const k in story.punchSounds || {}) loadSound(story.punchSounds[k]);
+    if (story.steps.some(function (s) { return s.type === "screen" && s.what === "chuva"; })) loadSound(CHUVA_SOM);
   }
   // Som avulso (não usa o canal "sound", então não corta a mola nem outro som que esteja tocando)
   function playOneShot(file) {
@@ -1082,7 +1114,7 @@
   function stopMusic() {
     const m = $("music");
     musicStarted = false; musicBlocked = false;
-    setAmbient(null);
+    setAmbient(null); somChuva(false);
     stopBgm(0);
     if (!m) return;
     fadeAudio(m, 0, 0);
@@ -1503,7 +1535,7 @@
     $("stage").classList.toggle(cls, on);
     if (on && !was) requestAnimationFrame(fitStage);
     if (name === "folhas") { if (on) Folhas.start(); else Folhas.stop(); }
-    if (name === "chuva") { if (on) Chuva.start(); else Chuva.stop(); }
+    if (name === "chuva") { if (on) Chuva.start(); else Chuva.stop(); somChuva(on); }
   }
 
   // Chuva: poucas gotas finas, desenhadas como linhas, caindo rápido e um pouco inclinadas
@@ -1952,7 +1984,7 @@
     auto = false;
     updateAutoBtn();
     clearTimeout(autoTimer);
-    setAmbient(null);
+    setAmbient(null); somChuva(false);
     $("game").hidden = true;
     $("end").hidden = false;
     try { localStorage.removeItem(SAVE_KEY + "-auto"); } catch (e) {}

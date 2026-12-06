@@ -381,7 +381,7 @@ label start:
     c pensive "Enkidu é definido pela mudança. Então sua aparência estar em constante transição é uma boa ideia."
     a neutro "Mas para Shamhat. O que você pensa?"
     play sound "audio/mola.mp3"
-    c violent "Por que não cabelo preto e um piercing de septo?"
+    c happy "Por que não cabelo preto e um piercing de septo?" with pulo
     #Shit eating grin.
     a anger ". . ."
     c "Ou olhos cansados e sobrancelhas tingidas."
@@ -389,12 +389,12 @@ label start:
     c "Ou uma fran-"
     a anger "Eu entendi a piada na primeira vez."
     a "A sua capacidade de me irritar deve ser estudada."
-    c happy "Tá bom. Tá bom."
+    c null "Tá bom. Tá bom."
     # O Enkidu desliza para a direita; a Shamhat (assustada) entra à esquerda só no "assim!"
     show enkidu base at right
-    c "Eu rabisquei um pouco e ficou. . ."
+    c neutral "Eu rabisquei um pouco e ficou. . ."
     show shamhat shocked at left
-    extend " assim!"
+    extend " assim!" with pulo
     a chock "De onde vem essa ideia?"
     c tired "Eu não quero gastar tempo pensando numa personagem que nem briga."
     c neutral "Então eu fiz a primeira coisa que veio na minha mente e ficou assim."

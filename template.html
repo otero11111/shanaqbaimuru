@@ -87,17 +87,20 @@
   #end .menu { position: static; transform: none; align-items: center; }
   #credits { text-align: center; border-top: 1px solid rgba(255,255,255,.25); border-bottom: 1px solid rgba(255,255,255,.25); padding: 26px 80px; }
   #credits h3 { font-family: "Cinzel", serif; font-weight: 400; font-size: 34px; letter-spacing: 4px; color: #fff; margin: 0 0 18px; }
-  #credits dl { margin: 0; display: grid; grid-template-columns: auto auto; gap: 10px 28px; font-size: 30px; }
-  /* Cada seção (Música, Atuação...) fica no meio vertical do seu grupo de nomes */
-  #credits .grupo { display: contents; }
-  #credits dt { font-family: "Cinzel", serif; color: #999; text-align: right; letter-spacing: 1px; grid-column: 1; align-self: center; }
-  #credits .nomes { grid-column: 2; display: flex; flex-direction: column; gap: 10px; }
-  #credits dd { margin: 0; text-align: left; color: #eee; }
+  /* Cada seção: título centralizado em cima e os nomes centralizados embaixo */
+  /* Duas colunas para caber na tela: Música à esquerda, as outras seções empilhadas à direita */
+  #credits dl { margin: 0; font-size: 30px; display: grid; grid-template-columns: auto auto; column-gap: 90px; align-items: start; justify-content: center; }
+  #credits .coluna { display: flex; flex-direction: column; gap: 22px; }
+  #credits dt { font-family: "Cinzel", serif; color: #999; text-align: center; letter-spacing: 1px; margin-bottom: 6px; }
+  #credits .nomes { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  #credits dd { margin: 0; text-align: center; color: #eee; }
   #credits .memoria { margin: 0 0 22px; font-size: 30px; color: #eee; letter-spacing: .5px; }
-  body.touch #credits .memoria { font-size: 40px; }
-  body.touch #credits h3 { font-size: 44px; }
-  body.touch #credits dl { font-size: 40px; }
-  body.touch #end p { font-size: 64px; }
+  body.touch #credits .memoria { font-size: 34px; }
+  body.touch #credits h3 { font-size: 40px; }
+  body.touch #credits dl { font-size: 34px; }
+  body.touch #end p { font-size: 56px; }
+  body.touch #end { gap: 16px; }
+  body.touch #credits { padding: 18px 80px; }
 
   /* Caixa de diálogo, posições do gui.rpy padrão */
   #textbox { position: absolute; left: 0; bottom: 0; width: 1920px; height: 278px; background: url(gui/textbox.png) bottom / 100% 100% no-repeat; }
@@ -258,6 +261,7 @@
       <h3>Créditos</h3>
       <p class="memoria">Em memória de Renata ‘liquidcloud’ Lisboa</p>
       <dl>
+        <div class="coluna">
         <div class="grupo"><dt>Música</dt><div class="nomes">
           <dd>“A Slight Disturbance”, de Electronic Orange Ash</dd>
           <dd>“Limits of Darkness”, de SoundTeMP</dd>
@@ -268,6 +272,8 @@
           <dd>“Theme of Geffen”, de SoundTeMP</dd>
           <dd>“Theme of Rael”, de SoundTeMP</dd>
         </div></div>
+        </div>
+        <div class="coluna">
         <div class="grupo"><dt>Fundos</dt><div class="nomes">
           <dd>Nicolas Moraes (@Sheshy)</dd>
         </div></div>
@@ -283,6 +289,7 @@
           <dd>Leona Machado</dd>
           <dd>Luca Ribeiro</dd>
         </div></div>
+        </div>
       </dl>
     </div>
     <div class="menu">

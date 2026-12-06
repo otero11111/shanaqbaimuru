@@ -47,6 +47,7 @@ image crianca true = "images/sprites/crianca_true.png"
 #   show shamhat happy at right       mostra (at left / at center / at right; sem "at" fica no centro)
 #   show shamhat talking              troca a expressão e mantém a posição
 #   hide shamhat                      esconde
+#   (entre uma fala e um extend, o show/hide acontece só no clique do extend)
 # Uma troca de fundo (scene) tira os sprites da tela.
 # Tamanho dos sprites na tela (1 = tamanho do arquivo). É o mesmo para todos, então a
 # diferença de altura entre os personagens vem dos próprios desenhos.
@@ -383,10 +384,10 @@ label start:
     a anger "Eu entendi a piada na primeira vez."
     a "A sua capacidade de me irritar deve ser estudada."
     c happy "Tá bom. Tá bom."
-    # Shamhat (assustada) entra à esquerda e o Enkidu desliza para a direita
+    # O Enkidu desliza para a direita; a Shamhat (assustada) entra à esquerda só no "assim!"
     show enkidu base at right
-    show shamhat shocked at left
     c "Eu rabisquei um pouco e ficou. . ."
+    show shamhat shocked at left
     extend " assim!"
     a chock "De onde vem essa ideia?"
     c tired "Eu não quero gastar tempo pensando numa personagem que nem briga."

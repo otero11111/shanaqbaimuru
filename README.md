@@ -104,7 +104,9 @@ Para abrir direto no modo Host, sem senha (ex.: um mini PC que liga já como TV)
 
 Quem abre o link e começa o jogo com a TV ligada e livre passa a controlá-la: cada fala no celular
 aparece na TV (inclusive ao voltar). Se a TV já tem um controlador, o jogo segue só no celular.
-Depois de 90 s sem sinal do controlador (ou ao fechar a página), a TV fica livre de novo.
+Se o controlador ficar 30 s parado (sem tocar, clicar ou apertar tecla), ou fechar a página, a TV fica livre:
+ela volta para "Aguardando jogador…" e o próximo que começar o jogo, ou que tocar no jogo que já está jogando no celular,
+passa a controlá-la. Quem perdeu a TV por ficar parado pode tocar de novo para tentar voltar, se ela ainda estiver livre.
 
 A TV toca a música de abertura junto com o jogador e o clique de cada fala. Navegadores só liberam som
 depois de um toque: se a TV abrir direto no modo Host, ela mostra "Toque na tela para ligar o som".

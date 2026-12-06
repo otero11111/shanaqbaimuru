@@ -589,7 +589,7 @@ label start:
     show enkidu final at left
     show shamhat shocked at right
     hide screen escuro
-    play music "audio/seven_days_seven_nights.mp3"
+    play music "audio/saikai.mp3"
     e "Mulher."
     "Seu corpo, antes capaz de enfrentar os animais mais poderosos da terra, agora mal conseguia se mover."
     e "Foi você."

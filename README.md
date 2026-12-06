@@ -107,6 +107,7 @@ aparece na TV (inclusive ao voltar). Se a TV já tem um controlador, o jogo segu
 Se o controlador ficar 30 s parado (sem tocar, clicar ou apertar tecla), ou fechar a página, a TV fica livre:
 ela volta para "Aguardando jogador…" e o próximo que começar o jogo, ou que tocar no jogo que já está jogando no celular,
 passa a controlá-la. Quem perdeu a TV por ficar parado pode tocar de novo para tentar voltar, se ela ainda estiver livre.
+O modo Auto (e o Skip) andando conta como atividade.
 
 A TV toca a música de abertura junto com o jogador e o clique de cada fala. Navegadores só liberam som
 depois de um toque: se a TV abrir direto no modo Host, ela mostra "Toque na tela para ligar o som".
@@ -126,6 +127,7 @@ de qualquer outro aparelho:
 - **Volume geral** de 0 % a 100 % (música, trilhas e efeitos). **Mudo** zera e volta ao volume anterior.
 - **Música** de 0 % a 100 %, só para o tema e as trilhas, separado do geral (o que toca é música × geral).
 
-A bolinha no topo mostra se há uma TV no modo Host ligada. Os ajustes ficam no documento `tv/display`
+A bolinha no topo mostra se há uma TV no modo Host ligada. Em **Jogador**, o botão **Expulsar jogador da TV** tira quem está
+controlando a TV: ela volta a aguardar e outro jogador pode entrar; o expulso segue jogando só no celular e só volta à TV se começar o jogo de novo. Os ajustes ficam no documento `tv/display`
 do Firestore e a TV também os guarda no próprio aparelho, então continuam valendo depois de reabrir a página.
 Celulares jogando normalmente não são afetados.

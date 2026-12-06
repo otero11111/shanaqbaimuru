@@ -34,6 +34,8 @@
   .btns { display: flex; gap: 8px; margin: 6px 0 8px; }
   button.big { flex: 1; padding: 10px; font: inherit; font-family: "Cinzel", serif; font-size: 14px; color: #fff; background: #1d1d1d; border: 1px solid #555; border-radius: 6px; cursor: pointer; }
   button.big:hover { background: #2a2a2a; }
+  button.big:disabled { opacity: .4; cursor: default; }
+  #kick:not(:disabled) { border-color: var(--acc); }
   .hint { font-size: 13px; color: #777; margin: 0 0 8px; }
   #msg { min-height: 1.4em; font-size: 14px; color: #e8c872; text-align: center; margin-top: 6px; }
   #lock { display: flex; flex-direction: column; gap: 12px; margin-top: 30px; }
@@ -54,6 +56,12 @@
 
   <div id="panel" hidden>
     <div id="status"><span id="dot"></span><span id="status-text">Conectando…</span></div>
+
+    <section>
+      <h2>Jogador</h2>
+      <p id="player" class="hint" style="font-size:15px;color:#bbb">…</p>
+      <div class="btns"><button class="big" id="kick" type="button" disabled>Expulsar jogador da TV</button></div>
+    </section>
 
     <section>
       <h2>Tela</h2>
@@ -101,7 +109,24 @@
   const $ = (id) => document.getElementById(id);
 
   const val = { w: 100, h: 100, vol: 100, mus: 100 };
-  let lastVol = 100, dirty = {}, sendTimer = 0, lastSend = 0, editing = {}, hostSeen = 0;
+  let lastVol = 100, dirty = {}, sendTimer = 0, lastSend = 0, editing = {}, hostSeen = 0, tv = null;
+  // Igual ao engine.js: controlador sem sinal por 40 s está fora; ctrlId "x:..." = jogador expulso.
+  const CTRL_ALIVE_MS = 40000, KICK = "x:";
+  const ms = (t) => (t && t.toMillis ? t.toMillis() : 0);
+  function ctrlActive(st) { return !!(st && st.ctrlId && st.ctrlId.indexOf(KICK) !== 0 && Date.now() - ms(st.ctrlSeen) < CTRL_ALIVE_MS); }
+  function kick() {
+    let who = null;
+    fb.tvTransaction((st) => {
+      if (!ctrlActive(st)) return null;
+      who = st.ctrlId;
+      return { ctrlId: KICK + who };
+    }).then((done) => {
+      $("msg").textContent = done ? "Jogador removido da TV." : "Não há jogador na TV agora.";
+      // se o celular do jogador mandou uma fala no mesmo instante, ele pode ter voltado: expulsa de novo
+      if (done) setTimeout(() => { if (tv && tv.ctrlId === who) kick(); }, 2500);
+    }).catch((e) => { $("msg").textContent = "Não consegui expulsar: " + (e.message || e); });
+  }
+  $("kick").onclick = kick;
 
   const ctl = {};
   document.querySelectorAll(".ctl").forEach((el) => {
@@ -165,13 +190,16 @@
       show();
     }, (e) => { $("msg").textContent = "Sem conexão com o Firebase: " + (e.message || e); });
     // a TV manda sinal de vida a cada 20 s em tv/state
-    fb.watchTV((st) => { hostSeen = st && st.hostSeen && st.hostSeen.toMillis ? st.hostSeen.toMillis() : 0; status(); }, () => {});
+    fb.watchTV((st) => { tv = st; hostSeen = ms(st && st.hostSeen); status(); }, () => {});
     setInterval(status, 5000);
   }
   function status() {
     const on = hostSeen && Date.now() - hostSeen < ALIVE_MS;
     $("dot").className = on ? "on" : "off";
     $("status-text").textContent = on ? "TV (Host) ligada" : "Nenhuma TV no modo Host agora";
+    const p = on && ctrlActive(tv);
+    $("player").textContent = p ? "Tem alguém jogando na TV agora." : "Nenhum jogador na TV.";
+    $("kick").disabled = !p;
   }
 
   let ok = false;

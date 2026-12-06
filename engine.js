@@ -657,6 +657,13 @@
   const CTRL_ALIVE_MS = IDLE_MS + 10000;
   const CTRL_BEAT_MS = 5000;
   let lastInput = Date.now(), lastClaimTry = 0;
+  // Expulsão pelo Modo Controle: o controle grava ctrlId = "x:" + id do jogador. Para a TV isso é
+  // "sem controlador" (fica livre para outro), e o jogador expulso só volta se começar o jogo de novo.
+  const KICK = "x:";
+  let kicked = false;
+  function ctrlActive(st, now) {
+    return !!(st && st.ctrlId && st.ctrlId.indexOf(KICK) !== 0 && now - msOf(st.ctrlSeen) < CTRL_ALIVE_MS);
+  }
   const myId = (function () {
     let id = null;
     try { id = sessionStorage.getItem("gilgamesh-tv-id"); } catch (e) {}
@@ -757,7 +764,7 @@
   }
   function hostApply(st) {
     if (!hostMode || !story) return;
-    const alive = st && st.ctrlId && Date.now() - msOf(st.ctrlSeen) < CTRL_ALIVE_MS;
+    const alive = ctrlActive(st, Date.now());
     if (!alive) { if ($("title").hidden) showWaiting(); return; }
     if (st.ended) {
       if ($("end").hidden) { stopTyping(); setWaiting(false); setAmbient(null); somChuva(false); $("game").hidden = true; $("title").hidden = true; $("end").hidden = false; }
@@ -808,7 +815,7 @@
         busyTV = false;
         const now = Date.now();
         if (!st || now - msOf(st.hostSeen) > ALIVE_MS) return null; // TV desligada
-        if (st.ctrlId && st.ctrlId !== myId && now - msOf(st.ctrlSeen) < CTRL_ALIVE_MS) { busyTV = true; return null; } // ocupada
+        if (st.ctrlId !== myId && ctrlActive(st, now)) { busyTV = true; return null; } // ocupada
         return { ctrlId: myId, ctrlSeen: fb.serverTime(), pos: pos, part: part, ended: false };
       }).then(function (got) {
         if (got) {
@@ -817,13 +824,16 @@
           toast("Você está controlando a TV");
           clearInterval(tvBeat);
           tvBeat = setInterval(function () {
+            if (auto || skipping) lastInput = Date.now();  // Auto (ou Skip) andando conta como atividade
             if (Date.now() - lastInput >= IDLE_MS) tvIdleRelease(); else tvSend();
           }, CTRL_BEAT_MS);
           if (tvUnsub) tvUnsub();
           // se outra pessoa assumir (ex.: este celular ficou parado), para de mandar
           tvUnsub = fb.watchTV(function (st) {
             if (tvCtrl && st && st.ctrlId && st.ctrlId !== myId) {
-              tvCtrl = false; clearInterval(tvBeat); toast("A TV passou para outra pessoa");
+              tvCtrl = false; clearInterval(tvBeat);
+              if (st.ctrlId === KICK + myId) { kicked = true; toast("Você foi removido da TV. O jogo continua só neste aparelho."); }
+              else toast("A TV passou para outra pessoa");
             }
           }, tvErr);
         } else if (busyTV && !quiet) toast("A TV está ocupada. Jogando só neste aparelho.");
@@ -844,7 +854,7 @@
   // qualquer toque, clique ou tecla de quem joga; se este aparelho está sem a TV, tenta pegá-la
   function markActive() {
     lastInput = Date.now();
-    if (hostMode || tvCtrl || $("game").hidden || lastInput - lastClaimTry < CTRL_BEAT_MS) return;
+    if (hostMode || tvCtrl || kicked || $("game").hidden || lastInput - lastClaimTry < CTRL_BEAT_MS) return;
     tvTryClaim(true);
   }
   function tvRelease() {
@@ -2025,6 +2035,7 @@
     jumpScene(pos);
     runThen([], display);
     lastInput = Date.now();
+    kicked = false;
     tvTryClaim();
   }
 

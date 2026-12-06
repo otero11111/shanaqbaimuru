@@ -1402,6 +1402,9 @@
       else { img.style.visibility = "hidden"; img.onload = fit; }
       // sem "at", fica onde estava (ou no centro)
       img.dataset.at = at || (old && old.dataset.at) || "center";
+      // at x40: centro do sprite a 40% da largura da cena (para mais de 3 personagens lado a lado)
+      const ax = /^x(\d+(?:\.\d+)?)$/.exec(img.dataset.at);
+      if (ax) img.style.left = ax[1] + "%";
       // mudou de lugar (ex.: show enkidu base at right): desliza da posição antiga até a nova
       if (!instant && old && old.dataset.at && old.dataset.at !== img.dataset.at) {
         const to = img.dataset.at;

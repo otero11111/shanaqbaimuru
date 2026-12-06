@@ -648,8 +648,15 @@
   // no celular é gravada lá e a TV acompanha. Com a TV ocupada, o jogo segue normal.
   const HOST_KEY = "gilgamesh-host";
   const HOST_PASSWORD = "123";  // trava simples: qualquer um pode ver este código
-  const ALIVE_MS = 90000;       // sem sinal por 90 s = TV desligada ou controlador saiu
+  const ALIVE_MS = 90000;       // sem sinal da TV por 90 s = TV desligada
   const BEAT_MS = 20000;
+  // Jogador parado (sem tocar, clicar ou apertar tecla) por 30 s perde a TV, que fica livre
+  // para outra pessoa. O celular do controlador manda sinal a cada 5 s enquanto está ativo;
+  // sem sinal por 40 s (ex.: fechou a página sem avisar) a TV também considera o controlador fora.
+  const IDLE_MS = 30000;
+  const CTRL_ALIVE_MS = IDLE_MS + 10000;
+  const CTRL_BEAT_MS = 5000;
+  let lastInput = Date.now(), lastClaimTry = 0;
   const myId = (function () {
     let id = null;
     try { id = sessionStorage.getItem("gilgamesh-tv-id"); } catch (e) {}
@@ -713,10 +720,11 @@
     withFB(function (fb) {
       fb.setTV({ hostId: myId, hostSeen: fb.serverTime(), ctrlId: null, pos: 0, part: 0, ended: false }).catch(tvErr);
       clearInterval(tvBeat);
+      let tick = 0;
       tvBeat = setInterval(function () {
-        fb.setTV({ hostSeen: fb.serverTime() }).catch(tvErr);
-        if (tvLast) hostApply(tvLast);
-      }, BEAT_MS);
+        if (++tick % (BEAT_MS / CTRL_BEAT_MS) === 0) fb.setTV({ hostSeen: fb.serverTime() }).catch(tvErr);
+        if (tvLast) hostApply(tvLast);  // confere a cada 5 s se o controlador ainda está ativo
+      }, CTRL_BEAT_MS);
       if (tvUnsub) tvUnsub();
       tvUnsub = fb.watchTV(function (st) { tvLast = st; hostApply(st); }, tvErr);
       if (displayUnsub) displayUnsub();
@@ -749,7 +757,7 @@
   }
   function hostApply(st) {
     if (!hostMode || !story) return;
-    const alive = st && st.ctrlId && Date.now() - msOf(st.ctrlSeen) < ALIVE_MS;
+    const alive = st && st.ctrlId && Date.now() - msOf(st.ctrlSeen) < CTRL_ALIVE_MS;
     if (!alive) { if ($("title").hidden) showWaiting(); return; }
     if (st.ended) {
       if ($("end").hidden) { stopTyping(); setWaiting(false); setAmbient(null); somChuva(false); $("game").hidden = true; $("title").hidden = true; $("end").hidden = false; }
@@ -790,22 +798,27 @@
   }
 
   // ----- lado de quem joga -----
-  function tvTryClaim() {
+  // quiet: tentativa automática (ao voltar a mexer no jogo), sem avisar se a TV estiver ocupada
+  function tvTryClaim(quiet) {
     if (hostMode) return;
+    lastClaimTry = Date.now();
     withFB(function (fb) {
       let busyTV = false;
       fb.tvTransaction(function (st) {
         busyTV = false;
         const now = Date.now();
         if (!st || now - msOf(st.hostSeen) > ALIVE_MS) return null; // TV desligada
-        if (st.ctrlId && st.ctrlId !== myId && now - msOf(st.ctrlSeen) < ALIVE_MS) { busyTV = true; return null; } // ocupada
+        if (st.ctrlId && st.ctrlId !== myId && now - msOf(st.ctrlSeen) < CTRL_ALIVE_MS) { busyTV = true; return null; } // ocupada
         return { ctrlId: myId, ctrlSeen: fb.serverTime(), pos: pos, part: part, ended: false };
       }).then(function (got) {
         if (got) {
+          if (tvCtrl || hostMode || $("game").hidden) return;
           tvCtrl = true;
           toast("Você está controlando a TV");
           clearInterval(tvBeat);
-          tvBeat = setInterval(function () { tvSend(); }, BEAT_MS);
+          tvBeat = setInterval(function () {
+            if (Date.now() - lastInput >= IDLE_MS) tvIdleRelease(); else tvSend();
+          }, CTRL_BEAT_MS);
           if (tvUnsub) tvUnsub();
           // se outra pessoa assumir (ex.: este celular ficou parado), para de mandar
           tvUnsub = fb.watchTV(function (st) {
@@ -813,7 +826,7 @@
               tvCtrl = false; clearInterval(tvBeat); toast("A TV passou para outra pessoa");
             }
           }, tvErr);
-        } else if (busyTV) toast("A TV está ocupada. Jogando só neste aparelho.");
+        } else if (busyTV && !quiet) toast("A TV está ocupada. Jogando só neste aparelho.");
       }).catch(tvErr);
     });
   }
@@ -821,6 +834,18 @@
     if (!tvCtrl || !window.gilFirebase) return;
     const fb = window.gilFirebase;
     fb.setTV(Object.assign({ ctrlId: myId, ctrlSeen: fb.serverTime(), pos: pos, part: part, ended: false }, extra || {})).catch(tvErr);
+  }
+  // parado há 30 s: solta a TV para outra pessoa
+  function tvIdleRelease() {
+    if (!tvCtrl) return;
+    tvRelease();
+    toast("A TV ficou livre porque você ficou parado. Toque para tentar voltar a ela.");
+  }
+  // qualquer toque, clique ou tecla de quem joga; se este aparelho está sem a TV, tenta pegá-la
+  function markActive() {
+    lastInput = Date.now();
+    if (hostMode || tvCtrl || $("game").hidden || lastInput - lastClaimTry < CTRL_BEAT_MS) return;
+    tvTryClaim(true);
   }
   function tvRelease() {
     if (!tvCtrl) return;
@@ -1999,6 +2024,7 @@
     busy = false;
     jumpScene(pos);
     runThen([], display);
+    lastInput = Date.now();
     tvTryClaim();
   }
 
@@ -2107,6 +2133,9 @@
 
     ["pointerdown", "touchend", "keydown"].forEach(function (ev) {
       document.addEventListener(ev, function () { unlockAudio(); retryMusic(); retryBgm(); }, { capture: true, passive: true });
+    });
+    ["pointerdown", "touchstart", "keydown", "wheel"].forEach(function (ev) {
+      document.addEventListener(ev, markActive, { capture: true, passive: true });
     });
     document.addEventListener("keydown", function (e) {
       if (e.target.tagName === "INPUT") return;

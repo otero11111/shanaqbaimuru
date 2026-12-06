@@ -55,7 +55,7 @@ define escala_sprites = "0.565"
 # A foto da Ishtar é cortada nas coxas, então ela sobe (em pixels da tela) para ficar na altura dos outros.
 define subir_ishtar = "260"
 # O Shamash também é cortado nas coxas, então sobe igual à Ishtar.
-define subir_shamash = "260"
+define subir_shamash = "360"
 image ishtar neutral = "images/sprites/ishtar_neutral.png"
 image ishtar serious = "images/sprites/ishtar_serious.png"
 image ishtar threatening = "images/sprites/ishtar_threatening.png"

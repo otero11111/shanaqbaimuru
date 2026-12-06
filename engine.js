@@ -368,11 +368,18 @@
     // Agrupa say + extends num só "passo" com vários pedaços
     const steps = [];
     let heldPortraits = [];   // show adulto happy entre uma fala e um extend: troca a cara nesse clique
+    let heldShows = [];       // show shamhat ... entre uma fala e um extend: aparece nesse clique
     ops.forEach(function (op, i) {
       if (op.type === "portrait" && steps.length && steps[steps.length - 1].type === "say") {
         let j = i + 1;
         while (j < ops.length && ops[j].type === "portrait") j++;
         if (j < ops.length && ops[j].type === "extend") { heldPortraits.push(op); return; }
+      }
+      // show/hide de sprite entre uma fala e um extend: a imagem aparece/some nesse pedaço da fala
+      if ((op.type === "show" || op.type === "hide") && steps.length && steps[steps.length - 1].type === "say") {
+        let j = i + 1;
+        while (j < ops.length && (ops[j].type === "show" || ops[j].type === "hide" || ops[j].type === "portrait")) j++;
+        if (j < ops.length && ops[j].type === "extend") { heldShows.push(op); return; }
       }
       if (op.type === "extend") {
         const prev = steps[steps.length - 1];
@@ -384,6 +391,11 @@
             prev.partPortraits = prev.partPortraits || {};
             prev.partPortraits[prev.parts.length - 1] = heldPortraits;
             heldPortraits = [];
+          }
+          if (heldShows.length) {
+            prev.partShows = prev.partShows || {};
+            prev.partShows[prev.parts.length - 1] = heldShows;
+            heldShows = [];
           }
         } else errors.push("Linha " + op.line + ": extend sem fala anterior.");
         return;
@@ -1228,15 +1240,26 @@
     findTag(name).forEach(function (i) { i.remove(); });
   }
   // refaz as imagens (show/hide) desde o último scene até p (para voltar/carregar)
-  function fgAt(p) {
+  function applyShow(st, instant) {
+    if (st.type === "show") showImage(st.what, st.at, instant);
+    else if (st.type === "hide") hideImage(st.what);
+  }
+  // show/hide presos a um extend: pedaços 1..upto
+  function applyPartShows(st, upto, instant) {
+    if (!st || !st.partShows) return;
+    for (let q = 1; q <= upto; q++) (st.partShows[q] || []).forEach(function (s) { applyShow(s, instant); });
+  }
+  function fgAt(p, pt) {
     clearImages();
     let k = Math.min(p, story.steps.length) - 1;
     while (k >= 0 && story.steps[k].type !== "scene") k--;
     for (k = k + 1; k < p; k++) {
       const st = story.steps[k];
-      if (st.type === "show") showImage(st.what, st.at, true);
-      else if (st.type === "hide") hideImage(st.what);
+      applyShow(st, true);
+      if (st.type === "say") applyPartShows(st, st.parts.length - 1, true);
     }
+    // na própria fala: só até o pedaço atual
+    applyPartShows(story.steps[p], pt || 0, true);
   }
 
   function preloadImages() {
@@ -1469,10 +1492,10 @@
     stopSound(0);
     const bgm = bgmAt(p);
     if (bgm) playBgm(bgm); else stopBgm(0);
-    applyPortraits(portraitsAt(p));
+    applyPortraits(portraitsAt(p, part));
     const scr = screensAt(p);
     for (const n in SCREENS) setScreen(n, !!scr[n]);
-    fgAt(p);
+    fgAt(p, part);
     bgName = sceneAt(p);
     clearTimeout(bgTimer);
     $("bg").style.transition = "none";
@@ -1498,6 +1521,7 @@
     if (pos >= story.steps.length) { endGame(); return; }
     const st = story.steps[pos];
     applyPortraits(portraitsAt(pos, part));
+    if (part > 0 && st.partShows && st.partShows[part]) st.partShows[part].forEach(function (s) { applyShow(s, false); });
     tvSend();
     playClick();
     if (part === 0 && st.parts[0].indexOf(MUSIC_CUE) >= 0) playMusic();

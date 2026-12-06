@@ -718,6 +718,8 @@ label start:
     # Shit eating grin
     # Adulto falando da amiga morta
     scene bg morte with dissolve
+    # Chuva fina atrás da moldura e da caixa de texto, até voltar para o bg jogo
+    show screen chuva
     a true "Eu passei pelo mesmo que Gilgamesh."
     extend " A morte de uma amiga próxima. Seguida de um tempo de introspecção."
     c pensive "Meus pêsames."
@@ -732,6 +734,7 @@ label start:
     a "E, pulando uma boa parte da história,"
     extend " agora eu só sinto gratidão."
     a "E entrego a ela todas as bênçãos que posso. Se é que elas servem de algo."
+    hide screen chuva
     scene bg jogo with dissolve
     a blink "Bom."
     a blink "Perdão o monólogo."

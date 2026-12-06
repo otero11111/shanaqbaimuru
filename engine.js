@@ -1462,8 +1462,9 @@
   // Telas (show screen / hide screen): "interface" (moldura + caixas) e "caixas" (só caixa de texto e de nome).
   // escuro: tela inteira preta com fade (show screen escuro / hide screen escuro)
   // folhas: folhas brancas caindo na diagonal (canvas animado; show screen folhas / hide screen folhas)
+  // chuva: gotas de chuva finas caindo rápido atrás da moldura e da caixa de texto (show screen chuva / hide screen chuva)
   // papel: interface de papel desenhada à mão; papel_caido: as peças de papel já caíram (só o texto fica)
-  const SCREENS = { interface: "ui", caixas: "uibox", escuro: "escuro", folhas: "folhas", papel: "papel", papel_caido: "papelcaido" };
+  const SCREENS = { interface: "ui", caixas: "uibox", escuro: "escuro", folhas: "folhas", chuva: "chuva", papel: "papel", papel_caido: "papelcaido" };
 
   // "with queda": as peças de papel se soltam uma por uma e caem para fora da tela, de um jeito cômico.
   // Primeiro a caixa de diálogo, depois a moldura com as cortinas, por último a vinheta.
@@ -1502,7 +1503,60 @@
     $("stage").classList.toggle(cls, on);
     if (on && !was) requestAnimationFrame(fitStage);
     if (name === "folhas") { if (on) Folhas.start(); else Folhas.stop(); }
+    if (name === "chuva") { if (on) Chuva.start(); else Chuva.stop(); }
   }
+
+  // Chuva: poucas gotas finas, desenhadas como linhas, caindo rápido e um pouco inclinadas
+  const Chuva = (function () {
+    let raf = 0, last = 0, drops = [], offTimer = null, W = 0, H = 0;
+    const N = 70, ANG = 0.12;                    // quantidade de gotas; inclinação (rad) para a direita
+    function cv() { return $("chuva"); }
+    function resize() {
+      const c = cv(), w = c.clientWidth, h = c.clientHeight;
+      if (w && h && (w !== W || h !== H)) { W = c.width = w; H = c.height = h; }
+    }
+    function spawn(d, first) {
+      d.len = 30 + Math.random() * 45;           // comprimento da linha
+      d.speed = 1500 + Math.random() * 900;      // px/s
+      d.alpha = 0.18 + Math.random() * 0.32;
+      d.width = 0.8 + Math.random() * 0.8;
+      d.x = Math.random() * (W + H * Math.tan(ANG)) - H * Math.tan(ANG);
+      d.y = first ? Math.random() * H : -d.len - Math.random() * H * 0.5;
+    }
+    function frame(t) {
+      raf = requestAnimationFrame(frame);
+      const dt = Math.min(0.05, (t - (last || t)) / 1000); last = t;
+      resize();
+      const ctx = cv().getContext("2d");
+      ctx.clearRect(0, 0, W, H);
+      ctx.lineCap = "round";
+      const sx = Math.sin(ANG), sy = Math.cos(ANG);
+      drops.forEach(function (d) {
+        d.x += sx * d.speed * dt; d.y += sy * d.speed * dt;
+        if (d.y - d.len > H) spawn(d, false);
+        ctx.strokeStyle = "rgba(220, 230, 255, " + d.alpha + ")";
+        ctx.lineWidth = d.width;
+        ctx.beginPath(); ctx.moveTo(d.x, d.y); ctx.lineTo(d.x - sx * d.len, d.y - sy * d.len); ctx.stroke();
+      });
+    }
+    return {
+      start: function () {
+        clearTimeout(offTimer);
+        if (raf) return;
+        resize();
+        if (!drops.length) for (let k = 0; k < N; k++) { const d = {}; spawn(d, true); drops.push(d); }
+        last = 0; raf = requestAnimationFrame(frame);
+      },
+      stop: function () {
+        clearTimeout(offTimer);
+        if (!raf) return;
+        offTimer = setTimeout(function () {  // espera o fade do CSS terminar
+          cancelAnimationFrame(raf); raf = 0; drops = [];
+          const c = cv(); c.getContext("2d").clearRect(0, 0, c.width, c.height);
+        }, 1300);
+      }
+    };
+  })();
 
   // Partículas de folhas brancas caindo do canto superior esquerdo para o inferior direito
   const Folhas = (function () {

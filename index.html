@@ -146,6 +146,17 @@
   #stage.ui #what, #stage.uibox #what { left: 222px; top: 92.7px; width: 1300px; font-size: 33px; line-height: 40px; text-shadow: none; }
   body.touch #stage.ui #what, body.touch #stage.uibox #what { font-size: 40px; line-height: 46px; }
 
+  /* Interface de papel (show screen papel), desenhada à mão: três camadas esticadas no palco,
+     de baixo para cima: vinheta preta (BG_Papel1), moldura de papel com cortinas (BG_Papel2) e
+     caixa de diálogo de papel preto (BG_Papel3). O texto, o nome e os retratos ficam por cima.
+     Fora do palco (celular com tela mais comprida) fica preto, continuando a vinheta. */
+  #papel { display: none; position: absolute; inset: 0; pointer-events: none; }
+  #papel img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  #papel img:first-child { box-shadow: 0 0 0 4000px #000; }
+  #stage.papel #papel { display: block; }
+  #stage.papel #ui-window { display: none; }
+  #stage.papel #textbox { left: 146px; top: 751px; bottom: auto; width: 1622px; height: 309px; background: none; border: 0; }
+
   /* Texto centralizado na tela preta, sem caixa (centered "..." no script, como no Ren'Py) */
   #game.centered #textbox, #stage.ui #game.centered #textbox, #stage.uibox #game.centered #textbox { left: 0; top: 0; width: 1920px; height: 1080px; background: none; }
   #game.centered #namebox { display: none; }
@@ -230,6 +241,7 @@
   <div id="sprites"></div>
   <div id="video"></div>
   <canvas id="folhas"></canvas>
+  <div id="papel"><img src="game/gui/BG_Papel1.png" alt=""><img src="game/gui/BG_Papel2.png" alt=""><img src="game/gui/BG_Papel3.png" alt=""></div>
 
   <div id="game" hidden>
     <div id="notes" hidden></div>
@@ -563,6 +575,7 @@ label start:
     a happy "Uma pena. Vamos começar com a interface, sim?"
     c null ". . ."
     #Tela tremendo e interface meio torta aparece
+    show screen papel
     c happy "Pronto. Interface feita."
     a neutro "Sugiro que você tome mais cuidado mesmo com as partes chatas."
     c neutral "Pra quê?"
@@ -570,6 +583,7 @@ label start:
     c null ". . ."
     c tired "Tá bom. Então. . ."
     #Interface 2 aparecendo aos poucos.
+    hide screen papel
     c pensive "Algo. . ."
     extend " Como. . ."
     extend " Isso?"
@@ -1082,7 +1096,7 @@ label start:
 
 </script>
 <script src="grito.js?v=7c78badd"></script>
-<script src="engine.js?v=4b9983c8"></script>
+<script src="engine.js?v=ed2dcfb3"></script>
 <script type="module" src="firebase.js"></script>
 </body>
 </html>

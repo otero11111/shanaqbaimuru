@@ -69,6 +69,11 @@ image shamhat tired = "images/sprites/shamhat_tired.png"
 # Enkidu muda com o tempo: base (selvagem) -> intermediate_1 -> intermediate_2 -> final.
 # Depois de "civilizado" ele só usa o final.
 image enkidu base = "images/sprites/enkidu_base.png"
+# Silhuetas da escolha de personagens (só a forma preta com contorno branco)
+image silhueta_enkidu = "images/sprites/enkidu_silhueta.png"
+image silhueta_shamhat = "images/sprites/shamhat_silhueta.png"
+image silhueta_esposa = "images/sprites/esposa_silhueta.png"
+image silhueta_siduri = "images/sprites/siduri_silhueta.png"
 image enkidu intermediate_1 = "images/sprites/enkidu_intermediate_1.png"
 image enkidu intermediate_2 = "images/sprites/enkidu_intermediate_2.png"
 image enkidu final = "images/sprites/enkidu_final.png"
@@ -287,8 +292,10 @@ label start:
     extend ""
     #Shit eating grin.
     c violent "{i}Tá.{/i} Vamos ver. . ."
-    c neutral "Gilgamesh e Enkidu são necessários."
     #Conforme os personagens aparecem, 1 silhueta de cada aparece.
+    show silhueta_enkidu at x20
+    c neutral "Gilgamesh e Enkidu são necessários."
+    show silhueta_shamhat at x45
     a "Podemos manter Shamhat também?"
     c tired "Por quê? É uma personagem tão irrelevante."
     a "Sem ela não tem a minha cena favorita."
@@ -298,6 +305,8 @@ label start:
     a chock ". . ."
     c angry "Por que essa cara? É óbvio que precisamos do monstro gigante!"
     a blink "Certamente."
+    show silhueta_esposa at x68
+    show silhueta_siduri at x85
     c neutral "Aí. . . No final, tem Atrahasis, sua esposa e depois Siduri."
     a anger "Utnapishtim, não Atrahasis."
     c angry "A história é minha."
@@ -308,6 +317,10 @@ label start:
     c "Os três servem pra falar com Gilgamesh sobre a imortalidade, então são redundantes."
     c pensive "Então. . ."
     c neutral "Acho que é isso de personagens."
+    hide silhueta_enkidu
+    hide silhueta_shamhat
+    hide silhueta_esposa
+    hide silhueta_siduri
     a neutro ". . ."
     a chock "E quanto aos deuses? Nem mesmo Ishtar aparece nessa história?"
     c tired "Tem deuses demais. A maioria aparece, faz alguma coisa pequena e some depois."

@@ -534,7 +534,7 @@ label start:
     # 3 CGS. Ishtar rindo, Touro dos Céus modo épico, luta épica
     show adulto
     show crianca
-    c angry "Eu tô começando a ficar com raiva."
+    c angry "Eu tô começando a ficar com raiva." with vpunch
     # Efeito de tremer e coisas começando a quebrar
     scene bg tvermelha with dissolve
     # Sem a moldura da cena até "...alguém leu e entendeu."

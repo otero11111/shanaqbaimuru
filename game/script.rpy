@@ -615,6 +615,8 @@ label start:
     show shamhat tired
     #Pausa longa
     "Mas, nesse instante."
+    # Estrondo grave longo (~10 s)
+    play sound estrondo
     "Do próprio sol, uma voz desce."
     m "Enkidu!"
     m "Por que amaldiçoas Shamhat?"

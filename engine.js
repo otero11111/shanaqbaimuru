@@ -9,6 +9,39 @@
   // ---------- Parser ----------
   const SFX = {
     grito: function (ctx, out) { if (window.GritoGlitch) window.GritoGlitch.play(ctx, { volume: 2, destination: out }); },
+    // Estrondo grave longo (o mesmo da prévia de efeitos), ~10 s: impacto forte e um ronco que rola e some.
+    estrondo: function (ctx, out) {
+      const t = ctx.currentTime + 0.03;
+      const nbuf = function (secs) { const b = ctx.createBuffer(1, Math.ceil(secs * ctx.sampleRate), ctx.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return b; };
+      const src = function (secs, at) { const s = ctx.createBufferSource(); s.buffer = nbuf(secs); s.start(at); return s; };
+      const filt = function (type, f, q) { const b = ctx.createBiquadFilter(); b.type = type; b.frequency.value = f; if (q != null) b.Q.value = q; return b; };
+      const gn = function (v) { const g = ctx.createGain(); g.gain.value = v; return g; };
+      const hit = function (g, at, peak, a, d) { g.gain.setValueAtTime(0.0001, at); g.gain.linearRampToValueAtTime(peak, at + a); g.gain.exponentialRampToValueAtTime(0.0001, at + a + d); };
+      const len = Math.ceil(6 * ctx.sampleRate), ir = ctx.createBuffer(2, len, ctx.sampleRate);
+      for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3); }
+      const cv = ctx.createConvolver(); cv.buffer = ir;
+      const wl = filt("lowpass", 1100), wg = gn(0.8); cv.connect(wl); wl.connect(wg); wg.connect(out);
+      // impacto: estalo largo + soco grave saturado
+      const k = src(0.6, t), kl = filt("lowpass", 3000), kg = gn(0); k.connect(kl); kl.connect(kg); kg.connect(out); kg.connect(cv); hit(kg, t, 0.55, 0.002, 0.22);
+      const p = ctx.createOscillator(), pg = gn(0), sh = ctx.createWaveShaper(), curve = new Float32Array(256);
+      for (let i = 0; i < 256; i++) { const x = i / 128 - 1; curve[i] = Math.tanh(x * 3); } sh.curve = curve;
+      p.frequency.setValueAtTime(110, t); p.frequency.exponentialRampToValueAtTime(40, t + 0.35);
+      p.connect(sh); sh.connect(pg); pg.connect(out); pg.connect(cv); hit(pg, t, 0.5, 0.003, 0.6); p.start(t); p.stop(t + 1.2);
+      // ronco que rola
+      const n = src(11, t), lp = filt("lowpass", 160, 0.8), g = gn(0); n.connect(lp); lp.connect(g); g.connect(out); g.connect(cv);
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.75, t + 0.05); g.gain.exponentialRampToValueAtTime(0.3, t + 2.5);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 10.5);
+      const lfo = ctx.createOscillator(), lg = gn(0.25); lfo.frequency.setValueAtTime(1.3, t); lfo.frequency.linearRampToValueAtTime(0.4, t + 9);
+      lfo.connect(lg); lg.connect(g.gain); lfo.start(t); lfo.stop(t + 10.5);
+      lp.frequency.setValueAtTime(260, t); lp.frequency.exponentialRampToValueAtTime(90, t + 8);
+      n.stop(t + 11);
+      // subgrave que desce devagar
+      const o = ctx.createOscillator(), og = gn(0); o.type = "sine";
+      o.frequency.setValueAtTime(70, t); o.frequency.exponentialRampToValueAtTime(28, t + 5);
+      o.connect(og); og.connect(out); hit(og, t, 0.75, 0.01, 6); o.start(t); o.stop(t + 7);
+      // segundo trovão distante, mais fraco
+      const n2 = src(5, t + 3.2), l2 = filt("lowpass", 120), g2 = gn(0); n2.connect(l2); l2.connect(g2); g2.connect(out); g2.connect(cv); hit(g2, t + 3.2, 0.45, 0.4, 3.5);
+    },
     // Rumor grave com rachaduras (o mesmo da prévia de efeitos), ~5 s.
     rumor: function (ctx, out) {
       const t = ctx.currentTime + 0.03;

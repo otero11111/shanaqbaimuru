@@ -293,8 +293,9 @@
 
       // scene / show / hide NOME [at ...] [with transição]
       // show screen NOME / hide screen NOME (interface)
-      m = line.match(/^(show|hide)\s+screen\s+(\w+)/);
-      if (m) { ops.push({ type: "screen", what: m[2], on: m[1] === "show", notes: notes, line: lineNo }); return; }
+      // show screen papel_caido with queda: as peças da interface de papel caem antes
+      m = line.match(/^(show|hide)\s+screen\s+(\w+)(?:\s+with\s+(\w+))?/);
+      if (m) { ops.push({ type: "screen", what: m[2], on: m[1] === "show", trans: m[3] || null, notes: notes, line: lineNo }); return; }
 
       m = line.match(/^(scene|show|hide)\s+(.+?)(?:\s+at\s+(\S+))?(?:\s+with\s+(\w+))?\s*$/);
       if (m) {
@@ -384,10 +385,11 @@
         while (j < ops.length && ops[j].type === "portrait") j++;
         if (j < ops.length && ops[j].type === "extend") { heldPortraits.push(op); return; }
       }
-      // show/hide de sprite entre uma fala e um extend: a imagem aparece/some nesse pedaço da fala
-      if ((op.type === "show" || op.type === "hide") && steps.length && steps[steps.length - 1].type === "say") {
+      // show/hide de sprite (ou show/hide screen) entre uma fala e um extend: acontece nesse pedaço da fala
+      const heldType = function (o) { return o.type === "show" || o.type === "hide" || (o.type === "screen" && !o.trans); };
+      if (heldType(op) && steps.length && steps[steps.length - 1].type === "say") {
         let j = i + 1;
-        while (j < ops.length && (ops[j].type === "show" || ops[j].type === "hide" || ops[j].type === "portrait")) j++;
+        while (j < ops.length && (heldType(ops[j]) || ops[j].type === "portrait")) j++;
         if (j < ops.length && ops[j].type === "extend") { heldShows.push(op); return; }
       }
       if (op.type === "extend") {
@@ -1322,14 +1324,16 @@
     findTag(name).forEach(function (i) { i.remove(); });
   }
   // refaz as imagens (show/hide) desde o último scene até p (para voltar/carregar)
-  function applyShow(st, instant) {
+  function applyShow(st, instant, noScreens) {
     if (st.type === "show") showImage(st.what, st.at, instant);
     else if (st.type === "hide") hideImage(st.what);
+    else if (st.type === "screen" && !noScreens) setScreen(st.what, st.on);
   }
   // show/hide presos a um extend: pedaços 1..upto
+  // (as telas já vêm de screensAt, então aqui só as imagens)
   function applyPartShows(st, upto, instant) {
     if (!st || !st.partShows) return;
-    for (let q = 1; q <= upto; q++) (st.partShows[q] || []).forEach(function (s) { applyShow(s, instant); });
+    for (let q = 1; q <= upto; q++) (st.partShows[q] || []).forEach(function (s) { applyShow(s, instant, true); });
   }
   function fgAt(p, pt) {
     clearImages();
@@ -1337,7 +1341,7 @@
     while (k >= 0 && story.steps[k].type !== "scene") k--;
     for (k = k + 1; k < p; k++) {
       const st = story.steps[k];
-      applyShow(st, true);
+      applyShow(st, true, true);
       if (st.type === "say") applyPartShows(st, st.parts.length - 1, true);
     }
     // na própria fala: só até o pedaço atual
@@ -1366,6 +1370,12 @@
       if (st.type === "scene") setScene(st.what, st.trans);
       else if (st.type === "show") showImage(st.what, st.at);
       else if (st.type === "hide") hideImage(st.what);
+      else if (st.type === "screen" && st.trans === "queda" && !skipping) {
+        pos++;
+        busy = true;
+        quedaPapel(function () { setScreen(st.what, st.on); busy = false; runThen(notes, done); });
+        return;
+      }
       else if (st.type === "screen") setScreen(st.what, st.on);
       else if (st.type === "portrait") applyPortraits(portraitsAt(pos));
       else if (st.type === "return") { pos = story.steps.length; break; }
@@ -1402,7 +1412,34 @@
   // Telas (show screen / hide screen): "interface" (moldura + caixas) e "caixas" (só caixa de texto e de nome).
   // escuro: tela inteira preta com fade (show screen escuro / hide screen escuro)
   // folhas: folhas brancas caindo na diagonal (canvas animado; show screen folhas / hide screen folhas)
-  const SCREENS = { interface: "ui", caixas: "uibox", escuro: "escuro", folhas: "folhas", papel: "papel" };
+  // papel: interface de papel desenhada à mão; papel_caido: as peças de papel já caíram (só o texto fica)
+  const SCREENS = { interface: "ui", caixas: "uibox", escuro: "escuro", folhas: "folhas", papel: "papel", papel_caido: "papelcaido" };
+
+  // "with queda": as peças de papel se soltam uma por uma e caem para fora da tela, de um jeito cômico.
+  // Primeiro a caixa de diálogo, depois a moldura com as cortinas, por último a vinheta.
+  // Cada peça balança um pouco (a fita se soltando), dá uma pausa e despenca girando.
+  function quedaPapel(done) {
+    const imgs = [].slice.call($("papel").querySelectorAll("img")).reverse();
+    $("stage").classList.add("caindo");
+    const anims = [];
+    const gap = 650, dur = 1500;
+    imgs.forEach(function (img, i) {
+      const dir = i % 2 ? -1 : 1;
+      const a = img.animate([
+        { translate: "0 0", rotate: "0deg", offset: 0, easing: "ease-in-out" },
+        { translate: "0 6px", rotate: (2.5 * dir) + "deg", offset: 0.12, easing: "ease-in-out" },
+        { translate: "0 2px", rotate: (-1.5 * dir) + "deg", offset: 0.22, easing: "ease-in-out" },
+        { translate: "0 14px", rotate: (4 * dir) + "deg", offset: 0.34, easing: "cubic-bezier(.5,0,.9,.5)" },
+        { translate: (90 * dir) + "px 1500px", rotate: (22 * dir) + "deg", offset: 1 }
+      ], { duration: dur, delay: i * gap, fill: "forwards" });
+      anims.push(a);
+    });
+    setTimeout(function () {
+      $("stage").classList.remove("caindo");
+      done();
+      anims.forEach(function (a) { a.cancel(); });
+    }, (imgs.length - 1) * gap + dur + 150);
+  }
   function setScreen(name, on) {
     const cls = SCREENS[name];
     if (!cls) return;
@@ -1495,11 +1532,20 @@
     return f;
   }
 
-  function screensAt(p) {
+  function screensAt(p, pt) {
     const on = {};
     for (let k = 0; k < Math.min(p, story.steps.length); k++) {
       const s = story.steps[k];
       if (s.type === "screen" && SCREENS[s.what]) on[s.what] = s.on;
+      if (s.type === "say" && s.partShows) {
+        // telas presas a um extend: todas em falas já passadas
+        for (const q in s.partShows) s.partShows[q].forEach(function (o) { if (o.type === "screen" && SCREENS[o.what]) on[o.what] = o.on; });
+      }
+    }
+    // na própria fala: só até o pedaço atual
+    const cur = story.steps[p];
+    if (cur && cur.type === "say" && cur.partShows && pt) {
+      for (let q = 1; q <= pt; q++) (cur.partShows[q] || []).forEach(function (o) { if (o.type === "screen" && SCREENS[o.what]) on[o.what] = o.on; });
     }
     return on;
   }
@@ -1575,7 +1621,7 @@
     const bgm = bgmAt(p);
     if (bgm) playBgm(bgm); else stopBgm(0);
     applyPortraits(portraitsAt(p, part));
-    const scr = screensAt(p);
+    const scr = screensAt(p, part);
     for (const n in SCREENS) setScreen(n, !!scr[n]);
     fgAt(p, part);
     bgName = sceneAt(p);

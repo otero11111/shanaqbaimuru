@@ -251,18 +251,20 @@ label start:
     a neutro "Sugiro que você tome mais cuidado mesmo com as partes chatas."
     c neutral "Pra quê?"
     #Pedaço da interface cai.
+    show screen papel_caido with queda
     c null ". . ."
     c tired "Tá bom. Então. . ."
     #Interface 2 aparecendo aos poucos.
     hide screen papel
+    hide screen papel_caido
     c pensive "Algo. . ."
     extend " Como. . ."
+    # A janela de fundo (moldura da cena) aparece no "Isso?"
+    show screen interface
     extend " Isso?"
     a chock "{i}Hoh.{/i}"
     #Interface babilonica sketch começa a aparecer.
     scene bg sadam_husein with dissolve
-    # Interface nova (moldura + caixa de diálogo + caixa de nome). Para tirar: hide screen interface
-    show screen interface
     a "Interessante. . . Essa cara mais antiga funciona."
     # Shit eating grin
     c violent "Antiga. Ha!"

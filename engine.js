@@ -202,6 +202,7 @@
     const crops = {};      // define recorte_TAG = "x y largura altura": parte da imagem que aparece na janela
     const movies = {};       // image NOME = Movie(play=[...]): vídeos que ocupam a tela inteira
     let spriteScale = 0.565;
+    const ambients = {};     // define ambiente_FUNDO = "som": som contínuo enquanto o fundo estiver na tela
     const spriteRaise = {};  // define escala_sprites = "0.565": tamanho dos sprites de personagem (1 = tamanho do arquivo)
     let portraitScale = 0.5;  // define escala_retratos = "0.5": tamanho da imagem na tela (1 = tamanho do arquivo)
     const portraitOrder = [];
@@ -239,6 +240,10 @@
         else errors.push("Linha " + lineNo + ": recorte precisa de 4 números: \"x y largura altura\".");
         return;
       }
+      // define ambiente_tvermelha = "rumor": enquanto o fundo "bg tvermelha" estiver na tela,
+      // toca baixinho, em loop, a versão contínua desse som (ver AMBIENTES no engine.js).
+      m = line.match(/^define\s+ambiente_(\w+)\s*=\s*["']?(\w+)/);
+      if (m) { ambients[m[1]] = m[2]; return; }
       // define subir_ishtar = "260": sobe os sprites desse personagem (pixels da tela). Para desenhos cortados embaixo.
       m = line.match(/^define\s+subir_(\w+)\s*=\s*["']?(-?[\d.]+)/);
       if (m) { spriteRaise[m[1]] = parseFloat(m[2]) || 0; return; }
@@ -421,7 +426,7 @@
       const first = Object.keys(images).filter(function (n) { return n.indexOf(tag + " ") === 0; })[0];
       return { tag: tag, color: colors[tag] || "#777", crop: crops[tag] || null, scale: portraitScale, expr: first ? first.slice(tag.length + 1) : null };
     });
-    return { characters: characters, images: images, portraits: portraits, movies: movies, spriteScale: spriteScale, spriteRaise: spriteRaise, steps: steps, errors: errors, hasStart: "start" in labels };
+    return { characters: characters, images: images, portraits: portraits, movies: movies, spriteScale: spriteScale, spriteRaise: spriteRaise, ambients: ambients, steps: steps, errors: errors, hasStart: "start" in labels };
   }
 
   // ---------- Texto do Ren'Py -> HTML ----------
@@ -685,7 +690,7 @@
     const alive = st && st.ctrlId && Date.now() - msOf(st.ctrlSeen) < ALIVE_MS;
     if (!alive) { if ($("title").hidden) showWaiting(); return; }
     if (st.ended) {
-      if ($("end").hidden) { stopTyping(); setWaiting(false); $("game").hidden = true; $("title").hidden = true; $("end").hidden = false; }
+      if ($("end").hidden) { stopTyping(); setWaiting(false); setAmbient(null); $("game").hidden = true; $("title").hidden = true; $("end").hidden = false; }
       return;
     }
     hostGoto(Math.min(st.pos | 0, story.steps.length - 1), st.part | 0);
@@ -832,6 +837,63 @@
     try { SFX[name](audioCtx, sfxOut); } catch (e) { console.warn("som " + name + ":", e); }
   }
 
+  // Sons contínuos ligados a um fundo (define ambiente_FUNDO = "som"). Cada um recebe (ctx, out)
+  // e devolve uma função que para o som. Tocam baixinho, em loop, até o fundo sair da tela.
+  const AMBIENTES = {
+    // Rumor grave com rachaduras, fraco e sem fim: ronco filtrado que respira + estalos esparsos.
+    rumor: function (ctx, out) {
+      const nb = ctx.createBuffer(1, Math.ceil(4 * ctx.sampleRate), ctx.sampleRate), nd = nb.getChannelData(0);
+      for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+      const n = ctx.createBufferSource(); n.buffer = nb; n.loop = true;
+      const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 120; lp.Q.value = 0.8;
+      const g = ctx.createGain(); g.gain.value = 0.32;
+      const lfo = ctx.createOscillator(), lg = ctx.createGain(); lfo.frequency.value = 0.45; lg.gain.value = 0.14;
+      lfo.connect(lg); lg.connect(g.gain); n.connect(lp); lp.connect(g); g.connect(out);
+      n.start(); lfo.start();
+      const crack = function (at, a) {
+        const b = ctx.createBuffer(1, Math.ceil(0.03 * ctx.sampleRate), ctx.sampleRate), d = b.getChannelData(0);
+        for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+        const c = ctx.createBufferSource(); c.buffer = b;
+        const hp = ctx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 1800;
+        const cg = ctx.createGain(); cg.gain.setValueAtTime(0.0001, at); cg.gain.linearRampToValueAtTime(a, at + 0.0005); cg.gain.exponentialRampToValueAtTime(0.0001, at + 0.008);
+        c.connect(hp); hp.connect(cg); cg.connect(out); c.start(at); c.stop(at + 0.05);
+      };
+      let timer = 0;
+      const tick = function () {
+        const t = ctx.currentTime + 0.05;
+        if (Math.random() < 0.15) { for (let k = 0; k < 6; k++) crack(t + k * (0.008 + Math.random() * 0.016), 0.12 + Math.random() * 0.1); }
+        else crack(t, 0.03 + Math.random() * 0.08);
+        timer = setTimeout(tick, 250 + Math.random() * 1100);
+      };
+      tick();
+      return function () { clearTimeout(timer); try { n.stop(); lfo.stop(); } catch (e) {} };
+    }
+  };
+  let ambNow = null;
+  function setAmbient(name) {
+    if (ambNow && ambNow.name === name) return;
+    if (ambNow) {
+      const a = ambNow; ambNow = null;
+      try {
+        const now = audioCtx.currentTime;
+        a.gain.gain.cancelScheduledValues(now); a.gain.gain.setValueAtTime(a.gain.gain.value, now); a.gain.gain.linearRampToValueAtTime(0, now + 1.5);
+      } catch (e) {}
+      setTimeout(function () { a.stop(); try { a.gain.disconnect(); } catch (e) {} }, 1600);
+    }
+    if (!name || !audioCtx || !AMBIENTES[name]) return;
+    try {
+      const g = audioCtx.createGain(), now = audioCtx.currentTime;
+      g.gain.setValueAtTime(0, now); g.gain.linearRampToValueAtTime(1, now + 2.5);
+      g.connect(sfxOut);
+      ambNow = { name: name, gain: g, stop: AMBIENTES[name](audioCtx, g) };
+    } catch (e) { console.warn("ambiente " + name + ":", e); }
+  }
+  // O som contínuo do fundo que está na tela agora (ou nenhum)
+  function updateAmbient() {
+    const amb = story && story.ambients ? story.ambients[String(bgName).split(" ").pop()] : null;
+    setAmbient($("game") && !$("game").hidden ? amb || null : null);
+  }
+
   // Sons de arquivo (play sound "audio/x.mp3" / stop sound fadeout 0.2): carregados uma vez
   // com Web Audio, tocam no canal "sound" (um de cada vez, como no Ren'Py).
   const soundBufs = {};
@@ -950,6 +1012,7 @@
   function stopMusic() {
     const m = $("music");
     musicStarted = false; musicBlocked = false;
+    setAmbient(null);
     stopBgm(0);
     if (!m) return;
     fadeAudio(m, 0, 0);
@@ -1181,6 +1244,7 @@
     clearImages();
     if (name === bgName) return;
     bgName = name;
+    updateAmbient();
     clearTimeout(bgTimer);
     const bg = $("bg");
     if (!trans) { bg.style.transition = "none"; bg.style.opacity = 1; applyBg(name); return; }
@@ -1497,6 +1561,7 @@
     for (const n in SCREENS) setScreen(n, !!scr[n]);
     fgAt(p, part);
     bgName = sceneAt(p);
+    updateAmbient();
     clearTimeout(bgTimer);
     $("bg").style.transition = "none";
     $("bg").style.opacity = 1;
@@ -1672,6 +1737,7 @@
     auto = false;
     updateAutoBtn();
     clearTimeout(autoTimer);
+    setAmbient(null);
     $("game").hidden = true;
     $("end").hidden = false;
     try { localStorage.removeItem(SAVE_KEY + "-auto"); } catch (e) {}

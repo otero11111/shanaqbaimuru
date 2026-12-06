@@ -654,10 +654,14 @@ label start:
     show shamash angry at center
     m "Enkidu!"
     m "Por que amaldiçoas Shamhat?"
+    # A partir do "pão", o sprite troca a cada fala
     show shamash explaining
     m "Não foi ela quem te deu o pão que alimenta os homens?"
+    show shamash joyous
     m "Não foi ela quem te deu o vinho que alegra o coração?"
+    show shamash angry
     m "Não foi ela quem te vestiu com roupas magníficas?"
+    show shamash explaining
     m "Não foi ela quem te apresentou Gilgamesh, aquele que agora chora por ti?"
     show shamash joyous
     m "E não foi por causa dela que encontraste um amigo que te amou mais do que qualquer outro homem?"

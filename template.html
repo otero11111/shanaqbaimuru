@@ -77,6 +77,8 @@
   #stage:not(.ui) #bg video.framed, #stage:not(.ui) #fg img.framed, #video video.framed { position: absolute; left: -2%; top: -4%; width: 104%; height: 108%; }
   #sprites img.sprite[data-at="left"] { left: 25%; }
   #sprites img.sprite[data-at="right"] { left: 75%; }
+  /* Humbaba fica atrás das outras silhuetas na escolha de personagens */
+  #sprites img.sprite[data-tag="silhueta_humbaba"] { z-index: -1; }
 
   /* Tela de título (usa o fundo padrão do Ren'Py do projeto) */
   .screen { position: absolute; inset: 0; z-index: 5; }

@@ -74,6 +74,9 @@ image silhueta_enkidu = "images/sprites/enkidu_silhueta.png"
 image silhueta_shamhat = "images/sprites/shamhat_silhueta.png"
 image silhueta_esposa = "images/sprites/esposa_silhueta.png"
 image silhueta_siduri = "images/sprites/siduri_silhueta.png"
+# Humbaba: arquivo reduzido a 80% do desenho original (inteiro passava da cena); fica atrás das outras silhuetas, com as garras no chão
+define subir_silhueta_humbaba = "182"
+image silhueta_humbaba = "images/sprites/humbaba_silhueta.png"
 image enkidu intermediate_1 = "images/sprites/enkidu_intermediate_1.png"
 image enkidu intermediate_2 = "images/sprites/enkidu_intermediate_2.png"
 image enkidu final = "images/sprites/enkidu_final.png"
@@ -301,6 +304,7 @@ label start:
     a "Sem ela não tem a minha cena favorita."
     c pensive "Hmmm. . . Tá. Só porque você pediu."
     c neutral "Além dela. . ."
+    show silhueta_humbaba at x50
     c happy "Eu quero ter Humbaba na história. Então também vai ficar."
     a chock ". . ."
     c angry "Por que essa cara? É óbvio que precisamos do monstro gigante!"
@@ -321,6 +325,7 @@ label start:
     hide silhueta_shamhat
     hide silhueta_esposa
     hide silhueta_siduri
+    hide silhueta_humbaba
     a neutro ". . ."
     a chock "E quanto aos deuses? Nem mesmo Ishtar aparece nessa história?"
     c tired "Tem deuses demais. A maioria aparece, faz alguma coisa pequena e some depois."

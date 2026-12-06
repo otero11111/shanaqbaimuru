@@ -351,12 +351,15 @@ label start:
     # Só a caixa de texto, sem a moldura da cena
     hide screen interface
     scene black with fade
+    # Os 15 desenhos do Gilgamesh trocam enquanto o texto aparece (tempo dividido em 15 partes iguais)
+    show screen designs
     "''Proclamarei ao mundo os feitos de Gilgamesh.''"
     "''Eis o homem para quem todas as coisas eram conhecidas;"
     extend " eis o rei que percorreu as nações do mundo."
     extend " Ele era sábio, ele viu coisas misteriosas e conheceu segredos."
     extend " Ele nos trouxe uma história dos dias que antecederam o dilúvio.''"
     "''Partiu numa longa jornada, cansou-se, exauriu-se em trabalhos e, ao retornar, descansou e gravou na pedra toda a sua história.''"
+    hide screen designs
     scene bg gilgamesh with dissolve
     show screen interface
     show adulto

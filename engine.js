@@ -1547,7 +1547,7 @@
   // folhas: folhas brancas caindo na diagonal (canvas animado; show screen folhas / hide screen folhas)
   // chuva: gotas de chuva finas caindo rápido atrás da moldura e da caixa de texto (show screen chuva / hide screen chuva)
   // papel: interface de papel desenhada à mão; papel_caido: as peças de papel já caíram (só o texto fica)
-  const SCREENS = { interface: "ui", caixas: "uibox", escuro: "escuro", folhas: "folhas", chuva: "chuva", papel: "papel", papel_caido: "papelcaido" };
+  const SCREENS = { interface: "ui", caixas: "uibox", escuro: "escuro", folhas: "folhas", chuva: "chuva", papel: "papel", papel_caido: "papelcaido", designs: "designs" };
 
   // "with queda": as peças de papel se soltam uma por uma e caem para fora da tela, de um jeito cômico.
   // Primeiro a caixa de diálogo, depois a moldura com as cortinas, por último a vinheta.
@@ -1586,8 +1586,75 @@
     $("stage").classList.toggle(cls, on);
     if (on && !was) requestAnimationFrame(fitStage);
     if (name === "folhas") { if (on) Folhas.start(); else Folhas.stop(); }
+    if (name === "designs" && on !== was) { if (on) designsBuild(); else setTimeout(function () { if (!$("stage").classList.contains("designs")) designsReset(); }, 900); }
     if (name === "chuva") { if (on) Chuva.start(); else Chuva.stop(); somChuva(on); }
   }
+
+  // designs: os 15 desenhos do Gilgamesh (images/designs/gilgamesh_design01..15.png) trocam
+  // um por um enquanto o texto aparece. O tempo total que o texto leva para aparecer em todas
+  // as falas entre "show screen designs" e "hide screen designs" é dividido em 15 partes iguais;
+  // cada desenho fica na tela durante uma delas (com um dissolve curto entre um e outro).
+  // Enquanto o jogador lê (texto parado), o desenho também fica parado. O último aparece
+  // quando a última fala termina de aparecer... e fica até o hide.
+  const DESIGNS_N = 15;
+  let designsSpan = null, designsIdx = -1;
+  function designsBuild() {
+    const box = $("designs");
+    if (!box || box.childElementCount) return;
+    for (let i = 1; i <= DESIGNS_N; i++) {
+      const img = document.createElement("img");
+      img.src = "game/images/designs/gilgamesh_design" + (i < 10 ? "0" : "") + i + ".png";
+      img.alt = "";
+      box.appendChild(img);
+    }
+  }
+  // duração (s) de cada pedaço de fala, na velocidade de texto atual (respeita {cps=...})
+  function partSecs(st, q) {
+    const done = tokenize(st.parts.slice(0, q).join("")).length;
+    const all = tokenize(st.parts.slice(0, q + 1).join(""));
+    let t = 0;
+    for (let k = done; k < all.length; k++) {
+      const c = all[k].cps;
+      t += 1 / (c ? (c.abs || prefs.cps * c.mul) : prefs.cps);
+    }
+    return t;
+  }
+  // trecho do "show screen designs" que contém a fala p: início de cada pedaço (s) e total
+  function designsSpanAt(p) {
+    let a = Math.min(p, story.steps.length - 1);
+    while (a >= 0 && !(story.steps[a].type === "screen" && story.steps[a].what === "designs")) a--;
+    if (a < 0 || !story.steps[a].on) return null;
+    const start = {};
+    let t = 0;
+    for (let k = a + 1; k < story.steps.length; k++) {
+      const s = story.steps[k];
+      if (s.type === "screen" && s.what === "designs") break;
+      if (s.type !== "say") continue;
+      start[k] = [];
+      for (let q = 0; q < s.parts.length; q++) { start[k].push(t); t += partSecs(s, q); }
+    }
+    return { from: a, start: start, total: t, cps: prefs.cps };
+  }
+  // el: segundos de texto já mostrados no pedaço (p, pt); Infinity = pedaço inteiro
+  function designsAt(p, pt, el) {
+    if (!$("stage").classList.contains("designs")) return;
+    if (!designsSpan || designsSpan.cps !== prefs.cps || !designsSpan.start[p]) designsSpan = designsSpanAt(p);
+    const sp = designsSpan;
+    if (!sp || !sp.start[p] || !sp.total) return;
+    const st = story.steps[p];
+    const end = pt + 1 < st.parts.length ? sp.start[p][pt + 1] : (sp.start[p + 1] ? sp.start[p + 1][0] : null);
+    const t0 = sp.start[p][pt];
+    const t1 = end == null ? t0 + partSecs(st, pt) : end;
+    const t = Math.min(t1, t0 + Math.max(0, el));
+    designsShow(Math.min(DESIGNS_N - 1, Math.floor(t / sp.total * DESIGNS_N + 1e-6)));
+  }
+  function designsShow(i) {
+    if (i === designsIdx) return;
+    designsIdx = i;
+    const imgs = $("designs").children;
+    for (let k = 0; k < imgs.length; k++) imgs[k].classList.toggle("on", k === i);
+  }
+  function designsReset() { designsIdx = -1; designsSpan = null; const b = $("designs"); if (b) [].forEach.call(b.children, function (im) { im.classList.remove("on"); }); }
 
   // Chuva: poucas gotas finas, desenhadas como linhas, caindo rápido e um pouco inclinadas
   const Chuva = (function () {
@@ -1910,6 +1977,7 @@
     $("ctc").hidden = true;
     if (prefs.cps >= 200) {
       $("what").innerHTML = tokensToHTML(allTokens, total);
+      designsAt(pos, part, Infinity);
       finishTyping(st);
       return;
     }
@@ -1929,11 +1997,13 @@
     function frame(now) {
       const el = (now - t0) / 1000;
       while (shown < total && at[shown - start] <= el) shown++;
+      designsAt(pos, part, el);
       $("what").innerHTML = tokensToHTML(allTokens, shown);
       if (shown >= total) { typing = null; finishTyping(st); return; }
       typing.raf = requestAnimationFrame(frame);
     }
     $("what").innerHTML = tokensToHTML(allTokens, shown);
+    designsAt(pos, part, 0);
     typing.raf = requestAnimationFrame(frame);
   }
 
@@ -1977,6 +2047,7 @@
       stopTyping();
       const st = story.steps[pos];
       $("what").innerHTML = tokensToHTML(tokenize(st.parts.slice(0, part + 1).join("")), 1e9);
+      designsAt(pos, part, Infinity);
       finishTyping(st);
       return;
     }
@@ -2012,6 +2083,7 @@
       setName(ch);
     }
     $("what").innerHTML = tokensToHTML(tokenize(st.parts.slice(0, part + 1).join("")), 1e9);
+    designsAt(pos, part, Infinity);
     showNotes(st.partNotes[part]);
     $("ctc").hidden = false;
     autosave();

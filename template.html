@@ -37,6 +37,12 @@
   #stage.escuro #escuro { opacity: 1; }
   #folhas { position: absolute; inset: calc(-1 * var(--ey)) calc(-1 * var(--ex)); width: calc(100% + 2 * var(--ex)); height: calc(100% + 2 * var(--ey)); opacity: 0; pointer-events: none; transition: opacity 1.2s ease; }
   #stage.folhas #folhas { opacity: 1; }
+  /* show screen designs: desenhos do Gilgamesh trocando enquanto o texto aparece (ver engine.js) */
+  #designs { position: absolute; inset: calc(-1 * var(--ey)) calc(-1 * var(--ex)); opacity: 0; pointer-events: none; transition: opacity .8s ease; }
+  #designs img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity .25s linear; }
+  #designs img.on { opacity: 1; }
+  #stage.designs #designs { opacity: 1; }
+  #stage.aguardando #designs { visibility: hidden; }
   /* show screen chuva: gotas finas (linhas) caindo rápido, por cima do fundo e atrás da moldura e da caixa de texto */
   #chuva { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; transition: opacity 1.2s ease; }
   #stage:not(.ui) #chuva { inset: calc(-1 * var(--ey)) calc(-1 * var(--ex)); width: calc(100% + 2 * var(--ex)); height: calc(100% + 2 * var(--ey)); }
@@ -254,6 +260,7 @@
   <div id="sprites"></div>
   <div id="video"></div>
   <canvas id="folhas"></canvas>
+  <div id="designs"></div>
   <div id="papel"><img src="game/gui/BG_Papel1.png" alt=""><img src="game/gui/BG_Papel2.png" alt=""><img src="game/gui/BG_Papel3.png" alt=""></div>
 
   <div id="game" hidden>

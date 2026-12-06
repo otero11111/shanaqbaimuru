@@ -406,6 +406,15 @@ image bg jogo = Movie(play="videos/bg_jogo.mp4")
 image bg tvermelha = Movie(play="videos/bg_tvermelha.mp4")
 # Olho de Shamash: o vídeo já está a 1/4 da velocidade; toca uma vez e fica parado no último quadro
 image bg todeolho = Movie(play="videos/bg_todeolho.mp4", loop=False)
+# Resumo da Criança ("O rei Gilgamesh é um otário..."): um vídeo por fala, de Historia1 a Historia8, repetindo.
+image bg historia1 = Movie(play="videos/BG_Historia1.mp4")
+image bg historia2 = Movie(play="videos/BG_Historia2.mp4")
+image bg historia3 = Movie(play="videos/BG_Historia3.mp4")
+image bg historia4 = Movie(play="videos/BG_Historia4.mp4")
+image bg historia5 = Movie(play="videos/BG_Historia5.mp4")
+image bg historia6 = Movie(play="videos/BG_Historia6.mp4")
+image bg historia7 = Movie(play="videos/BG_Historia7.mp4")
+image bg historia8 = Movie(play="videos/BG_Historia8.mp4")
 
 image bg morte = Transform("images/bg_morte.jpg", size=(1920, 1080))
 image bg teatro = Transform("images/bg_teatro.jpg", size=(1920, 1080))
@@ -475,15 +484,25 @@ label start:
     c tired "{i}Uuuugh.{/i} E qual seria?"
     a blink "É porque ela não é a mesma que você ouviu."
     c neutral "Claro que é."
+    # Um vídeo de fundo por fala no resumo da Criança; volta para o cinema em "Aí ele volta pra cidade dele..."
+    scene bg historia1
     c "O rei Gilgamesh é um otário, os deuses criam o homem selvagem Enkidu para o igualar e deter."
+    scene bg historia2
     c "Aí Enkidu é civilizado por uma mulher do templo, é levado pra brigar com Gilgamesh. Eles lutam, aí viram melhores amigos."
+    scene bg historia3
     play sound "audio/mola.mp3"
     c happy "Talvez namorados."
+    scene bg historia4
     c neutral "Aí eles vão matar o guardião da floresta sagrada de Cedros porque sim, Gilgamesh irrita a deusa Ishtar. Aí retribuição divina em dobro."
+    scene bg historia5
     c "O Touro dos Céus é jogado contra eles, eles matam o touro também porque sim, e aí vem mais retribuição divina."
+    scene bg historia6
     c "Enkidu morre, Gilgamesh fica muito triste porque o namorado dele morreu e decide tentar virar imortal."
+    scene bg historia7
     c "Uma coisa leva a outra, ele visita o único sobrevivente do dilúvio e tenta passar por alguns testes pra ver se consegue."
+    scene bg historia8
     c tired "E aí não consegue."
+    scene bg cinema
     c pensive "Aí ele volta pra cidade dele com uma lição de moral. Eu acho."
     a chock "{i}Essa{/i} é a sua interpretação?"
     c happy "É a história que você me contou. A parte mais interessante são as lutas."

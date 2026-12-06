@@ -572,15 +572,24 @@
     $("game").hidden = true;
     $("end").hidden = true;
     $("overlay").hidden = true;
-    $("start-text").textContent = "Aguardando jogador…";
+    $("start-text").textContent = "Aguardando jogador.\nLeia o QR code.";
     $("title").hidden = false;
+    setWaiting(true);
+  }
+  // Tela "Aguardando jogador" do modo Host: folhas brancas caindo atrás do texto
+  function setWaiting(on) {
+    const st = $("stage");
+    if (st.classList.contains("aguardando") === on) return;
+    st.classList.toggle("aguardando", on);
+    if (on) Folhas.start();
+    else if (!st.classList.contains("folhas")) Folhas.stop();
   }
   function hostApply(st) {
     if (!hostMode || !story) return;
     const alive = st && st.ctrlId && Date.now() - msOf(st.ctrlSeen) < ALIVE_MS;
     if (!alive) { if ($("title").hidden) showWaiting(); return; }
     if (st.ended) {
-      if ($("end").hidden) { stopTyping(); $("game").hidden = true; $("title").hidden = true; $("end").hidden = false; }
+      if ($("end").hidden) { stopTyping(); setWaiting(false); $("game").hidden = true; $("title").hidden = true; $("end").hidden = false; }
       return;
     }
     hostGoto(Math.min(st.pos | 0, story.steps.length - 1), st.part | 0);
@@ -593,6 +602,7 @@
     pt = Math.min(pt, st.parts.length - 1);
     if ($("game").hidden) {
       // jogador começando do início: a TV toca a música junto
+      setWaiting(false);
       $("title").hidden = true; $("end").hidden = true; $("game").hidden = false;
       document.body.classList.add("playing");
       history = []; log = [];

@@ -44,8 +44,8 @@
   #stage.designs #designs { opacity: 1; }
   #stage.aguardando #designs { visibility: hidden; }
   /* show screen chuva: gotas finas (linhas) caindo rápido, por cima do fundo e atrás da moldura e da caixa de texto */
-  #chuva { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; transition: opacity 1.2s ease; }
-  #stage:not(.ui) #chuva { inset: calc(-1 * var(--ey)) calc(-1 * var(--ex)); width: calc(100% + 2 * var(--ex)); height: calc(100% + 2 * var(--ey)); }
+  /* Cobre a tela inteira (também as faixas pretas dos lados/de cima) e passa 60px para fora das bordas */
+  #chuva { position: absolute; left: calc(-1 * var(--ex) - 60px); top: calc(-1 * var(--ey) - 60px); width: calc(100% + 2 * var(--ex) + 120px); height: calc(100% + 2 * var(--ey) + 120px); opacity: 0; pointer-events: none; transition: opacity 1.2s ease; }
   #stage.chuva #chuva { opacity: 1; }
   #stage.aguardando #chuva { visibility: hidden; }
   /* Modo Host, "Aguardando jogador": folhas bem visíveis atrás do texto, sobre fundo preto */

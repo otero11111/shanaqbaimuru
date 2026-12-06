@@ -993,7 +993,7 @@
     } catch (e) { console.warn("ambiente " + name + ":", e); }
   }
   // Som da chuva (show screen chuva): audio/chuva.mp3 em loop, com fade-in ao começar e fade-out ao parar
-  const CHUVA_SOM = "audio/chuva.mp3", CHUVA_FADE_IN = 4, CHUVA_FADE_OUT = 2.5;
+  const CHUVA_SOM = "audio/chuva.mp3", CHUVA_VOL = 0.5, CHUVA_FADE_IN = 4, CHUVA_FADE_OUT = 2.5;  // CHUVA_VOL: volume (1 = arquivo cheio)
   let chuvaSom = null;
   function somChuva(on) {
     if (on) {
@@ -1007,7 +1007,7 @@
         if (!buf || chuvaSom !== token) return;
         const src = audioCtx.createBufferSource(), g = audioCtx.createGain(), now = audioCtx.currentTime;
         src.buffer = buf; src.loop = true;
-        g.gain.setValueAtTime(0, now); g.gain.linearRampToValueAtTime(1, now + CHUVA_FADE_IN);
+        g.gain.setValueAtTime(0, now); g.gain.linearRampToValueAtTime(CHUVA_VOL, now + CHUVA_FADE_IN);
         src.connect(g); g.connect(masterOut || audioCtx.destination);
         src.start();
         token.src = src; token.gain = g;
@@ -1659,7 +1659,8 @@
   // Chuva: poucas gotas finas, desenhadas como linhas, caindo rápido e um pouco inclinadas
   const Chuva = (function () {
     let raf = 0, last = 0, t0 = 0, drops = [], offTimer = null, W = 0, H = 0;
-    const N = 70, ANG = 0.12;                    // quantidade de gotas; inclinação (rad) para a direita
+    const N0 = 70, ANG = 0.12;                   // gotas numa largura de 2040px (a quantidade acompanha a largura); inclinação (rad)
+    let N = N0;
     const RAMP = 6;                              // segundos até chegar na quantidade máxima (começa com poucas gotas)
     function cv() { return $("chuva"); }
     function resize() {
@@ -1716,6 +1717,7 @@
         clearTimeout(offTimer);
         if (raf) return;
         resize();
+        if (!drops.length) N = Math.max(N0, Math.round(N0 * W / 2040));
         if (!drops.length) for (let k = 0; k < N; k++) { const d = {}; spawn(d, true); drops.push(d); }
         last = 0; t0 = 0; raf = requestAnimationFrame(frame);
       },

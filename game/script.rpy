@@ -186,7 +186,7 @@ label start:
     play sound "audio/mola.mp3"
     c happy "Talvez namorados."
     scene bg historia4
-    c neutral "Aí eles vão matar o guardião da floresta sagrada de Cedros porque sim, Gilgamesh irrita a deusa Ishtar. Aí retribuição divina em dobro."
+    c neutral "Aí eles vão matar o guardião da floresta sagrada de Cedros porque sim, depois Gilgamesh irrita a deusa Ishtar. Aí retribuição divina em dobro."
     scene bg historia5
     c "O Touro dos Céus é jogado contra eles, eles matam o touro também porque sim, e aí vem mais retribuição divina."
     scene bg historia6

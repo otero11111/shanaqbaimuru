@@ -8,6 +8,44 @@
 
   // ---------- Parser ----------
   const SFX = {
+    // Fita adesiva descolando (~0,4 s): chiado agudo picotado em estalinhos, subindo de tom, que corta seco.
+    fita: function (ctx, out) {
+      const t = ctx.currentTime + 0.01, dur = 0.34 + Math.random() * 0.08;
+      const b = ctx.createBuffer(1, Math.ceil(dur * ctx.sampleRate), ctx.sampleRate), d = b.getChannelData(0);
+      // ruído com "grão": vários estalinhos por centésimo de segundo, mais densos e fortes no fim
+      let env = 0;
+      for (let i = 0; i < d.length; i++) {
+        const x = i / d.length;
+        if (Math.random() < 0.004 + 0.012 * x) env = 0.5 + Math.random() * 0.5;
+        env *= 0.9965;
+        d[i] = (Math.random() * 2 - 1) * (0.25 + env) * (0.35 + 0.65 * x);
+      }
+      const s = ctx.createBufferSource(); s.buffer = b;
+      const bp = ctx.createBiquadFilter(); bp.type = "bandpass"; bp.Q.value = 1.1;
+      bp.frequency.setValueAtTime(1800, t); bp.frequency.exponentialRampToValueAtTime(4200, t + dur);
+      const hp = ctx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 700;
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.9, t + 0.03);
+      g.gain.setValueAtTime(1.1, t + dur - 0.02); g.gain.linearRampToValueAtTime(0.0001, t + dur);
+      s.connect(bp); bp.connect(hp); hp.connect(g); g.connect(out);
+      s.start(t); s.stop(t + dur + 0.02);
+    },
+    // "Plof" abafado de papelão caindo (~0,25 s): baque grave curto + sopro de ar filtrado.
+    plof: function (ctx, out) {
+      const t = ctx.currentTime + 0.01;
+      const o = ctx.createOscillator(); o.type = "sine";
+      o.frequency.setValueAtTime(115, t); o.frequency.exponentialRampToValueAtTime(48, t + 0.16);
+      const og = ctx.createGain();
+      og.gain.setValueAtTime(0.0001, t); og.gain.linearRampToValueAtTime(1.0, t + 0.006); og.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
+      o.connect(og); og.connect(out); o.start(t); o.stop(t + 0.25);
+      const b = ctx.createBuffer(1, Math.ceil(0.2 * ctx.sampleRate), ctx.sampleRate), d = b.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      const n = ctx.createBufferSource(); n.buffer = b;
+      const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.setValueAtTime(900, t); lp.frequency.exponentialRampToValueAtTime(250, t + 0.15);
+      const ng = ctx.createGain();
+      ng.gain.setValueAtTime(0.0001, t); ng.gain.linearRampToValueAtTime(0.7, t + 0.004); ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+      n.connect(lp); lp.connect(ng); ng.connect(out); n.start(t); n.stop(t + 0.2);
+    },
     grito: function (ctx, out) { if (window.GritoGlitch) window.GritoGlitch.play(ctx, { volume: 2, destination: out }); },
     // Estrondo grave longo (o mesmo da prévia de efeitos), ~10 s: impacto forte e um ronco que rola e some.
     estrondo: function (ctx, out) {
@@ -1421,7 +1459,7 @@
   function quedaPapel(done) {
     const imgs = [].slice.call($("papel").querySelectorAll("img")).reverse();
     $("stage").classList.add("caindo");
-    const anims = [];
+    const anims = [], timers = [];
     const gap = 650, dur = 1500;
     imgs.forEach(function (img, i) {
       const dir = i % 2 ? -1 : 1;
@@ -1433,6 +1471,11 @@
         { translate: (90 * dir) + "px 1500px", rotate: (22 * dir) + "deg", offset: 1 }
       ], { duration: dur, delay: i * gap, fill: "forwards" });
       anims.push(a);
+      // som: a fita descola quando a peça começa a balançar, e o "plof" quando ela sai pela borda de baixo
+      // (a caixa está mais perto da borda, então sai antes)
+      const plofAt = i === 0 ? 1110 : 1420;
+      timers.push(setTimeout(function () { playSfx("fita"); }, i * gap));
+      timers.push(setTimeout(function () { playSfx("plof"); }, i * gap + plofAt));
     });
     setTimeout(function () {
       $("stage").classList.remove("caindo");

@@ -1521,16 +1521,36 @@
       l.spin = (Math.random() - 0.5) * 2.2;
       l.sway = Math.random() * Math.PI * 2;
       l.swaySpd = 0.8 + Math.random() * 1.4;
+      // Giro 3D: a folha dá voltas completas (360°) em torno de um eixo inclinado que
+      // muda devagar, então ora mostra a face, ora fica de lado (fininha), ora mostra o verso.
       l.flip = Math.random() * Math.PI * 2;
+      l.flipSpd = (2.4 + Math.random() * 2.6) * (Math.random() < 0.5 ? -1 : 1);  // rad/s (~1,2 a 2,6 s por volta)
+      l.axis = Math.random() * Math.PI * 2;        // direção do eixo no plano da tela
+      l.axisSpd = (Math.random() - 0.5) * 0.9;
+      l.tilt = 0.15 + Math.random() * 0.35;        // quanto o eixo aponta para fora da tela
       if (first) { l.x = Math.random() * W; l.y = Math.random() * H; }
       else if (Math.random() < W / (W + H)) { l.x = Math.random() * W * 0.9 - W * 0.15; l.y = -30; }
       else { l.x = -30; l.y = Math.random() * H * 0.9 - H * 0.15; }
     }
     function draw(ctx, l) {
       ctx.save();
+      // Rotação 3D (fórmula de Rodrigues) em torno do eixo a, ângulo l.flip, depois giro no plano l.rot.
+      const ct = Math.cos(l.tilt), ax = Math.cos(l.axis) * ct, ay = Math.sin(l.axis) * ct, az = Math.sin(l.tilt);
+      const c = Math.cos(l.flip), s = Math.sin(l.flip), k = 1 - c;
+      // colunas da matriz: para onde vão os eixos x e y da folha (só x,y projetados na tela)
+      let xx = c + ax * ax * k, xy = ay * ax * k + az * s;
+      let yx = ax * ay * k - az * s, yy = c + ay * ay * k;
+      let det = xx * yy - xy * yx;                 // = componente z da normal: + face, - verso, 0 de lado
+      const MIN = 0.07;                            // de lado ela vira uma lâmina fina, sem sumir
+      if (Math.abs(det) < MIN) {
+        const n2 = xx * xx + xy * xy || 1, add = ((det < 0 ? -MIN : MIN) - det) / n2;
+        yx += -xy * add; yy += xx * add; det = det < 0 ? -MIN : MIN;
+      }
+      const shade = Math.round((det < 0 ? 150 : 185) + 70 * Math.abs(det));  // face mais clara, verso e lado mais escuros
+      ctx.fillStyle = ctx.strokeStyle = "rgb(" + shade + "," + shade + "," + shade + ")";
       ctx.translate(l.x, l.y);
       ctx.rotate(l.rot);
-      ctx.scale(1, 0.35 + 0.65 * Math.abs(Math.cos(l.flip)));  // folha girando em 3D
+      ctx.transform(xx, xy, yx, yy, 0, 0);
       const r = l.size;
       // Folha gorda e ligeiramente curvada: borda de fora num arco alto e borda de dentro
       // levemente côncava, as duas indo de ponta a ponta (como uma pétala arqueada).
@@ -1552,7 +1572,7 @@
       ctx.strokeStyle = "rgb(255, 255, 255)";
       ctx.lineWidth = 1.2;
       leaves.forEach(function (l) {
-        l.sway += l.swaySpd * dt; l.flip += l.swaySpd * 1.3 * dt; l.rot += l.spin * dt;
+        l.sway += l.swaySpd * dt; l.flip += l.flipSpd * dt; l.axis += l.axisSpd * dt; l.rot += l.spin * 0.4 * dt;
         const v = l.speed * dt, w = Math.sin(l.sway) * 28 * dt;
         l.x += Math.cos(l.dir) * v - Math.sin(l.dir) * w;
         l.y += Math.sin(l.dir) * v + Math.cos(l.dir) * w;

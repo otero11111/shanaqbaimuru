@@ -1509,6 +1509,12 @@
         quedaPapel(function () { setScreen(st.what, st.on); busy = false; runThen(notes, done); });
         return;
       }
+      else if (st.type === "screen" && (st.trans === "fade" || st.trans === "dissolve") && !skipping) {
+        pos++;
+        busy = true;
+        fadeScreen(st.what, st.on, st.trans === "fade" ? 900 : 500, function () { busy = false; runThen(notes, done); });
+        return;
+      }
       else if (st.type === "screen") setScreen(st.what, st.on);
       else if (st.type === "portrait") applyPortraits(portraitsAt(pos));
       else if (st.type === "return") { pos = story.steps.length; break; }
@@ -1578,6 +1584,14 @@
       done();
       anims.forEach(function (a) { a.cancel(); });
     }, (imgs.length - 1) * gap + dur + 150);
+  }
+  // "show screen papel with fade" (ou dissolve): a tela aparece aos poucos; "hide screen ... with fade" some aos poucos.
+  function fadeScreen(name, on, ms, done) {
+    const el = $(SCREENS[name]) || $(name);
+    if (!el) { setScreen(name, on); done(); return; }
+    if (on) setScreen(name, true);
+    const a = el.animate([{ opacity: on ? 0 : 1 }, { opacity: on ? 1 : 0 }], { duration: ms, easing: "ease" });
+    a.onfinish = function () { if (!on) setScreen(name, false); done(); };
   }
   function setScreen(name, on) {
     const cls = SCREENS[name];

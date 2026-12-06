@@ -256,7 +256,7 @@ label start:
     a happy "Uma pena. Vamos começar com a interface, sim?"
     c null ". . ."
     #Tela tremendo e interface meio torta aparece
-    show screen papel
+    show screen papel with fade
     c happy "Pronto. Interface feita."
     a neutro "Sugiro que você tome mais cuidado mesmo com as partes chatas."
     c neutral "Pra quê?"

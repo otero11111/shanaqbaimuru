@@ -761,12 +761,15 @@ label start:
     hide screen interface
     hide screen caixas
     scene black with fade
+    # Folhas brancas caindo de novo, como no começo
+    show screen folhas
     centered "''Proclamarei ao mundo os feitos de Gilgamesh.''"
     centered "''Eis o homem para quem todas as coisas eram conhecidas;"
     extend " eis o rei que percorreu as nações do mundo."
     extend " Ele era sábio, ele viu coisas misteriosas e conheceu segredos."
     extend " Ele nos trouxe uma história dos dias que antecederam o dilúvio.''"
     centered "''Partiu numa longa jornada, cansou-se, exauriu-se em trabalhos e, ao retornar, descansou e gravou na pedra toda a sua história.''"
+    hide screen folhas
 
 
     return

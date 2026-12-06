@@ -1130,7 +1130,8 @@
     const next = function () {
       if (token !== movieToken) return;
       v.loop = (i === mv.files.length - 1) && mv.loop;
-      movieGate = v.loop ? null : "playing";
+      // um fundo animado (bg ...) que não repete não segura o clique: toca uma vez e fica no último quadro
+      movieGate = (v.loop || isBg) ? null : "playing";
       v.src = "game/" + mv.files[i];
       v.classList.remove("framed");
       watchVideoFrame(v, v.src);

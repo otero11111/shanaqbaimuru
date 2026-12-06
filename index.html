@@ -399,6 +399,8 @@ image bg cinema = Movie(play="videos/bg_cinema.mp4")
 image bg jogo = Movie(play="videos/bg_jogo.mp4")
 # TV vermelha: a partir do "Hm?" do Adulto, quando a Criança começa a ficar com raiva.
 image bg tvermelha = Movie(play="videos/bg_tvermelha.mp4")
+# Olho de Shamash: o vídeo já está a 1/4 da velocidade; toca uma vez e fica parado no último quadro
+image bg todeolho = Movie(play="videos/bg_todeolho.mp4", loop=False)
 
 image bg morte = Transform("images/bg_morte.jpg", size=(1920, 1080))
 image bg teatro = Transform("images/bg_teatro.jpg", size=(1920, 1080))
@@ -939,6 +941,10 @@ label start:
     "Mas, nesse instante."
     # Estrondo grave longo (~10 s)
     play sound estrondo
+    # Shamash aparece: o olho vira o fundo (sprites continuam na tela)
+    scene bg todeolho with dissolve
+    show enkidu final at left
+    show shamhat tired at right
     "Do próprio sol, uma voz desce."
     m "Enkidu!"
     m "Por que amaldiçoas Shamhat?"
@@ -1049,7 +1055,7 @@ label start:
 
 </script>
 <script src="grito.js?v=7c78badd"></script>
-<script src="engine.js?v=5303a901"></script>
+<script src="engine.js?v=cdc513a6"></script>
 <script type="module" src="firebase.js"></script>
 </body>
 </html>

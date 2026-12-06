@@ -103,6 +103,29 @@
         const o = ctx.createOscillator(), og = ctx.createGain(); og.gain.value = 0; o.frequency.value = 90; o.connect(og); og.connect(out); hit(og, t + at, 0.5, 0.001, 0.12); o.start(t + at); o.stop(t + at + 0.5);
       });
     },
+    // Shimmer: 4 sininhos subindo (dó, mi, sol, dó) em 0,25 s, tudo some em 0,5 s.
+    shimmer: function (ctx, out) {
+      const t = ctx.currentTime + 0.02;
+      const len = Math.ceil(0.25 * ctx.sampleRate), ir = ctx.createBuffer(2, len, ctx.sampleRate);
+      for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3); }
+      const cv = ctx.createConvolver(); cv.buffer = ir;
+      const wl = ctx.createBiquadFilter(); wl.type = "lowpass"; wl.frequency.value = 6000;
+      const wg = ctx.createGain(); wg.gain.value = 0.3; cv.connect(wl); wl.connect(wg); wg.connect(out);
+      const dry = ctx.createGain(); dry.gain.value = 0.6; dry.connect(out);
+      const notes = [0, 4, 7, 12], base = 1046.5, N = notes.length;
+      for (let i = 0; i < N; i++) {
+        const f = base * Math.pow(2, notes[i] / 12), at = t + 0.25 * (i / (N - 1)), vel = 0.13 + 0.05 * (i / N), d = 0.2;
+        [[1, 1], [2.0, 0.2]].forEach(function (pa) {
+          const o = ctx.createOscillator(), og = ctx.createGain(), pan = ctx.createStereoPanner ? ctx.createStereoPanner() : ctx.createGain();
+          o.type = "sine"; o.frequency.value = f * pa[0];
+          if (pan.pan) pan.pan.value = -0.4 + 0.8 * (i / (N - 1));
+          const dd = d * (pa[0] > 1 ? 0.5 : 1);
+          og.gain.setValueAtTime(0.0001, at); og.gain.linearRampToValueAtTime(vel * pa[1], at + 0.003); og.gain.exponentialRampToValueAtTime(0.0001, at + 0.003 + dd);
+          o.connect(og); og.connect(pan); pan.connect(dry); pan.connect(cv);
+          o.start(at); o.stop(at + d + 0.05);
+        });
+      }
+    },
     // Gongo distante (o mesmo da prévia de efeitos): três batidas a 200% de volume, com reverb longo e abafado.
     gongo: function (ctx, out) {
       const VOL = 2.0, HITS = 3, GAP = 1.8, t0 = ctx.currentTime + 0.03;
@@ -417,6 +440,7 @@
     const steps = [];
     let heldPortraits = [];   // show adulto happy entre uma fala e um extend: troca a cara nesse clique
     let heldShows = [];       // show shamhat ... entre uma fala e um extend: aparece nesse clique
+    let heldSfx = [];         // play sound NOME entre uma fala e um extend: toca nesse clique
     ops.forEach(function (op, i) {
       if (op.type === "portrait" && steps.length && steps[steps.length - 1].type === "say") {
         let j = i + 1;
@@ -427,8 +451,14 @@
       const heldType = function (o) { return o.type === "show" || o.type === "hide" || (o.type === "screen" && !o.trans); };
       if (heldType(op) && steps.length && steps[steps.length - 1].type === "say") {
         let j = i + 1;
-        while (j < ops.length && (heldType(ops[j]) || ops[j].type === "portrait")) j++;
+        while (j < ops.length && (heldType(ops[j]) || ops[j].type === "portrait" || ops[j].type === "sfx")) j++;
         if (j < ops.length && ops[j].type === "extend") { heldShows.push(op); return; }
+      }
+      // play sound entre uma fala e um extend: toca no clique desse pedaço
+      if (op.type === "sfx" && steps.length && steps[steps.length - 1].type === "say") {
+        let j = i + 1;
+        while (j < ops.length && (heldType(ops[j]) || ops[j].type === "portrait" || ops[j].type === "sfx")) j++;
+        if (j < ops.length && ops[j].type === "extend") { heldSfx.push(op); return; }
       }
       if (op.type === "extend") {
         const prev = steps[steps.length - 1];
@@ -445,6 +475,11 @@
             prev.partShows = prev.partShows || {};
             prev.partShows[prev.parts.length - 1] = heldShows;
             heldShows = [];
+          }
+          if (heldSfx.length) {
+            prev.partSfx = prev.partSfx || {};
+            prev.partSfx[prev.parts.length - 1] = heldSfx;
+            heldSfx = [];
           }
         } else errors.push("Linha " + op.line + ": extend sem fala anterior.");
         return;
@@ -1695,6 +1730,7 @@
     const st = story.steps[pos];
     applyPortraits(portraitsAt(pos, part));
     if (part > 0 && st.partShows && st.partShows[part]) st.partShows[part].forEach(function (s) { applyShow(s, false); });
+    if (part > 0 && st.partSfx && st.partSfx[part] && !skipping) st.partSfx[part].forEach(function (s) { if (s.file) playSoundFile(s.file); else playSfx(s.name); });
     tvSend();
     playClick();
     if (part === 0 && st.parts[0].indexOf(MUSIC_CUE) >= 0) playMusic();

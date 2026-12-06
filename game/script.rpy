@@ -261,6 +261,8 @@ label start:
     extend " Como. . ."
     # A janela de fundo (moldura da cena) aparece no "Isso?"
     show screen interface
+    # Shimmer subindo (0,5 s) quando a janela de fundo aparece
+    play sound shimmer
     extend " Isso?"
     a chock "{i}Hoh.{/i}"
     #Interface babilonica sketch começa a aparecer.

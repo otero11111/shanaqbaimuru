@@ -534,6 +534,8 @@ label start:
     # 3 CGS. Ishtar rindo, Touro dos Céus modo épico, luta épica
     show adulto
     show crianca
+    # Rumor grave com rachaduras
+    play sound rumor
     c angry "Eu tô começando a ficar com raiva." with vpunch
     # Efeito de tremer e coisas começando a quebrar
     scene bg tvermelha with dissolve
@@ -644,6 +646,8 @@ label start:
     e "E que você nunca conheça a solidão que agora me acompanha."
     hide shamhat
     hide enkidu
+    # Gongo distante, três batidas
+    play sound gongo
     "Naquela noite, Enkidu morreu."
     "Gilgamesh permaneceu ao seu lado."
     "Por um dia inteiro, e por mais um."

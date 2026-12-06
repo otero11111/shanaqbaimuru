@@ -1297,7 +1297,7 @@
   // Telas (show screen / hide screen): "interface" (moldura + caixas) e "caixas" (só caixa de texto e de nome).
   // escuro: tela inteira preta com fade (show screen escuro / hide screen escuro)
   // folhas: folhas brancas caindo na diagonal (canvas animado; show screen folhas / hide screen folhas)
-  const SCREENS = { interface: "ui", caixas: "uibox", escuro: "escuro", folhas: "folhas" };
+  const SCREENS = { interface: "ui", caixas: "uibox", escuro: "escuro", folhas: "folhas", papel: "papel" };
   function setScreen(name, on) {
     const cls = SCREENS[name];
     if (!cls) return;

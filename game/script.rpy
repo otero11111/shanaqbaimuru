@@ -241,6 +241,7 @@ label start:
     a happy "Uma pena. Vamos começar com a interface, sim?"
     c null ". . ."
     #Tela tremendo e interface meio torta aparece
+    show screen papel
     c happy "Pronto. Interface feita."
     a neutro "Sugiro que você tome mais cuidado mesmo com as partes chatas."
     c neutral "Pra quê?"
@@ -248,6 +249,7 @@ label start:
     c null ". . ."
     c tired "Tá bom. Então. . ."
     #Interface 2 aparecendo aos poucos.
+    hide screen papel
     c pensive "Algo. . ."
     extend " Como. . ."
     extend " Isso?"

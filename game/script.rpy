@@ -137,12 +137,12 @@ label start:
 
 
 
-    centered "''Proclamarei ao mundo os feitos de Gilgamesh.''"
-    centered "''Eis o homem para quem todas as coisas eram conhecidas;"
-    extend " eis o rei que percorreu as nações do mundo."
-    extend " Ele era sábio, ele viu coisas misteriosas e conheceu segredos."
-    extend " Ele nos trouxe uma história dos dias que antecederam o dilúvio.''"
-    centered "''Partiu numa longa jornada, cansou-se, exauriu-se em trabalhos e, ao retornar, descansou e gravou na pedra toda a sua história.''"
+    centered "{cps=*0.8}''Proclamarei ao mundo os feitos de Gilgamesh.''{/cps}"
+    centered "{cps=*0.8}''Eis o homem para quem todas as coisas eram conhecidas;{/cps}"
+    extend "{cps=*0.8} eis o rei que percorreu as nações do mundo.{/cps}"
+    extend "{cps=*0.8} Ele era sábio, ele viu coisas misteriosas e conheceu segredos.{/cps}"
+    extend "{cps=*0.8} Ele nos trouxe uma história dos dias que antecederam o dilúvio.''{/cps}"
+    centered "{cps=*0.8}''Partiu numa longa jornada, cansou-se, exauriu-se em trabalhos e, ao retornar, descansou e gravou na pedra toda a sua história.''{/cps}"
     # Buzina aguda junto com o corte seco do tema; o Geffen entra direto
     play sound buzina
     hide screen folhas
@@ -766,12 +766,12 @@ label start:
     scene black with fade
     # Folhas brancas caindo de novo, como no começo
     show screen folhas
-    centered "''Proclamarei ao mundo os feitos de Gilgamesh.''"
-    centered "''Eis o homem para quem todas as coisas eram conhecidas;"
-    extend " eis o rei que percorreu as nações do mundo."
-    extend " Ele era sábio, ele viu coisas misteriosas e conheceu segredos."
-    extend " Ele nos trouxe uma história dos dias que antecederam o dilúvio.''"
-    centered "''Partiu numa longa jornada, cansou-se, exauriu-se em trabalhos e, ao retornar, descansou e gravou na pedra toda a sua história.''"
+    centered "{cps=*0.8}''Proclamarei ao mundo os feitos de Gilgamesh.''{/cps}"
+    centered "{cps=*0.8}''Eis o homem para quem todas as coisas eram conhecidas;{/cps}"
+    extend "{cps=*0.8} eis o rei que percorreu as nações do mundo.{/cps}"
+    extend "{cps=*0.8} Ele era sábio, ele viu coisas misteriosas e conheceu segredos.{/cps}"
+    extend "{cps=*0.8} Ele nos trouxe uma história dos dias que antecederam o dilúvio.''{/cps}"
+    centered "{cps=*0.8}''Partiu numa longa jornada, cansou-se, exauriu-se em trabalhos e, ao retornar, descansou e gravou na pedra toda a sua história.''{/cps}"
     hide screen folhas
 
 

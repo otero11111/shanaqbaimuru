@@ -494,14 +494,18 @@
   function tokenize(text) {
     const out = [];
     const stack = [];
+    const spd = [];  // {cps=*0.8}...{/cps} (velocidade relativa) ou {cps=30} (letras/s), como no Ren'Py
     let i = 0;
     while (i < text.length) {
-      if (text[i] === "{" && text[i + 1] === "{") { out.push({ ch: "{", tags: stack.slice() }); i += 2; continue; }
+      if (text[i] === "{" && text[i + 1] === "{") { out.push({ ch: "{", tags: stack.slice(), cps: spd[spd.length - 1] }); i += 2; continue; }
       if (text[i] === "{") {
         const end = text.indexOf("}", i);
         if (end > 0) {
           const tag = text.slice(i + 1, end).trim();
-          if (tag[0] === "/") {
+          const m = /^cps\s*=\s*(\*?)\s*([\d.]+)$/.exec(tag);
+          if (m) spd.push(m[1] ? { mul: +m[2] } : { abs: +m[2] });
+          else if (tag === "/cps") spd.pop();
+          else if (tag[0] === "/") {
             const name = tag.slice(1);
             const k = stack.lastIndexOf(name);
             if (k >= 0) stack.splice(k, 1);
@@ -510,7 +514,7 @@
           continue;
         }
       }
-      out.push({ ch: text[i], tags: stack.slice() });
+      out.push({ ch: text[i], tags: stack.slice(), cps: spd[spd.length - 1] });
       i++;
     }
     return out;
@@ -1873,12 +1877,20 @@
     }
     let shown = start;
     const t0 = performance.now();
+    // momento (s) em que cada letra aparece, respeitando {cps=...}
+    const at = [];
+    for (let k = start, tt = 0; k < total; k++) {
+      const c = allTokens[k].cps;
+      tt += 1 / (c ? (c.abs || prefs.cps * c.mul) : prefs.cps);
+      at.push(tt);
+    }
     typing = {
       st: st, tokens: allTokens, total: total,
       raf: 0
     };
     function frame(now) {
-      shown = Math.min(total, start + Math.floor((now - t0) / 1000 * prefs.cps));
+      const el = (now - t0) / 1000;
+      while (shown < total && at[shown - start] <= el) shown++;
       $("what").innerHTML = tokensToHTML(allTokens, shown);
       if (shown >= total) { typing = null; finishTyping(st); return; }
       typing.raf = requestAnimationFrame(frame);

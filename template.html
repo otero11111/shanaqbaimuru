@@ -153,9 +153,16 @@
   #papel { display: none; position: absolute; inset: 0; pointer-events: none; }
   #papel img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
   #papel img:first-child { box-shadow: 0 0 0 4000px #000; }
+  /* Caixa de papel (BG_Papel3) 20% maior, crescendo para cima a partir da borda de baixo, centralizada. */
+  #papel img:last-child { transform: scale(1.2); transform-origin: 50% 100%; }
   #stage.papel #papel { display: block; }
   #stage.papel #ui-window { display: none; }
-  #stage.papel #textbox { left: 146px; top: 751px; bottom: auto; width: 1622px; height: 309px; background: none; border: 0; }
+  /* Depois da queda (show screen papel_caido with queda): as peças somem, o texto continua no mesmo lugar, sem caixa.
+     Durante a queda, o texto e o nome da fala anterior saem da tela. */
+  #stage.papelcaido #papel img { visibility: hidden; }
+  #stage.papelcaido #papel img:first-child { box-shadow: none; }
+  #stage.caindo #what, #stage.caindo #namebox, #stage.caindo #ctc { visibility: hidden; }
+  #stage.papel #textbox { left: -16.8px; top: 685.2px; bottom: auto; width: 1946.4px; height: 370.8px; background: none; border: 0; }
 
   /* Texto centralizado na tela preta, sem caixa (centered "..." no script, como no Ren'Py) */
   #game.centered #textbox, #stage.ui #game.centered #textbox, #stage.uibox #game.centered #textbox { left: 0; top: 0; width: 1920px; height: 1080px; background: none; }

@@ -153,9 +153,16 @@
   #papel { display: none; position: absolute; inset: 0; pointer-events: none; }
   #papel img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
   #papel img:first-child { box-shadow: 0 0 0 4000px #000; }
+  /* Caixa de papel (BG_Papel3) 20% maior, crescendo para cima a partir da borda de baixo, centralizada. */
+  #papel img:last-child { transform: scale(1.2); transform-origin: 50% 100%; }
   #stage.papel #papel { display: block; }
   #stage.papel #ui-window { display: none; }
-  #stage.papel #textbox { left: 146px; top: 751px; bottom: auto; width: 1622px; height: 309px; background: none; border: 0; }
+  /* Depois da queda (show screen papel_caido with queda): as peças somem, o texto continua no mesmo lugar, sem caixa.
+     Durante a queda, o texto e o nome da fala anterior saem da tela. */
+  #stage.papelcaido #papel img { visibility: hidden; }
+  #stage.papelcaido #papel img:first-child { box-shadow: none; }
+  #stage.caindo #what, #stage.caindo #namebox, #stage.caindo #ctc { visibility: hidden; }
+  #stage.papel #textbox { left: -16.8px; top: 685.2px; bottom: auto; width: 1946.4px; height: 370.8px; background: none; border: 0; }
 
   /* Texto centralizado na tela preta, sem caixa (centered "..." no script, como no Ren'Py) */
   #game.centered #textbox, #stage.ui #game.centered #textbox, #stage.uibox #game.centered #textbox { left: 0; top: 0; width: 1920px; height: 1080px; background: none; }
@@ -585,18 +592,20 @@ label start:
     a neutro "Sugiro que você tome mais cuidado mesmo com as partes chatas."
     c neutral "Pra quê?"
     #Pedaço da interface cai.
+    show screen papel_caido with queda
     c null ". . ."
     c tired "Tá bom. Então. . ."
     #Interface 2 aparecendo aos poucos.
     hide screen papel
+    hide screen papel_caido
     c pensive "Algo. . ."
     extend " Como. . ."
+    # A janela de fundo (moldura da cena) aparece no "Isso?"
+    show screen interface
     extend " Isso?"
     a chock "{i}Hoh.{/i}"
     #Interface babilonica sketch começa a aparecer.
     scene bg sadam_husein with dissolve
-    # Interface nova (moldura + caixa de diálogo + caixa de nome). Para tirar: hide screen interface
-    show screen interface
     a "Interessante. . . Essa cara mais antiga funciona."
     # Shit eating grin
     c violent "Antiga. Ha!"
@@ -1105,7 +1114,7 @@ label start:
 
 </script>
 <script src="grito.js?v=7c78badd"></script>
-<script src="engine.js?v=14c7d6fd"></script>
+<script src="engine.js?v=dfd6a9a9"></script>
 <script type="module" src="firebase.js"></script>
 </body>
 </html>

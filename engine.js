@@ -1335,12 +1335,14 @@
       ctx.rotate(l.rot);
       ctx.scale(1, 0.35 + 0.65 * Math.abs(Math.cos(l.flip)));  // folha girando em 3D
       const r = l.size;
+      // Folha gorda e ligeiramente curvada: borda de fora num arco alto e borda de dentro
+      // levemente côncava, as duas indo de ponta a ponta (como uma pétala arqueada).
       ctx.beginPath();
       ctx.moveTo(-r, 0);
-      ctx.quadraticCurveTo(-r * 0.2, -r * 0.62, r, 0);
-      ctx.quadraticCurveTo(-r * 0.2, r * 0.62, -r, 0);
+      ctx.bezierCurveTo(-r * 0.45, -r * 0.95, r * 0.45, -r * 0.95, r, 0);
+      ctx.bezierCurveTo(r * 0.45, -r * 0.16, -r * 0.45, -r * 0.16, -r, 0);
       ctx.fill();
-      ctx.beginPath(); ctx.moveTo(-r * 1.25, 0); ctx.lineTo(r * 0.8, 0); ctx.stroke();  // talo/nervura
+      ctx.beginPath(); ctx.moveTo(-r * 1.25, r * 0.12); ctx.quadraticCurveTo(0, -r * 0.56, r * 0.8, -r * 0.17); ctx.stroke();  // talo/nervura curvado
       ctx.restore();
     }
     function frame(t) {

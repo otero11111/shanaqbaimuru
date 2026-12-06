@@ -83,6 +83,8 @@ image bg cinema = Movie(play="videos/bg_cinema.mp4")
 image bg jogo = Movie(play="videos/bg_jogo.mp4")
 # TV vermelha: a partir do "Hm?" do Adulto, quando a Criança começa a ficar com raiva.
 image bg tvermelha = Movie(play="videos/bg_tvermelha.mp4")
+# Rumor com rachadura fraco, em loop, enquanto a TV vermelha estiver na tela
+define ambiente_tvermelha = "rumor"
 # Olho de Shamash: o vídeo já está a 1/4 da velocidade; toca uma vez e fica parado no último quadro
 image bg todeolho = Movie(play="videos/bg_todeolho.mp4", loop=False)
 # Resumo da Criança ("O rei Gilgamesh é um otário..."): um vídeo por fala, de Historia1 a Historia8, repetindo.

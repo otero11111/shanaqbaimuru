@@ -540,6 +540,7 @@ label start:
     # Sem a moldura da cena até "...alguém leu e entendeu."
     hide screen interface
     a chock "Hm?"
+    play music "audio/seven_days_seven_nights.mp3"
     c angry "Sem 'Hm'."
     extend " Eu estou decidindo tudo isso e contando a história inteira de novo."
     extend " Mas pra quem?"

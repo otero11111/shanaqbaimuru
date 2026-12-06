@@ -375,9 +375,14 @@ image crianca true = "images/sprites/crianca_true.png"
 define escala_sprites = "0.565"
 # A foto da Ishtar é cortada nas coxas, então ela sobe (em pixels da tela) para ficar na altura dos outros.
 define subir_ishtar = "260"
+# O Shamash também é cortado nas coxas, então sobe igual à Ishtar.
+define subir_shamash = "260"
 image ishtar neutral = "images/sprites/ishtar_neutral.png"
 image ishtar serious = "images/sprites/ishtar_serious.png"
 image ishtar threatening = "images/sprites/ishtar_threatening.png"
+image shamash joyous = "images/sprites/shamash_joyous.png"
+image shamash angry = "images/sprites/shamash_angry.png"
+image shamash explaining = "images/sprites/shamash_explaining.png"
 image shamhat happy = "images/sprites/shamhat_happy.png"
 image shamhat talking = "images/sprites/shamhat_talking.png"
 image shamhat shocked = "images/sprites/shamhat_shocked.png"
@@ -941,19 +946,25 @@ label start:
     "Mas, nesse instante."
     # Estrondo grave longo (~10 s)
     play sound estrondo
-    # Shamash aparece: o olho vira o fundo (sprites continuam na tela)
+    # Shamash aparece: o olho vira o fundo (o scene tira Enkidu e Shamhat da tela)
     scene bg todeolho with dissolve
-    show enkidu final at left
-    show shamhat tired at right
     "Do próprio sol, uma voz desce."
+    # Depois do olho, o Shamash é o único sprite na tela
+    show shamash angry at center
     m "Enkidu!"
     m "Por que amaldiçoas Shamhat?"
+    show shamash explaining
     m "Não foi ela quem te deu o pão que alimenta os homens?"
     m "Não foi ela quem te deu o vinho que alegra o coração?"
     m "Não foi ela quem te vestiu com roupas magníficas?"
     m "Não foi ela quem te apresentou Gilgamesh, aquele que agora chora por ti?"
+    show shamash joyous
     m "E não foi por causa dela que encontraste um amigo que te amou mais do que qualquer outro homem?"
     #Pausa
+    # Shamash some; Enkidu e Shamhat voltam (o olho continua parado no fundo)
+    hide shamash
+    show enkidu final at left
+    show shamhat tired at right
     e ". . ."
     e "Como. . ."
     e "Como pude ser tão tolo?"

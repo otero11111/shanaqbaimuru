@@ -358,11 +358,11 @@ label start:
     a anger "Eu entendi a piada na primeira vez."
     a "A sua capacidade de me irritar deve ser estudada."
     c happy "Tá bom. Tá bom."
-    c "Eu rabisquei um pouco e ficou. . ."
-    extend " assim!"
     # Shamhat (assustada) entra à esquerda e o Enkidu desliza para a direita
     show enkidu base at right
     show shamhat shocked at left
+    c "Eu rabisquei um pouco e ficou. . ."
+    extend " assim!"
     a chock "De onde vem essa ideia?"
     c tired "Eu não quero gastar tempo pensando numa personagem que nem briga."
     c neutral "Então eu fiz a primeira coisa que veio na minha mente e ficou assim."

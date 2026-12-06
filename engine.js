@@ -9,6 +9,57 @@
   // ---------- Parser ----------
   const SFX = {
     grito: function (ctx, out) { if (window.GritoGlitch) window.GritoGlitch.play(ctx, { volume: 2, destination: out }); },
+    // Rumor grave com rachaduras (o mesmo da prévia de efeitos), ~5 s.
+    rumor: function (ctx, out) {
+      const t = ctx.currentTime + 0.03;
+      const nbuf = function (secs) { const b = ctx.createBuffer(1, Math.ceil(secs * ctx.sampleRate), ctx.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return b; };
+      const src = function (secs, at) { const s = ctx.createBufferSource(); s.buffer = nbuf(secs); s.start(at); return s; };
+      const filt = function (type, f, q) { const b = ctx.createBiquadFilter(); b.type = type; b.frequency.value = f; if (q != null) b.Q.value = q; return b; };
+      const hit = function (g, at, peak, a, d) { g.gain.setValueAtTime(0.0001, at); g.gain.linearRampToValueAtTime(peak, at + a); g.gain.exponentialRampToValueAtTime(0.0001, at + a + d); };
+      const len = Math.ceil(1.5 * ctx.sampleRate), ir = ctx.createBuffer(2, len, ctx.sampleRate);
+      for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3); }
+      const cv = ctx.createConvolver(); cv.buffer = ir;
+      const wl = filt("lowpass", 4000), wg = ctx.createGain(); wg.gain.value = 0.5; cv.connect(wl); wl.connect(wg); wg.connect(out);
+      const n = src(5.2, t), lp = filt("lowpass", 120, 0.8), g = ctx.createGain(); g.gain.value = 0;
+      n.connect(lp); lp.connect(g); g.connect(out);
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(1.0, t + 0.8); g.gain.setValueAtTime(1.0, t + 4); g.gain.linearRampToValueAtTime(0.0001, t + 5.2);
+      const lfo = ctx.createOscillator(), lg = ctx.createGain(); lg.gain.value = 0.4; lfo.frequency.value = 0.8; lfo.connect(lg); lg.connect(g.gain); lfo.start(t); lfo.stop(t + 5.2);
+      const crack = function (at, a) { const c = src(0.05, at), hp = filt("highpass", 1800), cg = ctx.createGain(); cg.gain.value = 0; c.connect(hp); hp.connect(cg); cg.connect(out); cg.connect(cv); hit(cg, at, a, 0.0005, 0.006); };
+      for (let i = 0; i < 55; i++) crack(t + 0.5 + Math.random() * 4, 0.08 + Math.random() * 0.25);
+      [1.6, 3.1].forEach(function (at, j) {
+        for (let k = 0; k < 12; k++) crack(t + at + k * (0.006 + Math.random() * 0.014), 0.5 + Math.random() * 0.5);
+        const b = src(0.5, t + at), bp = filt("bandpass", 1100, 0.7), bg = ctx.createGain(); bg.gain.value = 0; b.connect(bp); bp.connect(bg); bg.connect(out); bg.connect(cv); hit(bg, t + at, j ? 0.5 : 0.7, 0.001, 0.08);
+        const o = ctx.createOscillator(), og = ctx.createGain(); og.gain.value = 0; o.frequency.value = 90; o.connect(og); og.connect(out); hit(og, t + at, 0.5, 0.001, 0.12); o.start(t + at); o.stop(t + at + 0.5);
+      });
+    },
+    // Gongo distante (o mesmo da prévia de efeitos): três batidas a 200% de volume, com reverb longo e abafado.
+    gongo: function (ctx, out) {
+      const VOL = 2.0, HITS = 3, GAP = 1.8, t0 = ctx.currentTime + 0.03;
+      const len = Math.ceil(3.5 * ctx.sampleRate), ir = ctx.createBuffer(2, len, ctx.sampleRate);
+      for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3); }
+      const cv = ctx.createConvolver(); cv.buffer = ir;
+      const wetLp = ctx.createBiquadFilter(); wetLp.type = "lowpass"; wetLp.frequency.value = 2500;
+      const wet = ctx.createGain(); wet.gain.value = 0.9 * VOL;
+      const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 2200;
+      const dry = ctx.createGain(); dry.gain.value = 0.45 * VOL;
+      lp.connect(dry); dry.connect(out); lp.connect(cv); cv.connect(wetLp); wetLp.connect(wet); wet.connect(out);
+      const hit = function (g, t, peak, a, d) { g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + d); };
+      const PARTIALS = [[1, 1, 4], [2, .8, 3.2], [2.38, .5, 2.6], [3.12, .45, 2.2], [4, .35, 1.8], [5.48, .25, 1.2], [6, .2, 1], [8.14, .12, .7]];
+      for (let h = 0; h < HITS; h++) {
+        const t = t0 + h * GAP, f0 = 98;
+        PARTIALS.forEach(function (p) {
+          const o = ctx.createOscillator(), g = ctx.createGain(); g.gain.value = 0;
+          o.frequency.value = f0 * p[0]; o.connect(g); g.connect(lp);
+          hit(g, t, p[1] * 0.45, 0.004, p[2]); o.start(t); o.stop(t + p[2] + 0.5);
+        });
+        const nb = ctx.createBuffer(1, Math.ceil(0.2 * ctx.sampleRate), ctx.sampleRate), nd = nb.getChannelData(0);
+        for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+        const n = ctx.createBufferSource(); n.buffer = nb;
+        const bp = ctx.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 600; bp.Q.value = 0.8;
+        const ng = ctx.createGain(); ng.gain.value = 0;
+        n.connect(bp); bp.connect(ng); ng.connect(lp); hit(ng, t, 0.2, 0.001, 0.03); n.start(t);
+      }
+    },
     // Buzina aguda (1,45 s), modelada como uma buzina elétrica de carro de verdade:
     //  - o diafragma bate num contato e gera um trem de pulsos estreitos (não uma onda "de sintetizador"),
     //    rico em harmônicos, em duas cornetas afinadas numa terça (~470 e ~590 Hz, um par agudo);

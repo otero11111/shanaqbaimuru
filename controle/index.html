@@ -34,6 +34,7 @@
   .btns { display: flex; gap: 8px; margin: 6px 0 8px; }
   button.big { flex: 1; padding: 10px; font: inherit; font-family: "Cinzel", serif; font-size: 14px; color: #fff; background: #1d1d1d; border: 1px solid #555; border-radius: 6px; cursor: pointer; }
   button.big:hover { background: #2a2a2a; }
+  .hint { font-size: 13px; color: #777; margin: 0 0 8px; }
   #msg { min-height: 1.4em; font-size: 14px; color: #e8c872; text-align: center; margin-top: 6px; }
   #lock { display: flex; flex-direction: column; gap: 12px; margin-top: 30px; }
   #lock input { padding: 12px; font: 24px "Spectral", serif; letter-spacing: 6px; text-align: center; color: #fff; background: #111; border: 1px solid #555; border-radius: 6px; }
@@ -71,12 +72,17 @@
     <section>
       <h2>Áudio</h2>
       <div class="ctl" data-k="vol">
-        <div class="ctl-top"><span>Volume</span><span class="num"><input type="number" min="0" max="100" step="1">%</span></div>
+        <div class="ctl-top"><span>Volume geral</span><span class="num"><input type="number" min="0" max="100" step="1">%</span></div>
         <div class="row"><button class="step" data-d="-1" type="button">−</button><input type="range" min="0" max="100" step="1"><button class="step" data-d="1" type="button">+</button></div>
       </div>
+      <div class="ctl" data-k="mus">
+        <div class="ctl-top"><span>Música</span><span class="num"><input type="number" min="0" max="100" step="1">%</span></div>
+        <div class="row"><button class="step" data-d="-1" type="button">−</button><input type="range" min="0" max="100" step="1"><button class="step" data-d="1" type="button">+</button></div>
+      </div>
+      <p class="hint">O volume geral vale para tudo (música, trilhas e efeitos). O da música vale só para o tema e as trilhas, e é multiplicado pelo geral.</p>
       <div class="btns">
         <button class="big" id="mute" type="button">Mudo</button>
-        <button class="big" id="reset-vol" type="button">Volume 100%</button>
+        <button class="big" id="reset-vol" type="button">Volumes 100%</button>
       </div>
     </section>
 
@@ -91,10 +97,10 @@
   const PASSWORD = "123";
   const KEY = "gilgamesh-controle";
   const ALIVE_MS = 90000;           // igual ao engine.js: sem sinal da TV por 90 s = desligada
-  const LIMITS = { w: [10, 200], h: [10, 200], vol: [0, 100] };
+  const LIMITS = { w: [10, 200], h: [10, 200], vol: [0, 100], mus: [0, 100] };
   const $ = (id) => document.getElementById(id);
 
-  const val = { w: 100, h: 100, vol: 100 };
+  const val = { w: 100, h: 100, vol: 100, mus: 100 };
   let lastVol = 100, dirty = {}, sendTimer = 0, lastSend = 0, editing = {}, hostSeen = 0;
 
   const ctl = {};
@@ -144,7 +150,7 @@
 
   $("link").addEventListener("change", () => { if ($("link").checked && val.h !== val.w) { set("h", val.w); flush(); } });
   $("reset-size").onclick = () => { val.w = val.h = 100; dirty.w = dirty.h = true; show(); flush(); };
-  $("reset-vol").onclick = () => { set("vol", 100); flush(); };
+  $("reset-vol").onclick = () => { set("vol", 100); set("mus", 100); flush(); };
   $("mute").onclick = () => { set("vol", val.vol === 0 ? (lastVol || 100) : 0); flush(); };
 
   function start() {

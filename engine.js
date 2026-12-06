@@ -656,7 +656,7 @@
     return id;
   })();
   let hostMode = false, tvCtrl = false, tvBeat = 0, tvUnsub = null, tvLast = null, hostRetry = 0;
-  // Ajustes de exibição da TV, vindos do Modo Controle (tv/display): tamanho e volume.
+  // Ajustes de exibição da TV, vindos do Modo Controle (tv/display): tamanho, volume geral e volume da música.
   const DISPLAY_KEY = "gilgamesh-host-display";
   let hostSize = { w: 1, h: 1 }, displayUnsub = null;
   function pct(v, lo, hi) { v = Number(v); return isFinite(v) ? Math.min(hi, Math.max(lo, Math.round(v))) : 100; }
@@ -664,9 +664,11 @@
     if (!d) d = {};
     const w = pct(d.w == null ? 100 : d.w, 10, 200) / 100, h = pct(d.h == null ? 100 : d.h, 10, 200) / 100;
     const vol = pct(d.vol == null ? 100 : d.vol, 0, 100) / 100;
+    const mus = pct(d.mus == null ? 100 : d.mus, 0, 100) / 100;
     if (w !== hostSize.w || h !== hostSize.h) { hostSize = { w: w, h: h }; fitStage(); }
     setMasterVolume(vol);
-    try { localStorage.setItem(DISPLAY_KEY, JSON.stringify({ w: w * 100, h: h * 100, vol: vol * 100 })); } catch (e) {}
+    setMusicVolume(mus);
+    try { localStorage.setItem(DISPLAY_KEY, JSON.stringify({ w: w * 100, h: h * 100, vol: vol * 100, mus: mus * 100 })); } catch (e) {}
   }
 
   function withFB(cb) {
@@ -840,10 +842,17 @@
   }
 
   // Volume geral (0 a 1). Só muda no modo Host, pelo Modo Controle (controle/).
-  // Os <audio> guardam o volume "do roteiro" em a._v; o que toca de fato é a._v × masterVol.
-  // Os sons de Web Audio passam todos pelo nó masterOut.
-  let masterVol = 1;
-  function setVol(a, v) { a._v = v; a.volume = Math.min(1, Math.max(0, v * masterVol)); }
+  // Os <audio> (música: tema e trilhas) guardam o volume "do roteiro" em a._v; o que toca de fato
+  // é a._v × musicVol × masterVol. Os sons de Web Audio passam todos pelo nó masterOut.
+  let masterVol = 1, musicVol = 1;
+  function setVol(a, v) { a._v = v; a.volume = Math.min(1, Math.max(0, v * musicVol * masterVol)); }
+  // Volume só da música (0 a 1), independente do volume geral.
+  function setMusicVolume(v) {
+    v = Math.min(1, Math.max(0, v));
+    if (v === musicVol) return;
+    musicVol = v;
+    [$("music")].concat(bgmEls || [$("bgm")]).forEach(function (a) { if (a) setVol(a, getVol(a)); });
+  }
   function getVol(a) { return a._v == null ? a.volume : a._v; }
   function setMasterVolume(v) {
     v = Math.min(1, Math.max(0, v));

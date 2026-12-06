@@ -121,7 +121,8 @@ de qualquer outro aparelho:
 - **Largura** e **Altura** da tela, de 10 % a 200 % do tamanho normal. Com "Manter a proporção" marcado, as duas
   andam juntas; desmarcado, dá para esticar ou encolher só uma. Abaixo de 100 % o resto da tela fica preto
   (bom para projetor ou TV que corta as bordas). **Tela 100%** volta ao normal.
-- **Volume** de 0 % a 100 % (música, trilhas e efeitos). **Mudo** zera e volta ao volume anterior.
+- **Volume geral** de 0 % a 100 % (música, trilhas e efeitos). **Mudo** zera e volta ao volume anterior.
+- **Música** de 0 % a 100 %, só para o tema e as trilhas, separado do geral (o que toca é música × geral).
 
 A bolinha no topo mostra se há uma TV no modo Host ligada. Os ajustes ficam no documento `tv/display`
 do Firestore e a TV também os guarda no próprio aparelho, então continuam valendo depois de reabrir a página.

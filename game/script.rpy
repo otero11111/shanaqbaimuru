@@ -70,12 +70,13 @@ image shamhat tired = "images/sprites/shamhat_tired.png"
 # Depois de "civilizado" ele só usa o final.
 image enkidu base = "images/sprites/enkidu_base.png"
 # Silhuetas da escolha de personagens (só a forma preta com contorno branco)
+image silhueta_gilgamesh = "images/sprites/gilgamesh_silhueta.png"
 image silhueta_enkidu = "images/sprites/enkidu_silhueta.png"
 image silhueta_shamhat = "images/sprites/shamhat_silhueta.png"
 image silhueta_esposa = "images/sprites/esposa_silhueta.png"
 image silhueta_siduri = "images/sprites/siduri_silhueta.png"
 image silhueta_atrahasis = "images/sprites/atrahasis_silhueta.png"
-# Humbaba: arquivo reduzido a 80% do desenho original (inteiro passava da cena); fica atrás das outras silhuetas, com as garras no chão
+# Humbaba: arquivo reduzido a 80% do desenho original (inteiro passava da cena), com as garras no chão
 define subir_silhueta_humbaba = "182"
 image silhueta_humbaba = "images/sprites/humbaba_silhueta.png"
 image enkidu intermediate_1 = "images/sprites/enkidu_intermediate_1.png"
@@ -297,22 +298,28 @@ label start:
     #Shit eating grin.
     c violent "{i}Tá.{/i} Vamos ver. . ."
     #Conforme os personagens aparecem, 1 silhueta de cada aparece.
-    show silhueta_enkidu at x20
+    # Só as silhuetas citadas em cada fala ficam na tela: as da fala anterior somem.
+    show silhueta_gilgamesh at x28
+    show silhueta_enkidu at x68
     c neutral "Gilgamesh e Enkidu são necessários."
-    show silhueta_shamhat at x45
+    hide silhueta_gilgamesh
+    hide silhueta_enkidu
+    show silhueta_shamhat at center
     a "Podemos manter Shamhat também?"
     c tired "Por quê? É uma personagem tão irrelevante."
     a "Sem ela não tem a minha cena favorita."
     c pensive "Hmmm. . . Tá. Só porque você pediu."
     c neutral "Além dela. . ."
-    show silhueta_humbaba at x50
+    hide silhueta_shamhat
+    show silhueta_humbaba at center
     c happy "Eu quero ter Humbaba na história. Então também vai ficar."
     a chock ". . ."
     c angry "Por que essa cara? É óbvio que precisamos do monstro gigante!"
     a blink "Certamente."
-    show silhueta_atrahasis at x66
-    show silhueta_esposa at x79
-    show silhueta_siduri at x91
+    hide silhueta_humbaba
+    show silhueta_atrahasis at x35
+    show silhueta_esposa at x50
+    show silhueta_siduri at x65
     c neutral "Aí. . . No final, tem Atrahasis, sua esposa e depois Siduri."
     a anger "Utnapishtim, não Atrahasis."
     c angry "A história é minha."
@@ -323,12 +330,9 @@ label start:
     c "Os três servem pra falar com Gilgamesh sobre a imortalidade, então são redundantes."
     c pensive "Então. . ."
     c neutral "Acho que é isso de personagens."
-    hide silhueta_enkidu
-    hide silhueta_shamhat
+    hide silhueta_atrahasis
     hide silhueta_esposa
     hide silhueta_siduri
-    hide silhueta_humbaba
-    hide silhueta_atrahasis
     a neutro ". . ."
     a chock "E quanto aos deuses? Nem mesmo Ishtar aparece nessa história?"
     c tired "Tem deuses demais. A maioria aparece, faz alguma coisa pequena e some depois."

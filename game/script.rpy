@@ -305,7 +305,7 @@ label start:
     show crianca
     a happy "E então? Se orgulha do seu Gilgamesh?"
     c happy "Por enquanto sim."
-    # O tema some em 3 s depois desta fala; silêncio até Rag All Night Long
+    # O tema some em 3 s depois desta fala; silêncio até Theme of Rael
     stop music fadeout 3.0
     a blink "Eu gostei da versão C.E.O. de Uruk."
     c tired "Quando for sua vez de contar a história você usa ele, então."
@@ -315,7 +315,7 @@ label start:
     #Fade
     #Esse texto aparece em cima
     scene bg uruk_distante with fade
-    play music "audio/rag_all_night_long.mp3"
+    play music "audio/theme_of_rael.mp3"
     "Arredores de Uruk, 2700 a.C."
     #Aqui começa a cena. Arredores de cidade épico
     "O rei Gilgamesh era sem dúvidas um tirano."

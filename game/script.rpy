@@ -252,8 +252,6 @@ label start:
     extend " Como. . ."
     extend " Isso?"
     a chock "{i}Hoh.{/i}"
-    a neutro "É um ótimo começo, mas não é um pouco genérico não?"
-    c pensive "É. Espera. Eu tenho uma ideia."
     #Interface babilonica sketch começa a aparecer.
     scene bg sadam_husein with dissolve
     # Interface nova (moldura + caixa de diálogo + caixa de nome). Para tirar: hide screen interface

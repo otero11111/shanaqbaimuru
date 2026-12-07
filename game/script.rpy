@@ -66,7 +66,7 @@ image shamhat happy = "images/sprites/shamhat_happy.png"
 image shamhat talking = "images/sprites/shamhat_talking.png"
 image shamhat shocked = "images/sprites/shamhat_shocked.png"
 image shamhat tired = "images/sprites/shamhat_tired.png"
-# Cansada com um degradê preto de cima (topo do cabelo) até o pescoço, onde fica transparente (original em sprites/originais)
+# Cansada com um degradê preto de cima até o pescoço (opacidade dobrada: preto total até metade do caminho, transparente no pescoço) (original em sprites/originais)
 image shamhat sombra = "images/sprites/shamhat_sombra.png"
 # Enkidu muda com o tempo: base (selvagem) -> intermediate_1 -> intermediate_2 -> final.
 # Depois de "civilizado" ele só usa o final.

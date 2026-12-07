@@ -304,11 +304,18 @@
         if (/^Movie\s*\(/.test(m[2])) {
           // image NOME = Movie(play=["videos/a.mp4", "videos/b.mp4"], loop=False)
           // Os vídeos tocam em sequência; o último repete (a não ser com loop=False, aí para no último quadro).
-          const files = [];
-          const re = /["']/g;
-          let r, at = 0;
-          while ((r = re.exec(m[2].slice(at)))) { const ps = parseString(m[2], at + r.index); files.push(ps.value); at = ps.end; re.lastIndex = 0; }
-          if (files.length) { images[m[1].trim().replace(/\s+/g, " ")] = files[0]; movies[m[1].trim().replace(/\s+/g, " ")] = { files: files, loop: !/loop\s*=\s*False/.test(m[2]) }; }
+          // Som: audio=["audio/a.mp3", ""] toca cada som junto com o vídeo da mesma posição ("" = sem som),
+          // começando quando o vídeo começa de fato, para ficarem sincronizados.
+          const strs = function (src) {
+            const out = [], re = /["']/g;
+            let r, at = 0;
+            while ((r = re.exec(src.slice(at)))) { const ps = parseString(src, at + r.index); out.push(ps.value); at = ps.end; re.lastIndex = 0; }
+            return out;
+          };
+          const ai = m[2].search(/\baudio\s*=/);
+          const files = strs(ai >= 0 ? m[2].slice(0, ai) : m[2]);
+          const audio = ai >= 0 ? strs(m[2].slice(ai)) : [];
+          if (files.length) { images[m[1].trim().replace(/\s+/g, " ")] = files[0]; movies[m[1].trim().replace(/\s+/g, " ")] = { files: files, audio: audio, loop: !/loop\s*=\s*False/.test(m[2]) }; }
           else errors.push("Linha " + lineNo + ": Movie sem arquivo de vídeo: " + line);
         }
         else if (q >= 0) images[m[1].trim().replace(/\s+/g, " ")] = parseString(m[2], q).value;
@@ -375,6 +382,9 @@
       m = line.match(/^stop\s+music(?:\s+fadeout\s+([\d.]+))?\s*$/);
       if (m) { ops.push({ type: "bgmstop", fade: m[1] ? parseFloat(m[1]) : 0, notes: notes, line: lineNo }); return; }
 
+      // window hide: esconde a caixa de texto até a próxima fala (window show mostra de novo)
+      m = line.match(/^window\s+(hide|show)\b/);
+      if (m) { ops.push({ type: "window", hide: m[1] === "hide", notes: notes, line: lineNo }); return; }
       if (/^(with|play|stop|pause|window|queue|voice)\b/.test(line)) {
         ops.push({ type: "ignored", raw: line, notes: notes, line: lineNo });
         return;
@@ -1044,6 +1054,7 @@
   }
   function preloadSounds() {
     story.steps.forEach(function (s) { if (s.type === "sfx" && s.file) loadSound(s.file); });
+    for (const k in story.movies || {}) (story.movies[k].audio || []).forEach(function (f) { if (f) loadSound(f); });
     for (const k in story.punchSounds || {}) loadSound(story.punchSounds[k]);
     if (story.steps.some(function (s) { return s.type === "screen" && s.what === "chuva"; })) loadSound(CHUVA_SOM);
   }
@@ -1338,12 +1349,15 @@
   }
   // Um Movie com nome começando por "bg " (ex.: image bg cinema = Movie(...)) é um fundo animado:
   // fica dentro da janela da cena, com a moldura, como um fundo normal.
+  let movieSom = false;  // o vídeo atual tocou um som próprio (audio=...): para o som quando o vídeo sai
+  let movieFade = false; // scene ... with dissolve/fade: o vídeo em tela inteira entra com fade
   function playMovie(name) {
     const mv = story.movies[name];
     const isBg = !!mv && name.indexOf("bg ") === 0;
     const box = isBg ? $("bg") : $("video");
     const token = ++movieToken;
     movieGate = null; movieNext = null; movieFinish = null;
+    if (movieSom) { movieSom = false; stopSound(0.3); }
     $("video").innerHTML = "";
     $("bg").querySelectorAll("video").forEach(function (x) { x.remove(); });
     $("stage").classList.toggle("movie", !!mv && !isBg);
@@ -1352,19 +1366,33 @@
     const v = document.createElement("video");
     v.muted = true; v.defaultMuted = true; v.playsInline = true; v.preload = "auto";
     v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.setAttribute("webkit-playsinline", "");
+    let somDoVideo = null, repete = false;
+    // o som começa quando o vídeo começa de fato (e de novo a cada volta, num vídeo que repete)
+    v.addEventListener("playing", function () {
+      if (token !== movieToken || !somDoVideo || skipping) return;
+      if (v.currentTime > 0.3) return;  // retomada no meio, não um começo
+      movieSom = true;
+      playSoundFile(somDoVideo);
+    });
     const next = function () {
       if (token !== movieToken) return;
-      v.loop = (i === mv.files.length - 1) && mv.loop;
+      if (movieSom) { movieSom = false; stopSound(0.2); }
+      somDoVideo = (mv.audio && mv.audio[i]) || null;
+      repete = (i === mv.files.length - 1) && mv.loop;
+      // com som próprio, a repetição é feita à mão (no "ended") para o som recomeçar junto
+      v.loop = repete && !somDoVideo;
       // um fundo animado (bg ...) que não repete não segura o clique: toca uma vez e fica no último quadro
-      movieGate = (v.loop || isBg) ? null : "playing";
+      movieGate = (repete || isBg) ? null : "playing";
       v.src = "game/" + mv.files[i];
       v.classList.remove("framed");
+      if (!isBg && movieFade) { v.classList.remove("entra"); void v.offsetWidth; v.classList.add("entra"); }
       watchVideoFrame(v, v.src);
       const p = v.play();
       if (p && p.catch) p.catch(function () {});
     };
     const onEnded = function () {
       if (token !== movieToken) return;
+      if (repete) { v.currentTime = 0; const p = v.play(); if (p && p.catch) p.catch(function () {}); return; }
       if (i < mv.files.length - 1) { i++; movieGate = "click"; movieNext = next; }
       else movieGate = null;
       scheduleAuto();
@@ -1397,6 +1425,7 @@
     updateAmbient();
     clearTimeout(bgTimer);
     const bg = $("bg");
+    movieFade = !!trans;
     if (!trans) { bg.style.transition = "none"; bg.style.opacity = 1; applyBg(name); return; }
     // fade / dissolve: escurece, troca o fundo e volta
     const half = trans === "fade" ? 350 : 220;
@@ -1521,6 +1550,7 @@
       else if (st.type === "sfx" && st.file) { if (!skipping) playSoundFile(st.file); }
       else if (st.type === "sfx") { if (!skipping) playSfx(st.name); }
       else if (st.type === "sfxstop") stopSound(st.fade);
+      else if (st.type === "window") $("textbox").classList.toggle("escondida", st.hide);
       else if (st.type === "bgm") playBgm(st.file, st.fadeout, st.fadein, st.delay);
       else if (st.type === "bgmstop") { stopBgm(st.fade); stopTema(st.fade); }
       else if (st.type === "pause" && st.secs === null) {
@@ -1965,6 +1995,7 @@
   function display(extraNotes) {
     if (pos >= story.steps.length) { endGame(); return; }
     const st = story.steps[pos];
+    $("textbox").classList.remove("escondida");
     applyPortraits(portraitsAt(pos, part));
     if (part > 0 && st.partShows && st.partShows[part]) st.partShows[part].forEach(function (s) { applyShow(s, false); });
     if (part > 0 && st.partSfx && st.partSfx[part] && !skipping) st.partSfx[part].forEach(function (s) { if (s.file) playSoundFile(s.file); else playSfx(s.name); });

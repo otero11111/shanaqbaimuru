@@ -329,6 +329,9 @@
         return;
       }
 
+      // define vpunch_mudo = vpunch: só para o Ren'Py entender o nome; o leitor web já conhece
+      if (/^define\s+(vpunch|hpunch)_mudo\s*=/.test(line)) return;
+
       if (/^define\s/.test(line)) {
         errors.push("Linha " + lineNo + ": define inválido: " + line);
         return;
@@ -406,7 +409,8 @@
         // c "Texto" with vpunch / hpunch: a tela treme quando a fala aparece (como no Ren'Py)
         // a "Texto" with pulo: o retrato de quem fala dá um pulinho
         const tail = line.slice(s.end).trim();
-        const pm = tail.match(/^with\s+(vpunch|hpunch|pulo)$/);
+        // with vpunch_mudo / hpunch_mudo: o mesmo tremor, sem o som do define som_vpunch
+        const pm = tail.match(/^with\s+(vpunch|hpunch|pulo|vpunch_mudo|hpunch_mudo)$/);
         if (tail && !pm) errors.push("Linha " + lineNo + ": não entendi o fim da fala: " + tail);
         const punch = pm ? pm[1] : null;
         if (who === "extend") ops.push({ type: "extend", text: s.value, punch: punch, notes: notes, line: lineNo });
@@ -2012,7 +2016,9 @@
 
   // vpunch / hpunch: tremor rápido da tela inteira (usa "translate", que soma com o transform de escala do palco)
   function punch(kind, st) {
-    if (story.punchSounds && story.punchSounds[kind]) playOneShot(story.punchSounds[kind]);
+    const mudo = /_mudo$/.test(kind);
+    kind = kind.replace(/_mudo$/, "");
+    if (!mudo && story.punchSounds && story.punchSounds[kind]) playOneShot(story.punchSounds[kind]);
     let el = $("stage");
     if (kind === "pulo") {
       const ch = st && st.who ? story.characters[st.who] : null;

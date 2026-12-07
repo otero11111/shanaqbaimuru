@@ -755,7 +755,7 @@ label start:
     #Pausa
     # Shamash some (o olho continua parado no fundo)
     hide shamash
-    # Só a Shamhat volta (sem o Enkidu), com duas reações: cansada com sombra aqui e feliz na bênção
+    # Só a Shamhat volta (sem o Enkidu), com duas reações: cansada com sombra aqui e cansada normal na bênção
     show shamhat sombra at center
     e ". . ."
     e "Como. . ."
@@ -770,7 +770,7 @@ label start:
     e "Conheci o amor."
     e "E conheci Gilgamesh."
     e "Se não fosse por você, eu nunca teria conhecido nada disso."
-    show shamhat happy
+    show shamhat tired
     e "Que os caminhos que você percorre sejam abençoados."
     e "Que os homens a recebam com alegria."
     e "Que reis e nobres a procurem, e que os poderosos lhe ofereçam presentes."

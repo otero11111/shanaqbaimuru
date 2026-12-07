@@ -1394,7 +1394,13 @@
       if (token !== movieToken) return;
       if (repete) { v.currentTime = 0; const p = v.play(); if (p && p.catch) p.catch(function () {}); return; }
       if (i < mv.files.length - 1) { i++; movieGate = "click"; movieNext = next; }
-      else movieGate = null;
+      else {
+        // um "pause" (sem número) logo depois de um vídeo em tela inteira que não dá para pular
+        // espera o vídeo acabar e continua sozinho (ex.: a fala só entra depois do vídeo)
+        const esperava = movieGate === "playing" && !isBg;
+        movieGate = null;
+        if (esperava && clickWait) { clickWait(); return; }
+      }
       scheduleAuto();
     };
     v.addEventListener("ended", onEnded);

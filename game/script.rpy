@@ -135,6 +135,18 @@ image bg sadam_husein = Transform("images/bg_sadam_husein.jpg", size=(1920, 1080
 image bg humbaba_luta_1 = Transform("images/humbaba_luta_1.jpg", size=(1920, 1080))
 image bg humbaba_luta_2 = Transform("images/humbaba_luta_2.png", size=(1920, 1080))
 image bg humbaba_luta_3 = Transform("images/humbaba_luta_3.png", size=(1920, 1080))
+# Maldição de Enkidu (originais em images/sprites/originais/enkidu_maldicao_*.png).
+# Fundo transparente (aparece o preto) e contorno branco (tools/contorno.py, largura 4). Reduzidas a 92%, presas na borda direita
+# e subidas 46px, para o rosto inteiro (testa ao queixo) caber na faixa do meio que a moldura da cena mostra.
+image bg enkidu_maldicao_1 = Transform("images/enkidu_maldicao_1.png", size=(1920, 1080))
+image bg enkidu_maldicao_2 = Transform("images/enkidu_maldicao_2.png", size=(1920, 1080))
+image bg enkidu_maldicao_3 = Transform("images/enkidu_maldicao_3.png", size=(1920, 1080))
+image bg enkidu_maldicao_4 = Transform("images/enkidu_maldicao_4.png", size=(1920, 1080))
+image bg enkidu_maldicao_5 = Transform("images/enkidu_maldicao_5.png", size=(1920, 1080))
+image bg enkidu_maldicao_6 = Transform("images/enkidu_maldicao_6.png", size=(1920, 1080))
+image bg enkidu_maldicao_7 = Transform("images/enkidu_maldicao_7.png", size=(1920, 1080))
+image bg enkidu_maldicao_8 = Transform("images/enkidu_maldicao_8.png", size=(1920, 1080))
+image bg enkidu_maldicao_9 = Transform("images/enkidu_maldicao_9.png", size=(1920, 1080))
 image bg barro = Transform("images/bg_barro.jpg", size=(1920, 1080))
 image bg barro_enkidu = Transform("images/bg_barro_enkidu.jpg", size=(1920, 1080))
 image bg floresta = Transform("images/bg_floresta.jpg", size=(1920, 1080))
@@ -684,36 +696,42 @@ label start:
     hide adulto
     hide crianca
     show screen interface
-    scene bg sol
-    show enkidu final at left
-    show shamhat shocked at right
+    # Maldição: 9 imagens do rosto de Enkidu, que vai sendo tomado pela sombra (sem os sprites de Enkidu e Shamhat)
+    scene bg enkidu_maldicao_1
     hide screen escuro
     play music "audio/saikai.mp3"
     e "Mulher."
     "Seu corpo, antes capaz de enfrentar os animais mais poderosos da terra, agora mal conseguia se mover."
+    scene bg enkidu_maldicao_2 with dissolve
     e "Foi você."
-    show shamhat shocked
+    scene bg enkidu_maldicao_3 with dissolve
     e "{i}Foi tudo você!!{/i}"
     e "Antes de você eu era livre."
     e "Eu corria com as gazelas. Eu bebia das fontes. Eu dormia sob as estrelas."
+    scene bg enkidu_maldicao_4 with dissolve
     e "Então você apareceu."
     e "Você me trouxe até aqui."
     extend " Você me mostrou a terra dos homens. Suas cidades. Seus reis."
     e "Você me ensinou a comer o pão deles. A beber o vinho deles. Falar a língua deles."
     e "Você me mostrou Uruk. Você me mostrou Gilgamesh."
+    scene bg enkidu_maldicao_5 with dissolve
     e "E agora. . . Agora, olhe só para mim! Meu corpo outrora formidável sofre para levantar um músculo!"
+    # A 6 entra sem dissolve, junto com o tremor
+    scene bg enkidu_maldicao_6
     e "Aqui, diante a todos os deuses: EU A AMALDIÇOO!" with vpunch
+    scene bg enkidu_maldicao_7 with dissolve
     e "Que os caminhos que você percorre sejam amaldiçoados!"
     e "Que suas roupas sejam rasgadas e seus adornos apodreçam!"
+    scene bg enkidu_maldicao_8 with dissolve
     e "Que você não encontre abrigo nas cidades, nem descanso nas estradas!"
     e "Que os homens que a desejarem a abandonem!"
+    scene bg enkidu_maldicao_9 with dissolve
     e "Que você seja condenada a vagar sem lar, sem família e sem ninguém ao seu lado!"
-    show shamhat tired
     #Pausa longa
     "Mas, nesse instante."
     # Estrondo grave longo (~10 s)
     play sound estrondo
-    # Shamash aparece: o olho vira o fundo (o scene tira Enkidu e Shamhat da tela)
+    # Shamash aparece: o olho vira o fundo
     scene bg todeolho with dissolve
     "Do próprio sol, uma voz desce."
     # Depois do olho, o Shamash é o único sprite na tela
@@ -732,10 +750,8 @@ label start:
     show shamash joyous
     m "E não foi por causa dela que encontraste um amigo que te amou mais do que qualquer outro homem?"
     #Pausa
-    # Shamash some; Enkidu e Shamhat voltam (o olho continua parado no fundo)
+    # Shamash some (o olho continua parado no fundo)
     hide shamash
-    show enkidu final at left
-    show shamhat tired at right
     e ". . ."
     e "Como. . ."
     e "Como pude ser tão tolo?"
@@ -749,15 +765,12 @@ label start:
     e "Conheci o amor."
     e "E conheci Gilgamesh."
     e "Se não fosse por você, eu nunca teria conhecido nada disso."
-    show shamhat happy
     e "Que os caminhos que você percorre sejam abençoados."
     e "Que os homens a recebam com alegria."
     e "Que reis e nobres a procurem, e que os poderosos lhe ofereçam presentes."
     e "Que suas palavras sejam ouvidas e seus desejos atendidos."
     e "Que sua casa seja cheia de música, vinho e celebração."
     e "E que você nunca conheça a solidão que agora me acompanha."
-    hide shamhat
-    hide enkidu
     # Gongo distante, três batidas
     play sound gongo
     "Naquela noite, Enkidu morreu."

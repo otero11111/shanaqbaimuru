@@ -99,6 +99,8 @@ define som_vpunch = "audio/thud.mp3"
 define ambiente_tvermelha = "rumor"
 # Olho de Shamash: o vídeo já está a 1/4 da velocidade; toca uma vez e fica parado no último quadro
 image bg todeolho = Movie(play="videos/bg_todeolho.mp4", loop=False)
+# "Do próprio sol, uma voz desce." só passa quando o olho chega ao último quadro (nem Skip nem Auto pulam)
+define travar_todeolho = True
 # Resumo da Criança ("O rei Gilgamesh é um otário..."): um vídeo por fala, de Historia1 a Historia8, repetindo.
 image bg historia1 = Movie(play="videos/BG_Historia1.mp4")
 image bg historia2 = Movie(play="videos/BG_Historia2.mp4")

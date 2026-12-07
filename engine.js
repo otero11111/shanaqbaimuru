@@ -241,6 +241,7 @@
     const movies = {};       // image NOME = Movie(play=[...]): vídeos que ocupam a tela inteira
     let spriteScale = 0.565;
     const punchSounds = {};  // define som_vpunch = "audio/x.mp3": som de cada tremor
+    const holds = {};        // define travar_FUNDO = True: o fundo animado não deixa passar a fala até o vídeo acabar
     const ambients = {};     // define ambiente_FUNDO = "som": som contínuo enquanto o fundo estiver na tela
     const spriteRaise = {};  // define escala_sprites = "0.565": tamanho dos sprites de personagem (1 = tamanho do arquivo)
     let portraitScale = 0.5;  // define escala_retratos = "0.5": tamanho da imagem na tela (1 = tamanho do arquivo)
@@ -281,6 +282,10 @@
       }
       // define ambiente_tvermelha = "rumor": enquanto o fundo "bg tvermelha" estiver na tela,
       // toca baixinho, em loop, a versão contínua desse som (ver AMBIENTES no engine.js).
+      // define travar_todeolho = True: enquanto o vídeo "bg todeolho" toca, a fala não passa
+      // (nem com clique, nem com Auto, nem com Skip); quando ele chega ao último quadro, libera.
+      m = line.match(/^define\s+travar_(\w+)\s*=\s*(\w+)/);
+      if (m) { holds[m[1]] = m[2] !== "False"; return; }
       m = line.match(/^define\s+ambiente_(\w+)\s*=\s*["']?(\w+)/);
       if (m) { ambients[m[1]] = m[2]; return; }
       // define som_vpunch = "audio/thud.mp3": som que toca junto com todo "with vpunch" (vale para hpunch e pulo)
@@ -492,7 +497,7 @@
       const first = Object.keys(images).filter(function (n) { return n.indexOf(tag + " ") === 0; })[0];
       return { tag: tag, color: colors[tag] || "#777", crop: crops[tag] || null, scale: portraitScale, expr: first ? first.slice(tag.length + 1) : null };
     });
-    return { characters: characters, images: images, portraits: portraits, movies: movies, spriteScale: spriteScale, spriteRaise: spriteRaise, ambients: ambients, punchSounds: punchSounds, steps: steps, errors: errors, hasStart: "start" in labels };
+    return { characters: characters, images: images, portraits: portraits, movies: movies, spriteScale: spriteScale, spriteRaise: spriteRaise, ambients: ambients, holds: holds, punchSounds: punchSounds, steps: steps, errors: errors, hasStart: "start" in labels };
   }
 
   // ---------- Texto do Ren'Py -> HTML ----------
@@ -1341,6 +1346,11 @@
   let movieGate = null;  // null | "playing" (esperando terminar) | "click" (esperando clique para o próximo)
   let movieNext = null;
   let movieFinish = null;  // termina o vídeo atual na hora (só o Skip usa)
+  let movieHold = false;   // vídeo travado (define travar_...): nem o Skip termina antes da hora
+  function movieHeld(name) {
+    const mv = story && story.movies ? story.movies[name] : null;
+    return !!(mv && !mv.loop && story.holds && story.holds[String(name).split(" ").pop()]);
+  }
   function movieClick() {
     // devolve true se o clique foi usado pelo vídeo (e então não avança o texto)
     if (movieGate === "playing") return true;
@@ -1357,6 +1367,7 @@
     const box = isBg ? $("bg") : $("video");
     const token = ++movieToken;
     movieGate = null; movieNext = null; movieFinish = null;
+    movieHold = movieHeld(name);
     if (movieSom) { movieSom = false; stopSound(0.3); }
     $("video").innerHTML = "";
     $("bg").querySelectorAll("video").forEach(function (x) { x.remove(); });
@@ -1382,7 +1393,7 @@
       // com som próprio, a repetição é feita à mão (no "ended") para o som recomeçar junto
       v.loop = repete && !somDoVideo;
       // um fundo animado (bg ...) que não repete não segura o clique: toca uma vez e fica no último quadro
-      movieGate = (repete || isBg) ? null : "playing";
+      movieGate = (repete || (isBg && !movieHold)) ? null : "playing";
       v.src = "game/" + mv.files[i];
       v.classList.remove("framed");
       if (!isBg && movieFade) { v.classList.remove("entra"); void v.offsetWidth; v.classList.add("entra"); }
@@ -1395,6 +1406,7 @@
       if (repete) { v.currentTime = 0; const p = v.play(); if (p && p.catch) p.catch(function () {}); return; }
       if (i < mv.files.length - 1) { i++; movieGate = "click"; movieNext = next; }
       else {
+        movieHold = false;
         // um "pause" (sem número) logo depois de um vídeo em tela inteira que não dá para pular
         // espera o vídeo acabar e continua sozinho (ex.: a fala só entra depois do vídeo)
         const esperava = movieGate === "playing" && !isBg;
@@ -1404,8 +1416,10 @@
       scheduleAuto();
     };
     v.addEventListener("ended", onEnded);
+    // se o vídeo não carregar, não deixa o jogador preso na fala
+    v.addEventListener("error", function () { if (token === movieToken && movieGate === "playing") { movieHold = false; onEnded(); } });
     movieFinish = function () {
-      if (token !== movieToken || movieGate !== "playing") return;
+      if (token !== movieToken || movieGate !== "playing" || movieHold) return;
       v.pause();
       if (isFinite(v.duration)) v.currentTime = v.duration;  // fica no último quadro
       onEnded();
@@ -1432,6 +1446,8 @@
     clearTimeout(bgTimer);
     const bg = $("bg");
     movieFade = !!trans;
+    // vídeo travado: segura o clique já durante o fade, antes de o vídeo começar
+    if (movieHeld(name)) { movieGate = "playing"; movieHold = true; movieToken++; }
     if (!trans) { bg.style.transition = "none"; bg.style.opacity = 1; applyBg(name); return; }
     // fade / dissolve: escurece, troca o fundo e volta
     const half = trans === "fade" ? 350 : 220;

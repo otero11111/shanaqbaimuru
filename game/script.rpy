@@ -95,6 +95,9 @@ image bg jogo = Movie(play="videos/bg_jogo.mp4")
 image bg tvermelha = Movie(play="videos/bg_tvermelha.mp4")
 # Som de pancada (dramatic thud stinger) em toda fala com vpunch
 define som_vpunch = "audio/thud.mp3"
+# Para tremer sem o thud numa fala só: c "Texto" with vpunch_mudo (ou hpunch_mudo)
+define vpunch_mudo = vpunch
+define hpunch_mudo = hpunch
 # Rumor com rachadura fraco, em loop, enquanto a TV vermelha estiver na tela
 define ambiente_tvermelha = "rumor"
 # Olho de Shamash: o vídeo já está a 1/4 da velocidade; toca uma vez e fica parado no último quadro
@@ -503,10 +506,10 @@ label start:
     "Eles derrubam o guardião da Floresta de Cedros."
     scene bg humbaba_luta_2 with dissolve
     "E mesmo após a besta Humbaba implorar. . ."
-    # A 3 entra sem dissolve, junto com o golpe: som da lâmina + tremor (o vpunch também toca o thud)
+    # A 3 entra sem dissolve, junto com o golpe: som da lâmina + tremor (vpunch_mudo: sem o thud)
     scene bg humbaba_luta_3
     play sound "audio/blade_piercing_body.mp3"
-    "Eles o finalizam." with vpunch
+    "Eles o finalizam." with vpunch_mudo
     a neutro "Eu imaginava que você iria dar mais espaço para Humbaba."
     c tired "Mudei de ideia. E a história já está ficando longa."
     scene bg floresta2 with dissolve

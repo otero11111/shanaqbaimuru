@@ -126,6 +126,12 @@ image bg gilgamesh = Transform("images/bg_gilgamesh.jpg", size=(1920, 1080))
 image bg sol = Transform("images/bg_sol.jpg", size=(1920, 1080))
 image bg estatica = Transform("images/bg_estatica.jpg", size=(1920, 1080))
 image bg sadam_husein = Transform("images/bg_sadam_husein.jpg", size=(1920, 1080))
+# Luta contra Humbaba (originais em images/sprites/originais/humbaba_luta_*.png).
+# Ajustadas para a moldura da cena, que mostra só a faixa do meio da imagem: na 1 o topo (máscara de Humbaba) desceu para dentro da faixa,
+# na 2 e na 3 o rosto foi reduzido a 76% para caber inteiro. A 2 e a 3 têm fundo transparente (aparece o preto) e contorno branco (tools/contorno.py, largura 4).
+image bg humbaba_luta_1 = Transform("images/humbaba_luta_1.jpg", size=(1920, 1080))
+image bg humbaba_luta_2 = Transform("images/humbaba_luta_2.png", size=(1920, 1080))
+image bg humbaba_luta_3 = Transform("images/humbaba_luta_3.png", size=(1920, 1080))
 image bg barro = Transform("images/bg_barro.jpg", size=(1920, 1080))
 image bg barro_enkidu = Transform("images/bg_barro_enkidu.jpg", size=(1920, 1080))
 image bg floresta = Transform("images/bg_floresta.jpg", size=(1920, 1080))
@@ -492,11 +498,18 @@ label start:
     "E no final, Gilgamesh abraça o homem selvagem, feliz por ter encontrado seu igual."
     "E um amigo que iria o acompanhar até o fim de sua vida."
     #Sequencia de cenas épicas só mostradas em CG rapidão fodase.
-    scene bg floresta2 with dissolve
+    # Luta contra Humbaba: 1 = os dois encarando Humbaba, 2 = o rosto implorando, 3 = o rosto com sangue
+    scene bg humbaba_luta_1 with dissolve
     "Eles derrubam o guardião da Floresta de Cedros."
-    extend " E mesmo após a besta Humbaba implorar, eles o finalizam."
+    scene bg humbaba_luta_2 with dissolve
+    "E mesmo após a besta Humbaba implorar. . ."
+    # A 3 entra sem dissolve, junto com o golpe: som da lâmina + tremor (o vpunch também toca o thud)
+    scene bg humbaba_luta_3
+    play sound "audio/blade_piercing_body.mp3"
+    "Eles o finalizam." with vpunch
     a neutro "Eu imaginava que você iria dar mais espaço para Humbaba."
     c tired "Mudei de ideia. E a história já está ficando longa."
+    scene bg floresta2 with dissolve
     # Retratos escondidos na cena de Ishtar
     hide adulto
     hide crianca

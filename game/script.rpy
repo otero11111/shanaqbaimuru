@@ -110,10 +110,12 @@ image bg historia7 = Movie(play="videos/BG_Historia7.mp4")
 image bg historia8 = Movie(play="videos/BG_Historia8.mp4")
 
 # Luta de Enkidu e Gilgamesh (bonecos de massinha): a foto deles se encarando, depois o vídeo da briga
-# (sem os 2 últimos segundos do original) e, com um clique, o vídeo do beijo.
-# Os vídeos tocam uma vez em tela inteira, não dá para pular, e o último fica parado no último quadro.
+# (sem os 2 últimos segundos do original, com o som original) repetindo até o clique, e então o vídeo do beijo.
+# Os vídeos entram com fade (with dissolve). Movie(..., audio="...") toca o som junto com o vídeo.
 image bg enkidu_gilgamesh_olhando = Transform("images/bg_enkidu_gilgamesh_olhando.jpg", size=(1920, 1080))
-image briga_enkidu_gilgamesh = Movie(play=["videos/briga_enkidu_gilgamesh.mp4", "videos/beijo_enkidu_gilgamesh.mp4"], loop=False)
+image briga_enkidu_gilgamesh = Movie(play="videos/briga_enkidu_gilgamesh.mp4", audio="audio/briga_enkidu_gilgamesh.mp3")
+# O beijo toca uma vez sem poder pular e fica parado no último quadro.
+image beijo_enkidu_gilgamesh = Movie(play="videos/beijo_enkidu_gilgamesh.mp4", loop=False)
 
 image bg morte = Transform("images/bg_morte.jpg", size=(1920, 1080))
 image bg teatro = Transform("images/bg_teatro.jpg", size=(1920, 1080))
@@ -471,8 +473,11 @@ label start:
     c neutral "E aí ele vai pra Uruk."
     #Montagem épica briga foda. Talvez só 2 bonecos de massinha dando porrada um no outro.
     scene bg enkidu_gilgamesh_olhando with dissolve
+    window hide
     pause
     scene briga_enkidu_gilgamesh with dissolve
+    pause
+    scene beijo_enkidu_gilgamesh with dissolve
     a happy "Uma pena que a tabuleta se perdeu. Mas você conseguiu capturar bem o momento."
     c happy "É claro."
     scene bg gilgamesh_enkidu with dissolve

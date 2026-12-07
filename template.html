@@ -59,6 +59,9 @@
   #stage.movie #ui-window { display: none !important; }
   #bg video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
   #video video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  #video video.entra { animation: videoEntra 0.8s ease both; }
+  @keyframes videoEntra { from { opacity: 0; } to { opacity: 1; } }
+  #textbox.escondida { visibility: hidden; }
   /* Vídeo de fundo bg_jogo (a TV): no arquivo (1920x1080) a frente da TV tem o meio em x=885, y=442
      (a lateral da TV fica à direita e não conta). O vídeo anda 75px para a direita e 98px para baixo para a
      frente da TV ficar no meio da cena, com e sem a moldura. Em volta é preto, então mover não abre faixa.

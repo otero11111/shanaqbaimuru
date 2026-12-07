@@ -424,6 +424,8 @@ image shamhat happy = "images/sprites/shamhat_happy.png"
 image shamhat talking = "images/sprites/shamhat_talking.png"
 image shamhat shocked = "images/sprites/shamhat_shocked.png"
 image shamhat tired = "images/sprites/shamhat_tired.png"
+# Cansada com um degradê preto de cima (topo do cabelo) até o pescoço, onde fica transparente (original em sprites/originais)
+image shamhat sombra = "images/sprites/shamhat_sombra.png"
 # Enkidu muda com o tempo: base (selvagem) -> intermediate_1 -> intermediate_2 -> final.
 # Depois de "civilizado" ele só usa o final.
 image enkidu base = "images/sprites/enkidu_base.png"
@@ -1111,8 +1113,8 @@ label start:
     #Pausa
     # Shamash some (o olho continua parado no fundo)
     hide shamash
-    # Só a Shamhat volta (sem o Enkidu), com duas reações: cansada aqui e feliz na bênção
-    show shamhat tired at center
+    # Só a Shamhat volta (sem o Enkidu), com duas reações: cansada com sombra aqui e feliz na bênção
+    show shamhat sombra at center
     e ". . ."
     e "Como. . ."
     e "Como pude ser tão tolo?"

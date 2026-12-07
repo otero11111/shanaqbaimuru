@@ -753,6 +753,8 @@ label start:
     #Pausa
     # Shamash some (o olho continua parado no fundo)
     hide shamash
+    # Só a Shamhat volta (sem o Enkidu), com duas reações: cansada aqui e feliz na bênção
+    show shamhat tired at center
     e ". . ."
     e "Como. . ."
     e "Como pude ser tão tolo?"
@@ -766,12 +768,14 @@ label start:
     e "Conheci o amor."
     e "E conheci Gilgamesh."
     e "Se não fosse por você, eu nunca teria conhecido nada disso."
+    show shamhat happy
     e "Que os caminhos que você percorre sejam abençoados."
     e "Que os homens a recebam com alegria."
     e "Que reis e nobres a procurem, e que os poderosos lhe ofereçam presentes."
     e "Que suas palavras sejam ouvidas e seus desejos atendidos."
     e "Que sua casa seja cheia de música, vinho e celebração."
     e "E que você nunca conheça a solidão que agora me acompanha."
+    hide shamhat
     # Gongo distante, três batidas
     play sound gongo
     "Naquela noite, Enkidu morreu."

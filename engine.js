@@ -284,8 +284,9 @@
       // toca baixinho, em loop, a versão contínua desse som (ver AMBIENTES no engine.js).
       // define travar_todeolho = True: enquanto o vídeo "bg todeolho" toca, a fala não passa
       // (nem com clique, nem com Auto, nem com Skip); quando ele chega ao último quadro, libera.
-      m = line.match(/^define\s+travar_(\w+)\s*=\s*(\w+)/);
-      if (m) { holds[m[1]] = m[2] !== "False"; return; }
+      // define travar_todeolho = 2: libera quando o vídeo chega a 2 segundos (o vídeo continua tocando).
+      m = line.match(/^define\s+travar_(\w+)\s*=\s*["']?([\w.]+)/);
+      if (m) { holds[m[1]] = /^[\d.]+$/.test(m[2]) ? parseFloat(m[2]) : m[2] !== "False"; return; }
       m = line.match(/^define\s+ambiente_(\w+)\s*=\s*["']?(\w+)/);
       if (m) { ambients[m[1]] = m[2]; return; }
       // define som_vpunch = "audio/thud.mp3": som que toca junto com todo "with vpunch" (vale para hpunch e pulo)
@@ -1418,6 +1419,16 @@
     v.addEventListener("ended", onEnded);
     // se o vídeo não carregar, não deixa o jogador preso na fala
     v.addEventListener("error", function () { if (token === movieToken && movieGate === "playing") { movieHold = false; onEnded(); } });
+    // define travar_NOME = 2: a trava sai aos 2 segundos de vídeo, sem esperar o último quadro
+    const holdSecs = movieHold ? story.holds[String(name).split(" ").pop()] : null;
+    if (typeof holdSecs === "number") {
+      const solta = function () {
+        if (token !== movieToken || !movieHold || v.currentTime < holdSecs) return;
+        movieHold = false;
+        if (isBg && movieGate === "playing") { movieGate = null; scheduleAuto(); }
+      };
+      v.addEventListener("timeupdate", solta);
+    }
     movieFinish = function () {
       if (token !== movieToken || movieGate !== "playing" || movieHold) return;
       v.pause();
